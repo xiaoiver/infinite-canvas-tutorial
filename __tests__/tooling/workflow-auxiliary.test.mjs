@@ -4,6 +4,7 @@ import { auxiliaryPaintMode } from '../../scripts/workflow-auxiliary-tools.mjs';
 import {
   summarizeWorkflowAuxiliaryPaint,
   summarizeWorkflowContinuous,
+  compareWorkflowAuxiliaryPaint,
 } from '../../scripts/workflow-continuous-tools.mjs';
 import { makeContinuousGesture } from './helpers/continuous-fixture.mjs';
 const methods = ['clearRect', 'fillRect', 'strokeRect', 'stroke'];
@@ -39,6 +40,8 @@ function make(condition = 'normal') {
     mode: 'continuous-input-auxiliary-paint',
     workload: 'workflow-continuous-wheel',
     count: 24,
+    viewport: { width: 800, height: 600 },
+    dpr: 1,
     commandCount: 8,
     cadenceMs: 16,
     browser: 'test',
@@ -141,4 +144,24 @@ test('experimental mode rejects unknown conditions and mixed observers', () => {
     assert.throws(() =>
       auxiliaryPaintMode({ WORKFLOW_AUXILIARY_PAINT: 'normal', [key]: '1' }),
     );
+});
+
+test('condition comparison requires matching source, graphics, protocol and endpoints', () => {
+  assert.equal(
+    compareWorkflowAuxiliaryPaint(make(), make('freeze')).mode,
+    'continuous-input-auxiliary-paint',
+  );
+  for (const change of [
+    (c) => (c.source.head = 'c'.repeat(40)),
+    (c) => c.viewport.width++,
+    (c) => {
+      c.auxiliaryPaint.graphicsBefore.renderer = 'other';
+      c.auxiliaryPaint.graphicsAfter.renderer = 'other';
+    },
+    (c) => (c.gestures[0].stream.final.state.visible.cards = 23),
+  ]) {
+    const c = make('freeze');
+    change(c);
+    assert.throws(() => compareWorkflowAuxiliaryPaint(make(), c));
+  }
 });

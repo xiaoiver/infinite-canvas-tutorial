@@ -43,6 +43,16 @@ function checkSnapshot(s, condition, disposed) {
 export function qualifyAuxiliaryPaint(c) {
   const a = c.auxiliaryPaint;
   assert(
+    c.viewport &&
+      Number.isFinite(c.viewport.width) &&
+      c.viewport.width > 0 &&
+      Number.isFinite(c.viewport.height) &&
+      c.viewport.height > 0 &&
+      Number.isFinite(c.dpr) &&
+      c.dpr > 0,
+    'Missing viewport/DPR',
+  );
+  assert(
     a && ['normal', 'freeze'].includes(a.condition),
     'Missing auxiliary scope',
   );

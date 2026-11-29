@@ -341,3 +341,73 @@ export function summarizeWorkflowContinuousTrace(c) {
 export function summarizeWorkflowAuxiliaryPaint(c) {
   return summarizeCapture(c, false, true);
 }
+
+/** Compare identical input protocols/settings, not unmatched intermediate GPU work. */
+export function compareWorkflowAuxiliaryPaint(normal, freeze) {
+  const a = summarizeWorkflowAuxiliaryPaint(normal);
+  const b = summarizeWorkflowAuxiliaryPaint(freeze);
+  assert.equal(a.auxiliary.condition, 'normal');
+  assert.equal(b.auxiliary.condition, 'freeze');
+  for (const key of [
+    'schema',
+    'workload',
+    'source',
+    'count',
+    'commandCount',
+    'cadenceMs',
+    'browser',
+    'node',
+    'viewport',
+    'dpr',
+  ])
+    assert.deepEqual(
+      normal[key],
+      freeze[key],
+      'Auxiliary capture ' + key + ' differs',
+    );
+  assert.deepEqual(
+    normal.auxiliaryPaint.graphicsBefore,
+    freeze.auxiliaryPaint.graphicsBefore,
+    'Graphics identity differs',
+  );
+  for (let i = 0; i < normal.gestures.length; i++) {
+    const x = normal.gestures[i],
+      y = freeze.gestures[i];
+    for (const key of [
+      'round',
+      'direction',
+      'deltaY',
+      'commandCount',
+      'cadenceMs',
+      'anchor',
+    ])
+      assert.deepEqual(x[key], y[key], 'Gesture ' + key + ' differs');
+    assert.deepEqual(
+      x.initial.surface,
+      y.initial.surface,
+      'Initial surface differs',
+    );
+    assert.deepEqual(
+      x.stream.final.surface,
+      y.stream.final.surface,
+      'Final surface differs',
+    );
+    assert.deepEqual(
+      x.initial.state.visible,
+      y.initial.state.visible,
+      'Initial visibility differs',
+    );
+    assert.deepEqual(
+      x.stream.final.state.visible,
+      y.stream.final.state.visible,
+      'Final visibility differs',
+    );
+  }
+  return {
+    mode: 'continuous-input-auxiliary-paint',
+    boundary:
+      'Different coalesced prefixes; no fixed-native-work speedup ratio',
+    normal: a,
+    freeze: b,
+  };
+}
