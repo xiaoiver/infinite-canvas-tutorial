@@ -1,0 +1,2295 @@
+{
+  "schema": 1,
+  "mode": "continuous-input-auxiliary-paint",
+  "decision": "No consistent benefit; production auxiliary painting unchanged",
+  "sourceMap": [
+    {
+      "local": "94cf52ecbf6d3daa67c7edf3f946fe2c411b212e",
+      "public": "da7d22ffc10f8328d1a4a6318e09b6a76dfe0ffd",
+      "tree": "5d11ce1c7e8636d0f4a3bce8b358594e07aec092",
+      "purpose": "all four 2400-node diagnostic captures"
+    },
+    {
+      "local": "3164be4b339228fe67c24c900e975118e180d9e5",
+      "public": "b4c900b687face8bcd7b1fe516bfdee17af730b2",
+      "tree": "7b9a40e336202d2aa91082ba7d8c211297b14dc1",
+      "purpose": "default Core/ECS/Workflow parity and ordinary continuous capture"
+    }
+  ],
+  "captures": [
+    {
+      "path": ".test-results/auxiliary-2400/g1-normal/workflow-auxiliary-paint.json",
+      "bytes": 167466,
+      "sha256": "5052811bb40c481c741470df14a33fd8b02cd23f9b26e953206a09e7f3083227"
+    },
+    {
+      "path": ".test-results/auxiliary-2400/g1-freeze/workflow-auxiliary-paint.json",
+      "bytes": 166353,
+      "sha256": "612f03d5a36031eef45d90b3f50a8f7e5462634d26a79a14af2077ede56c72a5"
+    },
+    {
+      "path": ".test-results/auxiliary-2400/g2-freeze/workflow-auxiliary-paint.json",
+      "bytes": 169074,
+      "sha256": "8cd07bebcfcd640742003539dc0985181aa740d82cdfef0376604e1e3decbe97"
+    },
+    {
+      "path": ".test-results/auxiliary-2400/g2-normal/workflow-auxiliary-paint.json",
+      "bytes": 162524,
+      "sha256": "1e074bc244e588a53b8551986be36019df0f8c3903dfcb61b1d80a2f5d23d960"
+    }
+  ],
+  "runs": [
+    {
+      "name": "g1-normal",
+      "mode": "continuous-input-auxiliary-paint",
+      "auxiliary": {
+        "condition": "normal",
+        "timedPaintCalls": {
+          "minimap": 76896,
+          "sparkline": 90
+        },
+        "restored": true
+      },
+      "source": {
+        "head": "94cf52ecbf6d3daa67c7edf3f946fe2c411b212e",
+        "tree": "5d11ce1c7e8636d0f4a3bce8b358594e07aec092",
+        "dirty": false
+      },
+      "count": 2400,
+      "browser": "140.0.7339.186",
+      "node": "v24.22.3",
+      "gestures": [
+        {
+          "round": 0,
+          "direction": "in",
+          "hostCommands": 40,
+          "receivedEvents": 22,
+          "coalescedCommands": 18,
+          "deltaSum": -800,
+          "hostDispatchedSpanMs": 623.6585419999992,
+          "hostAcknowledgementDurationMs": 5588.196426,
+          "hostMaxLateDispatchMs": 2.7599390000013955,
+          "deliveredDurationMs": 9350.199999999953,
+          "receiptIntervalMs": {
+            "p50": 333,
+            "p95": 1368.8999999999069,
+            "max": 1554.6000000000931,
+            "total": 9350.199999999953
+          },
+          "outsideEngineGapMs": {
+            "p50": 71.30000000004657,
+            "p95": 1345.8000000000466,
+            "max": 1510.2000000001863,
+            "total": 7664.09999999986
+          },
+          "engineExecutions": 22,
+          "renderedFrames": 22,
+          "engineMs": {
+            "p50": 32.699999999953434,
+            "p95": 331.70000000018626,
+            "max": 426.19999999995343,
+            "total": 1693.5
+          },
+          "renderedEngineMs": {
+            "p50": 32.699999999953434,
+            "p95": 331.70000000018626,
+            "max": 426.19999999995343,
+            "total": 1693.5
+          },
+          "completedFrameIntervalMs": {
+            "p50": 276.5,
+            "p95": 1360.8000000000466,
+            "max": 1542.9000000001397,
+            "total": 8931.399999999907
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 40.799999999813735,
+            "p95": 332.30000000004657,
+            "max": 427.80000000004657,
+            "total": 1762.5999999996275
+          },
+          "lastInputToTargetFrameMs": 9,
+          "engineFramesOver16_7ms": 17,
+          "nativeTotals": {
+            "bufferCreates": 50,
+            "bufferDeletes": 104,
+            "bufferAllocations": 50,
+            "bufferUploads": 354,
+            "bufferBytes": 19156080,
+            "uniformUploads": 99,
+            "uniformBytes": 14080,
+            "drawcalls": 222,
+            "indices": 4251108,
+            "arrayVertices": 88
+          },
+          "visibleBefore": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "visibleAfter": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "allocatedBufferBytesBefore": 1525468,
+          "allocatedBufferBytesAfter": 171092
+        },
+        {
+          "round": 0,
+          "direction": "out",
+          "hostCommands": 40,
+          "receivedEvents": 21,
+          "coalescedCommands": 19,
+          "deltaSum": 800,
+          "hostDispatchedSpanMs": 624.2818560000014,
+          "hostAcknowledgementDurationMs": 1601.903247000002,
+          "hostMaxLateDispatchMs": 2.509471000001213,
+          "deliveredDurationMs": 3614,
+          "receiptIntervalMs": {
+            "p50": 124.80000000004657,
+            "p95": 388.5,
+            "max": 405.10000000009313,
+            "total": 3614
+          },
+          "outsideEngineGapMs": {
+            "p50": 88.79999999981374,
+            "p95": 347.5,
+            "max": 347.5,
+            "total": 2270.399999999441
+          },
+          "engineExecutions": 19,
+          "renderedFrames": 19,
+          "engineMs": {
+            "p50": 74.9000000001397,
+            "p95": 103.69999999995343,
+            "max": 103.69999999995343,
+            "total": 1338.700000000652
+          },
+          "renderedEngineMs": {
+            "p50": 74.9000000001397,
+            "p95": 103.69999999995343,
+            "max": 103.69999999995343,
+            "total": 1338.700000000652
+          },
+          "completedFrameIntervalMs": {
+            "p50": 153.39999999990687,
+            "p95": 426.19999999995343,
+            "max": 426.19999999995343,
+            "total": 3573.1999999999534
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 76.5,
+            "p95": 115.19999999995343,
+            "max": 247.19999999995343,
+            "total": 1711.2999999998137
+          },
+          "lastInputToTargetFrameMs": 28.699999999953434,
+          "engineFramesOver16_7ms": 19,
+          "nativeTotals": {
+            "bufferCreates": 90,
+            "bufferDeletes": 36,
+            "bufferAllocations": 90,
+            "bufferUploads": 369,
+            "bufferBytes": 18836216,
+            "uniformUploads": 99,
+            "uniformBytes": 13888,
+            "drawcalls": 201,
+            "indices": 4118484,
+            "arrayVertices": 76
+          },
+          "visibleBefore": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "visibleAfter": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "allocatedBufferBytesBefore": 171092,
+          "allocatedBufferBytesAfter": 2501212
+        },
+        {
+          "round": 1,
+          "direction": "in",
+          "hostCommands": 40,
+          "receivedEvents": 21,
+          "coalescedCommands": 19,
+          "deltaSum": -800,
+          "hostDispatchedSpanMs": 623.1315319999994,
+          "hostAcknowledgementDurationMs": 3773.870875999997,
+          "hostMaxLateDispatchMs": 3.0439140000016778,
+          "deliveredDurationMs": 7723.800000000047,
+          "receiptIntervalMs": {
+            "p50": 298,
+            "p95": 917.5,
+            "max": 1492,
+            "total": 7723.800000000047
+          },
+          "outsideEngineGapMs": {
+            "p50": 321.70000000018626,
+            "p95": 1426.1999999999534,
+            "max": 1426.1999999999534,
+            "total": 7114.100000000559
+          },
+          "engineExecutions": 20,
+          "renderedFrames": 20,
+          "engineMs": {
+            "p50": 15.199999999953434,
+            "p95": 69.30000000004657,
+            "max": 72.19999999995343,
+            "total": 603.1999999994878
+          },
+          "renderedEngineMs": {
+            "p50": 15.199999999953434,
+            "p95": 69.30000000004657,
+            "max": 72.19999999995343,
+            "total": 603.1999999994878
+          },
+          "completedFrameIntervalMs": {
+            "p50": 330.4000000001397,
+            "p95": 1485.8000000000466,
+            "max": 1485.8000000000466,
+            "total": 7645.100000000093
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 21.399999999906868,
+            "p95": 72.5999999998603,
+            "max": 87.89999999990687,
+            "total": 738.1999999992549
+          },
+          "lastInputToTargetFrameMs": 9.199999999953434,
+          "engineFramesOver16_7ms": 9,
+          "nativeTotals": {
+            "bufferCreates": 12,
+            "bufferDeletes": 66,
+            "bufferAllocations": 12,
+            "bufferUploads": 309,
+            "bufferBytes": 17020080,
+            "uniformUploads": 91,
+            "uniformBytes": 12928,
+            "drawcalls": 166,
+            "indices": 3369984,
+            "arrayVertices": 80
+          },
+          "visibleBefore": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "visibleAfter": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "allocatedBufferBytesBefore": 2501212,
+          "allocatedBufferBytesAfter": 171092
+        },
+        {
+          "round": 1,
+          "direction": "out",
+          "hostCommands": 40,
+          "receivedEvents": 24,
+          "coalescedCommands": 16,
+          "deltaSum": 800,
+          "hostDispatchedSpanMs": 624.1837289999967,
+          "hostAcknowledgementDurationMs": 818.1270999999979,
+          "hostMaxLateDispatchMs": 3.8280369999993127,
+          "deliveredDurationMs": 1869.6999999999534,
+          "receiptIntervalMs": {
+            "p50": 80,
+            "p95": 173.5,
+            "max": 181.80000000004657,
+            "total": 1869.6999999999534
+          },
+          "outsideEngineGapMs": {
+            "p50": 80.80000000004657,
+            "p95": 175.5999999998603,
+            "max": 175.5999999998603,
+            "total": 1459.600000000326
+          },
+          "engineExecutions": 19,
+          "renderedFrames": 18,
+          "engineMs": {
+            "p50": 17.800000000046566,
+            "p95": 52.89999999990687,
+            "max": 52.89999999990687,
+            "total": 421.99999999976717
+          },
+          "renderedEngineMs": {
+            "p50": 17.800000000046566,
+            "p95": 52.89999999990687,
+            "max": 52.89999999990687,
+            "total": 421.59999999962747
+          },
+          "completedFrameIntervalMs": {
+            "p50": 119.10000000009313,
+            "p95": 187.80000000004657,
+            "max": 187.80000000004657,
+            "total": 1873.1999999999534
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 28.5999999998603,
+            "p95": 185.10000000009313,
+            "max": 187.19999999995343,
+            "total": 1137.8999999999069
+          },
+          "lastInputToTargetFrameMs": 12,
+          "engineFramesOver16_7ms": 10,
+          "nativeTotals": {
+            "bufferCreates": 84,
+            "bufferDeletes": 30,
+            "bufferAllocations": 84,
+            "bufferUploads": 336,
+            "bufferBytes": 17071096,
+            "uniformUploads": 89,
+            "uniformBytes": 12544,
+            "drawcalls": 186,
+            "indices": 3773166,
+            "arrayVertices": 72
+          },
+          "visibleBefore": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "visibleAfter": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "allocatedBufferBytesBefore": 171092,
+          "allocatedBufferBytesAfter": 2501212
+        }
+      ],
+      "graphics": {
+        "api": "webgl2",
+        "renderer": "WebKit WebGL",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "shadingLanguageVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+        "attributes": {
+          "alpha": true,
+          "antialias": true,
+          "depth": true,
+          "desynchronized": false,
+          "failIfMajorPerformanceCaveat": false,
+          "powerPreference": "default",
+          "premultipliedAlpha": true,
+          "preserveDrawingBuffer": true,
+          "stencil": true,
+          "xrCompatible": false
+        }
+      },
+      "endpointResources": [
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        },
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        },
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        },
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "g1-freeze",
+      "mode": "continuous-input-auxiliary-paint",
+      "auxiliary": {
+        "condition": "freeze",
+        "timedPaintCalls": {
+          "minimap": 69687,
+          "sparkline": 81
+        },
+        "restored": true
+      },
+      "source": {
+        "head": "94cf52ecbf6d3daa67c7edf3f946fe2c411b212e",
+        "tree": "5d11ce1c7e8636d0f4a3bce8b358594e07aec092",
+        "dirty": false
+      },
+      "count": 2400,
+      "browser": "140.0.7339.186",
+      "node": "v24.22.3",
+      "gestures": [
+        {
+          "round": 0,
+          "direction": "in",
+          "hostCommands": 40,
+          "receivedEvents": 21,
+          "coalescedCommands": 19,
+          "deltaSum": -800,
+          "hostDispatchedSpanMs": 623.38393,
+          "hostAcknowledgementDurationMs": 997.6219789999996,
+          "hostMaxLateDispatchMs": 5.584993000000395,
+          "deliveredDurationMs": 5348,
+          "receiptIntervalMs": {
+            "p50": 79,
+            "p95": 718.6999999999534,
+            "max": 1368,
+            "total": 5348
+          },
+          "outsideEngineGapMs": {
+            "p50": 3,
+            "p95": 1336.1999999999534,
+            "max": 1336.1999999999534,
+            "total": 4554.199999999721
+          },
+          "engineExecutions": 19,
+          "renderedFrames": 18,
+          "engineMs": {
+            "p50": 34,
+            "p95": 135.30000000004657,
+            "max": 135.30000000004657,
+            "total": 799.8000000002794
+          },
+          "renderedEngineMs": {
+            "p50": 34,
+            "p95": 135.30000000004657,
+            "max": 135.30000000004657,
+            "total": 799.100000000326
+          },
+          "completedFrameIntervalMs": {
+            "p50": 78.80000000004657,
+            "p95": 1343.8999999999069,
+            "max": 1343.8999999999069,
+            "total": 5225.40000000014
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 43.89999999990687,
+            "p95": 329.39999999990687,
+            "max": 650.8999999999069,
+            "total": 1820.9999999997672
+          },
+          "lastInputToTargetFrameMs": 7.300000000046566,
+          "engineFramesOver16_7ms": 14,
+          "nativeTotals": {
+            "bufferCreates": 46,
+            "bufferDeletes": 100,
+            "bufferAllocations": 46,
+            "bufferUploads": 281,
+            "bufferBytes": 15193504,
+            "uniformUploads": 78,
+            "uniformBytes": 11136,
+            "drawcalls": 182,
+            "indices": 3468696,
+            "arrayVertices": 72
+          },
+          "visibleBefore": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "visibleAfter": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "allocatedBufferBytesBefore": 1525468,
+          "allocatedBufferBytesAfter": 171092
+        },
+        {
+          "round": 0,
+          "direction": "out",
+          "hostCommands": 40,
+          "receivedEvents": 23,
+          "coalescedCommands": 17,
+          "deltaSum": 800,
+          "hostDispatchedSpanMs": 623.6666079999995,
+          "hostAcknowledgementDurationMs": 915.3881519999995,
+          "hostMaxLateDispatchMs": 3.905119000000923,
+          "deliveredDurationMs": 1805.5999999998603,
+          "receiptIntervalMs": {
+            "p50": 88.89999999990687,
+            "p95": 170.5,
+            "max": 174.5999999998603,
+            "total": 1805.5999999998603
+          },
+          "outsideEngineGapMs": {
+            "p50": 63.5,
+            "p95": 132.60000000009313,
+            "max": 132.60000000009313,
+            "total": 1097.0999999998603
+          },
+          "engineExecutions": 20,
+          "renderedFrames": 18,
+          "engineMs": {
+            "p50": 23.199999999953434,
+            "p95": 78.70000000018626,
+            "max": 80.30000000004657,
+            "total": 712.6000000000931
+          },
+          "renderedEngineMs": {
+            "p50": 26.800000000046566,
+            "p95": 80.30000000004657,
+            "max": 80.30000000004657,
+            "total": 711.7000000001863
+          },
+          "completedFrameIntervalMs": {
+            "p50": 119.19999999995343,
+            "p95": 172.69999999995343,
+            "max": 172.69999999995343,
+            "total": 1797.5
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 44.60000000009313,
+            "p95": 121.39999999990687,
+            "max": 155.30000000004657,
+            "total": 1270.100000000326
+          },
+          "lastInputToTargetFrameMs": 12.300000000046566,
+          "engineFramesOver16_7ms": 12,
+          "nativeTotals": {
+            "bufferCreates": 91,
+            "bufferDeletes": 37,
+            "bufferAllocations": 91,
+            "bufferUploads": 331,
+            "bufferBytes": 15815416,
+            "uniformUploads": 87,
+            "uniformBytes": 12288,
+            "drawcalls": 182,
+            "indices": 3545076,
+            "arrayVertices": 72
+          },
+          "visibleBefore": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "visibleAfter": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "allocatedBufferBytesBefore": 171092,
+          "allocatedBufferBytesAfter": 2483932
+        },
+        {
+          "round": 1,
+          "direction": "in",
+          "hostCommands": 40,
+          "receivedEvents": 22,
+          "coalescedCommands": 18,
+          "deltaSum": -800,
+          "hostDispatchedSpanMs": 623.9329390000021,
+          "hostAcknowledgementDurationMs": 4093.649510000003,
+          "hostMaxLateDispatchMs": 2.985560000000987,
+          "deliveredDurationMs": 7152.299999999814,
+          "receiptIntervalMs": {
+            "p50": 364.70000000018626,
+            "p95": 585.6999999999534,
+            "max": 1001.3000000000466,
+            "total": 7152.299999999814
+          },
+          "outsideEngineGapMs": {
+            "p50": 345.4000000001397,
+            "p95": 567.8999999999069,
+            "max": 922.5,
+            "total": 6410.299999999348
+          },
+          "engineExecutions": 21,
+          "renderedFrames": 20,
+          "engineMs": {
+            "p50": 20.0999999998603,
+            "p95": 83.20000000018626,
+            "max": 86.39999999990687,
+            "total": 739.3000000005122
+          },
+          "renderedEngineMs": {
+            "p50": 20.0999999998603,
+            "p95": 83.20000000018626,
+            "max": 86.39999999990687,
+            "total": 738.4000000006054
+          },
+          "completedFrameIntervalMs": {
+            "p50": 364.80000000004657,
+            "p95": 578.3000000000466,
+            "max": 1008.8999999999069,
+            "total": 7077.399999999907
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 23.300000000046566,
+            "p95": 91.19999999995343,
+            "max": 534.6000000000931,
+            "total": 1385.9000000008382
+          },
+          "lastInputToTargetFrameMs": 6.300000000046566,
+          "engineFramesOver16_7ms": 13,
+          "nativeTotals": {
+            "bufferCreates": 14,
+            "bufferDeletes": 68,
+            "bufferAllocations": 14,
+            "bufferUploads": 321,
+            "bufferBytes": 17596024,
+            "uniformUploads": 94,
+            "uniformBytes": 13312,
+            "drawcalls": 172,
+            "indices": 3481551,
+            "arrayVertices": 80
+          },
+          "visibleBefore": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "visibleAfter": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "allocatedBufferBytesBefore": 2483932,
+          "allocatedBufferBytesAfter": 171092
+        },
+        {
+          "round": 1,
+          "direction": "out",
+          "hostCommands": 40,
+          "receivedEvents": 23,
+          "coalescedCommands": 17,
+          "deltaSum": 800,
+          "hostDispatchedSpanMs": 622.7058370000013,
+          "hostAcknowledgementDurationMs": 797.2018869999993,
+          "hostMaxLateDispatchMs": 1.6409549999989395,
+          "deliveredDurationMs": 1494.3000000000466,
+          "receiptIntervalMs": {
+            "p50": 41.200000000186265,
+            "p95": 150.5,
+            "max": 298.39999999990687,
+            "total": 1494.3000000000466
+          },
+          "outsideEngineGapMs": {
+            "p50": 49.5,
+            "p95": 220.69999999995343,
+            "max": 220.69999999995343,
+            "total": 920.1999999999534
+          },
+          "engineExecutions": 18,
+          "renderedFrames": 16,
+          "engineMs": {
+            "p50": 16.600000000093132,
+            "p95": 78.10000000009313,
+            "max": 78.10000000009313,
+            "total": 585.1999999999534
+          },
+          "renderedEngineMs": {
+            "p50": 19.899999999906868,
+            "p95": 78.10000000009313,
+            "max": 78.10000000009313,
+            "total": 584.3000000000466
+          },
+          "completedFrameIntervalMs": {
+            "p50": 92.9000000001397,
+            "p95": 231.5,
+            "max": 231.5,
+            "total": 1489.8000000000466
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 40.5,
+            "p95": 104.89999999990687,
+            "max": 158.80000000004657,
+            "total": 1173.399999999674
+          },
+          "lastInputToTargetFrameMs": 11.199999999953434,
+          "engineFramesOver16_7ms": 9,
+          "nativeTotals": {
+            "bufferCreates": 88,
+            "bufferDeletes": 34,
+            "bufferAllocations": 88,
+            "bufferUploads": 309,
+            "bufferBytes": 15071592,
+            "uniformUploads": 80,
+            "uniformBytes": 11264,
+            "drawcalls": 168,
+            "indices": 3368034,
+            "arrayVertices": 64
+          },
+          "visibleBefore": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "visibleAfter": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "allocatedBufferBytesBefore": 171092,
+          "allocatedBufferBytesAfter": 2481628
+        }
+      ],
+      "graphics": {
+        "api": "webgl2",
+        "renderer": "WebKit WebGL",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "shadingLanguageVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+        "attributes": {
+          "alpha": true,
+          "antialias": true,
+          "depth": true,
+          "desynchronized": false,
+          "failIfMajorPerformanceCaveat": false,
+          "powerPreference": "default",
+          "premultipliedAlpha": true,
+          "preserveDrawingBuffer": true,
+          "stencil": true,
+          "xrCompatible": false
+        }
+      },
+      "endpointResources": [
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        },
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        },
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        },
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "g2-freeze",
+      "mode": "continuous-input-auxiliary-paint",
+      "auxiliary": {
+        "condition": "freeze",
+        "timedPaintCalls": {
+          "minimap": 64881,
+          "sparkline": 75
+        },
+        "restored": true
+      },
+      "source": {
+        "head": "94cf52ecbf6d3daa67c7edf3f946fe2c411b212e",
+        "tree": "5d11ce1c7e8636d0f4a3bce8b358594e07aec092",
+        "dirty": false
+      },
+      "count": 2400,
+      "browser": "140.0.7339.186",
+      "node": "v24.22.3",
+      "gestures": [
+        {
+          "round": 0,
+          "direction": "in",
+          "hostCommands": 40,
+          "receivedEvents": 22,
+          "coalescedCommands": 18,
+          "deltaSum": -800,
+          "hostDispatchedSpanMs": 623.9600529999998,
+          "hostAcknowledgementDurationMs": 751.9792909999996,
+          "hostMaxLateDispatchMs": 0.7184760000000097,
+          "deliveredDurationMs": 4038.5,
+          "receiptIntervalMs": {
+            "p50": 120.5,
+            "p95": 528.1999999999534,
+            "max": 761.3999999999069,
+            "total": 4038.5
+          },
+          "outsideEngineGapMs": {
+            "p50": 14.5,
+            "p95": 732.7999999998137,
+            "max": 732.7999999998137,
+            "total": 3191.899999999907
+          },
+          "engineExecutions": 20,
+          "renderedFrames": 19,
+          "engineMs": {
+            "p50": 24.0999999998603,
+            "p95": 119.4000000001397,
+            "max": 173.89999999990687,
+            "total": 880
+          },
+          "renderedEngineMs": {
+            "p50": 30.9000000001397,
+            "p95": 173.89999999990687,
+            "max": 173.89999999990687,
+            "total": 878.8000000000466
+          },
+          "completedFrameIntervalMs": {
+            "p50": 174.89999999990687,
+            "p95": 748.5999999998603,
+            "max": 748.5999999998603,
+            "total": 3963.1999999999534
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 33.5,
+            "p95": 126,
+            "max": 174.30000000004657,
+            "total": 1124.1000000007916
+          },
+          "lastInputToTargetFrameMs": 33.5,
+          "engineFramesOver16_7ms": 12,
+          "nativeTotals": {
+            "bufferCreates": 44,
+            "bufferDeletes": 98,
+            "bufferAllocations": 44,
+            "bufferUploads": 280,
+            "bufferBytes": 15590976,
+            "uniformUploads": 78,
+            "uniformBytes": 11200,
+            "drawcalls": 162,
+            "indices": 3118860,
+            "arrayVertices": 76
+          },
+          "visibleBefore": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "visibleAfter": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "allocatedBufferBytesBefore": 1525468,
+          "allocatedBufferBytesAfter": 171092
+        },
+        {
+          "round": 0,
+          "direction": "out",
+          "hostCommands": 40,
+          "receivedEvents": 23,
+          "coalescedCommands": 17,
+          "deltaSum": 800,
+          "hostDispatchedSpanMs": 623.8112359999996,
+          "hostAcknowledgementDurationMs": 840.5182810000006,
+          "hostMaxLateDispatchMs": 1.0348340000000462,
+          "deliveredDurationMs": 2160,
+          "receiptIntervalMs": {
+            "p50": 87.89999999990687,
+            "p95": 224.70000000018626,
+            "max": 227.30000000004657,
+            "total": 2160
+          },
+          "outsideEngineGapMs": {
+            "p50": 82.29999999981374,
+            "p95": 151.29999999981374,
+            "max": 157.19999999995343,
+            "total": 1487.899999999674
+          },
+          "engineExecutions": 21,
+          "renderedFrames": 19,
+          "engineMs": {
+            "p50": 22.5,
+            "p95": 86.30000000004657,
+            "max": 86.5999999998603,
+            "total": 694.9000000003725
+          },
+          "renderedEngineMs": {
+            "p50": 23,
+            "p95": 86.5999999998603,
+            "max": 86.5999999998603,
+            "total": 694.0000000002328
+          },
+          "completedFrameIntervalMs": {
+            "p50": 100.60000000009313,
+            "p95": 203.0999999998603,
+            "max": 225.0999999998603,
+            "total": 2174.3000000000466
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 32.4000000001397,
+            "p95": 92.19999999995343,
+            "max": 113.30000000004657,
+            "total": 972.2999999998137
+          },
+          "lastInputToTargetFrameMs": 23,
+          "engineFramesOver16_7ms": 13,
+          "nativeTotals": {
+            "bufferCreates": 94,
+            "bufferDeletes": 40,
+            "bufferAllocations": 94,
+            "bufferUploads": 348,
+            "bufferBytes": 17000952,
+            "uniformUploads": 91,
+            "uniformBytes": 12864,
+            "drawcalls": 190,
+            "indices": 3751278,
+            "arrayVertices": 76
+          },
+          "visibleBefore": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "visibleAfter": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "allocatedBufferBytesBefore": 171092,
+          "allocatedBufferBytesAfter": 2487388
+        },
+        {
+          "round": 1,
+          "direction": "in",
+          "hostCommands": 40,
+          "receivedEvents": 21,
+          "coalescedCommands": 19,
+          "deltaSum": -800,
+          "hostDispatchedSpanMs": 623.4758439999987,
+          "hostAcknowledgementDurationMs": 3769.6383000000005,
+          "hostMaxLateDispatchMs": 5.72176699999909,
+          "deliveredDurationMs": 6141.100000000093,
+          "receiptIntervalMs": {
+            "p50": 242.60000000009313,
+            "p95": 628.4000000001397,
+            "max": 1154.1999999999534,
+            "total": 6141.100000000093
+          },
+          "outsideEngineGapMs": {
+            "p50": 226.89999999990687,
+            "p95": 618.3000000000466,
+            "max": 1092.8000000000466,
+            "total": 5547.199999999721
+          },
+          "engineExecutions": 21,
+          "renderedFrames": 19,
+          "engineMs": {
+            "p50": 22.800000000046566,
+            "p95": 68,
+            "max": 95.5,
+            "total": 600.600000000326
+          },
+          "renderedEngineMs": {
+            "p50": 23.600000000093132,
+            "p95": 95.5,
+            "max": 95.5,
+            "total": 597.8000000002794
+          },
+          "completedFrameIntervalMs": {
+            "p50": 241,
+            "p95": 641.1000000000931,
+            "max": 1134.3999999999069,
+            "total": 6127.800000000047
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 29.199999999953434,
+            "p95": 99.80000000004657,
+            "max": 560.8000000000466,
+            "total": 1260.5
+          },
+          "lastInputToTargetFrameMs": 8,
+          "engineFramesOver16_7ms": 13,
+          "nativeTotals": {
+            "bufferCreates": 18,
+            "bufferDeletes": 72,
+            "bufferAllocations": 18,
+            "bufferUploads": 259,
+            "bufferBytes": 13753536,
+            "uniformUploads": 78,
+            "uniformBytes": 11200,
+            "drawcalls": 161,
+            "indices": 3157206,
+            "arrayVertices": 76
+          },
+          "visibleBefore": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "visibleAfter": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "allocatedBufferBytesBefore": 2487388,
+          "allocatedBufferBytesAfter": 186068
+        },
+        {
+          "round": 1,
+          "direction": "out",
+          "hostCommands": 40,
+          "receivedEvents": 23,
+          "coalescedCommands": 17,
+          "deltaSum": 800,
+          "hostDispatchedSpanMs": 623.0474469999972,
+          "hostAcknowledgementDurationMs": 812.2452779999985,
+          "hostMaxLateDispatchMs": 2.1772280000004685,
+          "deliveredDurationMs": 1645.5,
+          "receiptIntervalMs": {
+            "p50": 80.30000000004657,
+            "p95": 166.5,
+            "max": 173.0999999998603,
+            "total": 1645.5
+          },
+          "outsideEngineGapMs": {
+            "p50": 57.5,
+            "p95": 119.89999999990687,
+            "max": 119.89999999990687,
+            "total": 1003.5999999998603
+          },
+          "engineExecutions": 20,
+          "renderedFrames": 18,
+          "engineMs": {
+            "p50": 23.100000000093132,
+            "p95": 75.79999999981374,
+            "max": 83,
+            "total": 658.2000000001863
+          },
+          "renderedEngineMs": {
+            "p50": 24.300000000046566,
+            "p95": 83,
+            "max": 83,
+            "total": 656.8000000000466
+          },
+          "completedFrameIntervalMs": {
+            "p50": 90.80000000004657,
+            "p95": 168.5,
+            "max": 168.5,
+            "total": 1654.5
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 29,
+            "p95": 124.80000000004657,
+            "max": 146,
+            "total": 1077.5000000009313
+          },
+          "lastInputToTargetFrameMs": 16.4000000001397,
+          "engineFramesOver16_7ms": 12,
+          "nativeTotals": {
+            "bufferCreates": 89,
+            "bufferDeletes": 35,
+            "bufferAllocations": 89,
+            "bufferUploads": 325,
+            "bufferBytes": 15661752,
+            "uniformUploads": 85,
+            "uniformBytes": 12032,
+            "drawcalls": 179,
+            "indices": 3517872,
+            "arrayVertices": 72
+          },
+          "visibleBefore": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "visibleAfter": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "allocatedBufferBytesBefore": 186068,
+          "allocatedBufferBytesAfter": 2457436
+        }
+      ],
+      "graphics": {
+        "api": "webgl2",
+        "renderer": "WebKit WebGL",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "shadingLanguageVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+        "attributes": {
+          "alpha": true,
+          "antialias": true,
+          "depth": true,
+          "desynchronized": false,
+          "failIfMajorPerformanceCaveat": false,
+          "powerPreference": "default",
+          "premultipliedAlpha": true,
+          "preserveDrawingBuffer": true,
+          "stencil": true,
+          "xrCompatible": false
+        }
+      },
+      "endpointResources": [
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        },
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        },
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        },
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "g2-normal",
+      "mode": "continuous-input-auxiliary-paint",
+      "auxiliary": {
+        "condition": "normal",
+        "timedPaintCalls": {
+          "minimap": 67284,
+          "sparkline": 78
+        },
+        "restored": true
+      },
+      "source": {
+        "head": "94cf52ecbf6d3daa67c7edf3f946fe2c411b212e",
+        "tree": "5d11ce1c7e8636d0f4a3bce8b358594e07aec092",
+        "dirty": false
+      },
+      "count": 2400,
+      "browser": "140.0.7339.186",
+      "node": "v24.22.3",
+      "gestures": [
+        {
+          "round": 0,
+          "direction": "in",
+          "hostCommands": 40,
+          "receivedEvents": 22,
+          "coalescedCommands": 18,
+          "deltaSum": -800,
+          "hostDispatchedSpanMs": 623.97559,
+          "hostAcknowledgementDurationMs": 730.9472519999999,
+          "hostMaxLateDispatchMs": 2.3267419999992853,
+          "deliveredDurationMs": 4667.100000000093,
+          "receiptIntervalMs": {
+            "p50": 106.60000000009313,
+            "p95": 647.7999999998137,
+            "max": 1035.6999999999534,
+            "total": 4667.100000000093
+          },
+          "outsideEngineGapMs": {
+            "p50": 3,
+            "p95": 628.4000000001397,
+            "max": 1013,
+            "total": 3842.100000000326
+          },
+          "engineExecutions": 21,
+          "renderedFrames": 20,
+          "engineMs": {
+            "p50": 23,
+            "p95": 102.89999999990687,
+            "max": 118,
+            "total": 833.5999999996275
+          },
+          "renderedEngineMs": {
+            "p50": 23,
+            "p95": 102.89999999990687,
+            "max": 118,
+            "total": 831.899999999674
+          },
+          "completedFrameIntervalMs": {
+            "p50": 102.20000000018626,
+            "p95": 649.4000000001397,
+            "max": 1027.3999999999069,
+            "total": 4572.800000000047
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 27.800000000046566,
+            "p95": 103.5,
+            "max": 118.19999999995343,
+            "total": 992.2000000008848
+          },
+          "lastInputToTargetFrameMs": 9.199999999953434,
+          "engineFramesOver16_7ms": 16,
+          "nativeTotals": {
+            "bufferCreates": 48,
+            "bufferDeletes": 102,
+            "bufferAllocations": 48,
+            "bufferUploads": 328,
+            "bufferBytes": 17961936,
+            "uniformUploads": 91,
+            "uniformBytes": 12928,
+            "drawcalls": 187,
+            "indices": 3582306,
+            "arrayVertices": 80
+          },
+          "visibleBefore": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "visibleAfter": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "allocatedBufferBytesBefore": 1525468,
+          "allocatedBufferBytesAfter": 171092
+        },
+        {
+          "round": 0,
+          "direction": "out",
+          "hostCommands": 40,
+          "receivedEvents": 23,
+          "coalescedCommands": 17,
+          "deltaSum": 800,
+          "hostDispatchedSpanMs": 623.8263270000007,
+          "hostAcknowledgementDurationMs": 865.1595219999999,
+          "hostMaxLateDispatchMs": 6.560599999998885,
+          "deliveredDurationMs": 2557.4000000001397,
+          "receiptIntervalMs": {
+            "p50": 39.39999999990687,
+            "p95": 220.10000000009313,
+            "max": 954.6000000000931,
+            "total": 2557.4000000001397
+          },
+          "outsideEngineGapMs": {
+            "p50": 47.5,
+            "p95": 827,
+            "max": 827,
+            "total": 1891.1000000000931
+          },
+          "engineExecutions": 17,
+          "renderedFrames": 16,
+          "engineMs": {
+            "p50": 19.200000000186265,
+            "p95": 132.0999999998603,
+            "max": 132.0999999998603,
+            "total": 667.5999999998603
+          },
+          "renderedEngineMs": {
+            "p50": 19.200000000186265,
+            "p95": 132.0999999998603,
+            "max": 132.0999999998603,
+            "total": 667.1999999997206
+          },
+          "completedFrameIntervalMs": {
+            "p50": 94.0999999998603,
+            "p95": 946.7999999998137,
+            "max": 946.7999999998137,
+            "total": 2550.5
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 28.699999999953434,
+            "p95": 142.39999999990687,
+            "max": 145,
+            "total": 1205.7000000001863
+          },
+          "lastInputToTargetFrameMs": 16,
+          "engineFramesOver16_7ms": 10,
+          "nativeTotals": {
+            "bufferCreates": 83,
+            "bufferDeletes": 29,
+            "bufferAllocations": 83,
+            "bufferUploads": 321,
+            "bufferBytes": 16174944,
+            "uniformUploads": 85,
+            "uniformBytes": 11904,
+            "drawcalls": 176,
+            "indices": 3591669,
+            "arrayVertices": 64
+          },
+          "visibleBefore": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "visibleAfter": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "allocatedBufferBytesBefore": 171092,
+          "allocatedBufferBytesAfter": 2494300
+        },
+        {
+          "round": 1,
+          "direction": "in",
+          "hostCommands": 40,
+          "receivedEvents": 21,
+          "coalescedCommands": 19,
+          "deltaSum": -800,
+          "hostDispatchedSpanMs": 623.2503910000014,
+          "hostAcknowledgementDurationMs": 4134.4176270000025,
+          "hostMaxLateDispatchMs": 12.462056000000302,
+          "deliveredDurationMs": 6779.5,
+          "receiptIntervalMs": {
+            "p50": 358,
+            "p95": 638.0999999998603,
+            "max": 759.3999999999069,
+            "total": 6779.5
+          },
+          "outsideEngineGapMs": {
+            "p50": 357.9000000001397,
+            "p95": 751.3000000000466,
+            "max": 751.3000000000466,
+            "total": 6283.699999999953
+          },
+          "engineExecutions": 20,
+          "renderedFrames": 20,
+          "engineMs": {
+            "p50": 20.399999999906868,
+            "p95": 47,
+            "max": 49.800000000046566,
+            "total": 490.89999999990687
+          },
+          "renderedEngineMs": {
+            "p50": 20.399999999906868,
+            "p95": 47,
+            "max": 49.800000000046566,
+            "total": 490.89999999990687
+          },
+          "completedFrameIntervalMs": {
+            "p50": 372,
+            "p95": 759.1999999999534,
+            "max": 759.1999999999534,
+            "total": 6733.5
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 24.399999999906868,
+            "p95": 51.9000000001397,
+            "max": 54.5,
+            "total": 567.9999999997672
+          },
+          "lastInputToTargetFrameMs": 8.5,
+          "engineFramesOver16_7ms": 12,
+          "nativeTotals": {
+            "bufferCreates": 14,
+            "bufferDeletes": 68,
+            "bufferAllocations": 14,
+            "bufferUploads": 309,
+            "bufferBytes": 17020080,
+            "uniformUploads": 91,
+            "uniformBytes": 12928,
+            "drawcalls": 166,
+            "indices": 3369984,
+            "arrayVertices": 80
+          },
+          "visibleBefore": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "visibleAfter": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "allocatedBufferBytesBefore": 2494300,
+          "allocatedBufferBytesAfter": 171092
+        },
+        {
+          "round": 1,
+          "direction": "out",
+          "hostCommands": 40,
+          "receivedEvents": 22,
+          "coalescedCommands": 18,
+          "deltaSum": 800,
+          "hostDispatchedSpanMs": 624.2446359999994,
+          "hostAcknowledgementDurationMs": 941.7516670000005,
+          "hostMaxLateDispatchMs": 5.445693999998184,
+          "deliveredDurationMs": 1484,
+          "receiptIntervalMs": {
+            "p50": 37.10000000009313,
+            "p95": 174.69999999995343,
+            "max": 213.4000000001397,
+            "total": 1484
+          },
+          "outsideEngineGapMs": {
+            "p50": 63.800000000046566,
+            "p95": 186,
+            "max": 186,
+            "total": 900.8000000005122
+          },
+          "engineExecutions": 16,
+          "renderedFrames": 15,
+          "engineMs": {
+            "p50": 25.199999999953434,
+            "p95": 96.60000000009313,
+            "max": 96.60000000009313,
+            "total": 590.2999999995809
+          },
+          "renderedEngineMs": {
+            "p50": 25.399999999906868,
+            "p95": 96.60000000009313,
+            "max": 96.60000000009313,
+            "total": 589.6999999994878
+          },
+          "completedFrameIntervalMs": {
+            "p50": 102.69999999995343,
+            "p95": 211.39999999990687,
+            "max": 211.39999999990687,
+            "total": 1486
+          },
+          "inputPrefixCompletionMs": {
+            "p50": 25.5999999998603,
+            "p95": 133.0999999998603,
+            "max": 158.5999999998603,
+            "total": 1067.3999999992084
+          },
+          "lastInputToTargetFrameMs": 16.4000000001397,
+          "engineFramesOver16_7ms": 10,
+          "nativeTotals": {
+            "bufferCreates": 85,
+            "bufferDeletes": 31,
+            "bufferAllocations": 85,
+            "bufferUploads": 302,
+            "bufferBytes": 14663360,
+            "uniformUploads": 78,
+            "uniformBytes": 10944,
+            "drawcalls": 164,
+            "indices": 3284211,
+            "arrayVertices": 60
+          },
+          "visibleBefore": {
+            "cards": 102,
+            "edges": 90,
+            "other": 0
+          },
+          "visibleAfter": {
+            "cards": 2400,
+            "edges": 2400,
+            "other": 1
+          },
+          "allocatedBufferBytesBefore": 171092,
+          "allocatedBufferBytesAfter": 2436700
+        }
+      ],
+      "graphics": {
+        "api": "webgl2",
+        "renderer": "WebKit WebGL",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "shadingLanguageVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+        "attributes": {
+          "alpha": true,
+          "antialias": true,
+          "depth": true,
+          "desynchronized": false,
+          "failIfMajorPerformanceCaveat": false,
+          "powerPreference": "default",
+          "premultipliedAlpha": true,
+          "preserveDrawingBuffer": true,
+          "stencil": true,
+          "xrCompatible": false
+        }
+      },
+      "endpointResources": [
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        },
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        },
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        },
+        {
+          "before": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 14,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ],
+          "after": [
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 1,
+                "Texture": 5,
+                "Program": 0,
+                "Shader": 0,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 0
+              }
+            },
+            {
+              "side": "offscreen",
+              "live": {
+                "Buffer": 68,
+                "Texture": 14,
+                "Program": 4,
+                "Shader": 8,
+                "Framebuffer": 6,
+                "Renderbuffer": 0,
+                "VertexArray": 4
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

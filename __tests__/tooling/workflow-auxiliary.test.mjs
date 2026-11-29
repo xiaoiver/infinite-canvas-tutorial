@@ -159,6 +159,27 @@ test('condition comparison requires matching source, graphics, protocol and endp
       c.auxiliaryPaint.graphicsAfter.renderer = 'other';
     },
     (c) => (c.gestures[0].stream.final.state.visible.cards = 23),
+    (c) => {
+      for (const s of [
+        c.auxiliaryPaint.initial,
+        c.auxiliaryPaint.final,
+        ...c.gestures.flatMap((g) => [g.auxiliaryBefore, g.auxiliaryAfter]),
+      ])
+        s.targets[0].width++;
+    },
+    (c) => {
+      for (const g of c.gestures) {
+        g.initial.view.x++;
+        g.stream.initial.x++;
+        for (const [i, e] of g.stream.events.entries()) {
+          e.requested.x++;
+          g.stream.frames[i].view.x = Math.fround(e.requested.x);
+        }
+        g.stream.final.uiView.x++;
+      }
+      // A valid standalone translated trace must still fail cross-condition comparison.
+      summarizeWorkflowAuxiliaryPaint(c);
+    },
   ]) {
     const c = make('freeze');
     change(c);

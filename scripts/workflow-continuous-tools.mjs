@@ -370,6 +370,19 @@ export function compareWorkflowAuxiliaryPaint(normal, freeze) {
     freeze.auxiliaryPaint.graphicsBefore,
     'Graphics identity differs',
   );
+  assert.deepEqual(
+    normal.auxiliaryPaint.initial.targets.map(({ id, width, height }) => [
+      id,
+      width,
+      height,
+    ]),
+    freeze.auxiliaryPaint.initial.targets.map(({ id, width, height }) => [
+      id,
+      width,
+      height,
+    ]),
+    'Auxiliary surface differs',
+  );
   for (let i = 0; i < normal.gestures.length; i++) {
     const x = normal.gestures[i],
       y = freeze.gestures[i];
@@ -382,6 +395,14 @@ export function compareWorkflowAuxiliaryPaint(normal, freeze) {
       'anchor',
     ])
       assert.deepEqual(x[key], y[key], 'Gesture ' + key + ' differs');
+    for (const [a, b] of [
+      [x.initial.view, y.initial.view],
+      [x.stream.final.uiView, y.stream.final.uiView],
+    ])
+      assert(
+        close(a.x, b.x) && close(a.y, b.y) && Math.abs(a.zoom - b.zoom) < 1e-10,
+        'Camera endpoints differ',
+      );
     assert.deepEqual(
       x.initial.surface,
       y.initial.surface,
