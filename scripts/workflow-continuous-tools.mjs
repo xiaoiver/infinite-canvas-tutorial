@@ -1,3 +1,4 @@
+import { qualifyAuxiliaryPaint } from './workflow-auxiliary-tools.mjs';
 import {
   qualifyDrawingBuffer,
   drawingBufferSummary,
@@ -225,13 +226,33 @@ export function summarizeContinuousGesture(g) {
     allocatedBufferBytesAfter: final.state.allocatedBufferBytes,
   };
 }
-function summarizeCapture(c, timeline) {
+function summarizeCapture(c, timeline, auxiliary = false) {
   qualifyDrawingBuffer(c);
   assert.equal(c.schema, 1);
   assert.equal(
     c.mode,
-    timeline ? 'continuous-input-timeline' : 'continuous-input',
+    auxiliary
+      ? 'continuous-input-auxiliary-paint'
+      : timeline
+      ? 'continuous-input-timeline'
+      : 'continuous-input',
   );
+  let auxiliarySummary;
+  if (auxiliary) auxiliarySummary = qualifyAuxiliaryPaint(c);
+  else {
+    assert.equal(
+      c.auxiliaryPaint,
+      undefined,
+      'Auxiliary capture cannot qualify as ordinary',
+    );
+    assert(
+      c.gestures.every(
+        (g) =>
+          g.auxiliaryBefore === undefined && g.auxiliaryAfter === undefined,
+      ),
+      'Leftover auxiliary observations',
+    );
+  }
   if (timeline) {
     assert(
       c.timeline?.captureKind === 'trace-only' &&
@@ -298,6 +319,7 @@ function summarizeCapture(c, timeline) {
     ],
   );
   return {
+    ...(auxiliary ? { mode: c.mode, auxiliary: auxiliarySummary } : {}),
     source: c.source,
     ...drawingBufferSummary(c),
     count: c.count,
@@ -313,4 +335,9 @@ export function summarizeWorkflowContinuous(c) {
 /** Diagnostic summaries retain their mode and are never ordinary timing. */
 export function summarizeWorkflowContinuousTrace(c) {
   return { mode: c.mode, ...summarizeCapture(c, true) };
+}
+
+/** Diagnostic auxiliary-paint ablation, never ordinary timing. */
+export function summarizeWorkflowAuxiliaryPaint(c) {
+  return summarizeCapture(c, false, true);
 }
