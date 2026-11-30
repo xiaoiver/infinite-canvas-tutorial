@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "purpose": "Hardware unavailable; no hardware performance measurement",
+  "publicSource": "d0c62b0427fa9ae53946c4b9ea759013828738e9",
+  "records": [
+    {
+      "name": "current-140",
+      "rawSha256": "b877014a269366f81115b58b2fbc22f8bc122a2ed2cef9dd65768dc130c81b79",
+      "rawBytes": 2444,
+      "schema": 1,
+      "profile": "hardware",
+      "status": "unavailable",
+      "source": {
+        "head": "ca97ccb77b059923f9eb3de5b8fc39da08354536",
+        "tree": "4355c7682db563567033d3afbc21134a37e0bec9",
+        "dirty": false
+      },
+      "browser": "140.0.7339.186",
+      "node": "v24.22.3",
+      "gpu": {
+        "devices": [
+          {
+            "vendorId": 65535,
+            "deviceId": 65535,
+            "vendorString": "Google Inc. (Google)",
+            "deviceString": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+            "driverVendor": "SwANGLE",
+            "driverVersion": "5.0.0"
+          }
+        ],
+        "featureStatus": {
+          "2d_canvas": "unavailable_software",
+          "direct_rendering_display_compositor": "disabled_off_ok",
+          "gpu_compositing": "disabled_software",
+          "multiple_raster_threads": "enabled_on",
+          "opengl": "disabled_off",
+          "rasterization": "disabled_software",
+          "raw_draw": "disabled_off_ok",
+          "skia_graphite": "disabled_off",
+          "trees_in_viz": "disabled_off",
+          "video_decode": "disabled_software",
+          "video_encode": "disabled_software",
+          "vulkan": "disabled_off",
+          "webgl": "unavailable_software",
+          "webgl2": "unavailable_software",
+          "webgpu": "disabled_off",
+          "webnn": "unavailable_software"
+        },
+        "auxAttributes": {
+          "glVendor": "Google Inc. (Google)",
+          "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+          "glVersion": "OpenGL ES 2.0.0 (ANGLE 2.1.1 git hash: a8c8a6febe63)",
+          "displayType": "ANGLE_SWIFTSHADER",
+          "passthroughCmdDecoder": true,
+          "processCrashCount": 0
+        }
+      },
+      "context": {
+        "api": "webgl2",
+        "renderer": "WebKit WebGL",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "shadingLanguageVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+        "attributes": {
+          "alpha": true,
+          "antialias": true,
+          "depth": true,
+          "desynchronized": false,
+          "failIfMajorPerformanceCaveat": false,
+          "powerPreference": "default",
+          "premultipliedAlpha": true,
+          "preserveDrawingBuffer": false,
+          "stencil": false,
+          "xrCompatible": false
+        }
+      },
+      "error": "AssertionError [ERR_ASSERTION]: Software WebGL renderer is not hardware-qualified"
+    },
+    {
+      "name": "current-149",
+      "rawSha256": "53f84c85a420586d260caf58d2dd4c72ea1fe4f5655efed929b0f27bbc5ff609",
+      "rawBytes": 2466,
+      "schema": 1,
+      "profile": "hardware",
+      "status": "unavailable",
+      "source": {
+        "head": "ca97ccb77b059923f9eb3de5b8fc39da08354536",
+        "tree": "4355c7682db563567033d3afbc21134a37e0bec9",
+        "dirty": false
+      },
+      "browser": "149.0.7827.55",
+      "node": "v24.22.3",
+      "gpu": {
+        "devices": [
+          {
+            "vendorId": 65535,
+            "deviceId": 65535,
+            "vendorString": "Google Inc. (Google)",
+            "deviceString": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+            "driverVendor": "SwANGLE",
+            "driverVersion": "5.0.0"
+          }
+        ],
+        "featureStatus": {
+          "2d_canvas": "unavailable_software",
+          "direct_rendering_display_compositor": "disabled_off_ok",
+          "gpu_compositing": "disabled_software",
+          "multiple_raster_threads": "enabled_on",
+          "opengl": "disabled_off",
+          "rasterization": "disabled_software",
+          "raw_draw": "disabled_off_ok",
+          "skia_graphite": "disabled_off",
+          "trees_in_viz": "disabled_off",
+          "video_decode": "disabled_software",
+          "video_encode": "disabled_software",
+          "vulkan": "disabled_off",
+          "webgl": "unavailable_software",
+          "webgpu": "unavailable_software",
+          "webgpu_on_vk_via_gl_interop": "disabled_off",
+          "webnn": "unavailable_software"
+        },
+        "auxAttributes": {
+          "glVendor": "Google Inc. (Google)",
+          "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+          "glVersion": "OpenGL ES 3.0 (ANGLE 2.1.27736 git hash: ded782bca9d5)",
+          "displayType": "ANGLE_SWIFTSHADER",
+          "passthroughCmdDecoder": true,
+          "processCrashCount": 0
+        }
+      },
+      "context": {
+        "api": "webgl2",
+        "renderer": "WebKit WebGL",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "shadingLanguageVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+        "attributes": {
+          "alpha": true,
+          "antialias": true,
+          "depth": true,
+          "desynchronized": false,
+          "failIfMajorPerformanceCaveat": false,
+          "powerPreference": "default",
+          "premultipliedAlpha": true,
+          "preserveDrawingBuffer": false,
+          "stencil": false,
+          "xrCompatible": false
+        }
+      },
+      "error": "AssertionError [ERR_ASSERTION]: Software WebGL renderer is not hardware-qualified"
+    }
+  ]
+}

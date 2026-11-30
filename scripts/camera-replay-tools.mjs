@@ -195,6 +195,9 @@ export function summarizeReplay(capture) {
     groups.get(group).push(row);
   }
   return [...groups].map(([key, values]) => ({
+    ...(capture.graphicsProfile
+      ? { graphicsProfile: capture.graphicsProfile }
+      : {}),
     ...(capture.preserveDrawingBuffer === undefined
       ? {}
       : { preserveDrawingBuffer: capture.preserveDrawingBuffer }),
@@ -299,6 +302,14 @@ export function compareReplays(
     }
   }
   return {
+    ...(before.graphicsProfile
+      ? {
+          graphicsProfile: {
+            before: drawingBufferSummary(before),
+            after: drawingBufferSummary(after),
+          },
+        }
+      : {}),
     ...(before.preserveDrawingBuffer === undefined
       ? {}
       : {

@@ -1,4 +1,9 @@
 import {
+  graphicsProfileMode,
+  readHardwareGraphics,
+  assertHardwareGraphics,
+} from './graphics-profile-tools.mjs';
+import {
   installAuxiliaryPaint,
   type AuxiliaryPaintSnapshot,
 } from '../__tests__/browser/fixtures/auxiliary-paint';
@@ -22,10 +27,12 @@ import {
 } from './workflow-continuous-tools.mjs';
 import type {} from '../examples/workflow-canvas/benchmark-entry';
 
+type HardwareGraphics = Awaited<ReturnType<typeof readHardwareGraphics>>;
 test('continuous trusted wheel stream reaches the final Workflow camera without per-input frame waits', async ({
   browser,
 }) => {
   const preserveDrawingBuffer = drawingBufferMode();
+  const graphicsProfile = graphicsProfileMode();
   const auxiliaryCondition = auxiliaryPaintMode();
   const timelineMode = continuousTimelineMode();
   if (timelineMode && browser.browserType().name() !== 'chromium')
@@ -39,7 +46,14 @@ test('continuous trusted wheel stream reaches the final Workflow camera without 
     execFileSync('git', args, { encoding: 'utf8' }).trim();
   const capture = {
     schema: 1,
+    ...(graphicsProfile ? { graphicsProfile } : {}),
     preserveDrawingBuffer,
+    hardwareGraphics: graphicsProfile
+      ? {
+          before: undefined as HardwareGraphics | undefined,
+          after: undefined as HardwareGraphics | undefined,
+        }
+      : undefined,
     drawingBufferContext: undefined as
       | ReturnType<typeof readDrawingBufferContext>
       | undefined,
@@ -100,7 +114,9 @@ test('continuous trusted wheel stream reaches the final Workflow camera without 
     writeFileSync(
       join(
         directory,
-        auxiliaryCondition
+        graphicsProfile
+          ? 'workflow-continuous-hardware.json'
+          : auxiliaryCondition
           ? 'workflow-auxiliary-paint.json'
           : 'workflow-continuous.json',
       ),
@@ -138,6 +154,13 @@ test('continuous trusted wheel stream reaches the final Workflow camera without 
         .some((n) => n.id === 'selection' && n.visibility === 'visible'),
     );
     await page.evaluate(() => window.workflowBenchmark.collect(2, 0));
+    if (graphicsProfile) {
+      capture.hardwareGraphics!.before = await readHardwareGraphics(
+        browser,
+        () => page.locator('#canvas').evaluate(readDrawingBufferContext),
+      );
+      assertHardwareGraphics(capture.hardwareGraphics!.before);
+    }
     if (preserveDrawingBuffer !== undefined)
       capture.drawingBufferContext = await page
         .locator('#canvas')
@@ -287,6 +310,13 @@ test('continuous trusted wheel stream reaches the final Workflow camera without 
     if (timeline) {
       await timeline.stop(continuousTimelineWindows(capture));
       capture.timeline!.stopped = true;
+    }
+    if (graphicsProfile) {
+      capture.hardwareGraphics!.after = await readHardwareGraphics(
+        browser,
+        () => page.locator('#canvas').evaluate(readDrawingBufferContext),
+      );
+      assertHardwareGraphics(capture.hardwareGraphics!.after);
     }
     if (preserveDrawingBuffer !== undefined)
       capture.drawingBufferContextAfter = await page
