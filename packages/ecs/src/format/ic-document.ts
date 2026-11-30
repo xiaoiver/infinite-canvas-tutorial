@@ -6,6 +6,7 @@ import { ThemeMode } from './modes';
 import { mergeThemeState } from '../components/Theme';
 import type { SerializedNode } from '../types/serialized-node';
 import { DOMAdapter } from '../environment';
+import { downloadBlob } from '../utils/download-blob';
 import {
   IC_FILE_SUFFIX,
   stringifyIcDocument,
@@ -116,13 +117,8 @@ export function downloadIcDocument(
     ? filename
     : `${filename}${IC_FILE_SUFFIX}`;
   const blob = new Blob([json], { type: 'application/json' });
-  const url = win.URL.createObjectURL(blob);
   const a = docRef.createElement('a');
-  a.href = url;
-  a.download = name;
   a.rel = 'noopener';
   docRef.body.appendChild(a);
-  a.click();
-  docRef.body.removeChild(a);
-  win.URL.revokeObjectURL(url);
+  downloadBlob(a, blob, name, win.URL);
 }

@@ -1,3 +1,4 @@
+import { downloadBlob } from './utils/download-blob';
 import { CanvasInitialization } from './resources/CanvasInitialization';
 import { Entity, type ComponentType } from '@lastolivegames/becsy';
 import { hitTestTextPath } from './utils/glyph/measure-text-path';
@@ -3409,14 +3410,11 @@ export class API {
   }
 
   private downloadGlb(glb: Uint8Array): void {
-    const url = URL.createObjectURL(
+    downloadBlob(
+      DOMAdapter.get().getDocument().createElement('a'),
       new Blob([glb], { type: 'model/gltf-binary' }),
+      'infinite-canvas.glb',
     );
-    const link = DOMAdapter.get().getDocument().createElement('a');
-    link.href = url;
-    link.download = 'infinite-canvas.glb';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   /** Export a self-contained GLB, fetching and embedding material textures. */

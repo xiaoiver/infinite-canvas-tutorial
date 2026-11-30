@@ -55,6 +55,7 @@ export default defineConfig({
     'animation-export.spec.ts',
     'svg-export.spec.ts',
     'screenshot-download.spec.ts',
+    'binary-download.spec.ts',
     'vector-image-codegen.spec.ts',
     'svg-extrusion.spec.ts',
     'animation-state.spec.ts',
