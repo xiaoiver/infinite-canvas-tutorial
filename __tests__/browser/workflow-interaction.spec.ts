@@ -9,6 +9,12 @@ import {
 } from '../../examples/workflow-canvas/graph';
 import type {} from '../../examples/workflow-canvas/main';
 
+declare global {
+  interface Window {
+    workflowOwnership(): { urls: number; frames: number };
+  }
+}
+
 test.use({
   viewport: { width: 1500, height: 980 },
   deviceScaleFactor: 1,
@@ -218,3 +224,117 @@ test('2400-node Workflow preserves drag connections, node settings and exported 
   expect((await snapshot(page)).ready).toBe(false);
   expect(errors).toEqual([]);
 });
+
+for (const [initial, target] of [
+  [24, 2400],
+  [2400, 24],
+] as const)
+  test(`Workflow pagehide during partial ${initial} → ${target} replacement releases resources and stops queued work`, async ({
+    page,
+  }) => {
+    test.setTimeout(90000);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.addInitScript(installProbes, { resourceStacks: false });
+    await page.addInitScript(() => {
+      const urls = new Set<string>(),
+        frames = new Set<number>();
+      const create = URL.createObjectURL.bind(URL),
+        revoke = URL.revokeObjectURL.bind(URL);
+      const request = requestAnimationFrame.bind(window),
+        cancel = cancelAnimationFrame.bind(window);
+      URL.createObjectURL = (blob) => {
+        const url = create(blob);
+        urls.add(url);
+        return url;
+      };
+      URL.revokeObjectURL = (url) => {
+        urls.delete(url);
+        revoke(url);
+      };
+      window.requestAnimationFrame = (fn) => {
+        const id = request((time) => {
+          frames.delete(id);
+          fn.call(window, time);
+        });
+        frames.add(id);
+        return id;
+      };
+      window.cancelAnimationFrame = (id) => {
+        frames.delete(id);
+        cancel(id);
+      };
+      window.workflowOwnership = () => ({
+        urls: urls.size,
+        frames: frames.size,
+      });
+    });
+    await page.goto('/workflow-startup.html');
+    await page.waitForFunction(() => window.workflowDemo?.snapshot().ready);
+    if (initial !== 24) {
+      await page.locator('#scale').selectOption(String(initial));
+      await page.waitForFunction((count) => {
+        const state = window.workflowDemo.snapshot();
+        return (
+          state.ready &&
+          state.renderedNodes === count &&
+          state.renderedEdges === count
+        );
+      }, initial);
+    }
+    const ownership = await page.evaluate(() => window.workflowOwnership());
+    expect(ownership.urls).toBeGreaterThan(0);
+    expect(ownership.frames).toBeGreaterThan(0);
+    await expect
+      .poll(() => page.evaluate(() => window.lifecycleProbes.leaks()))
+      .not.toEqual([]);
+    await page.locator('#scale').selectOption(String(target));
+    // Observe a real partial commit and close in that same callback. No elapsed
+    // delay or renderer/editor substitution decides the cancellation point.
+    const checkpoint = await page.waitForFunction(
+      ({ initial, target }) => {
+        const state = window.workflowDemo.snapshot();
+        if (
+          state.ready ||
+          state.renderedNodes <= Math.min(initial, target) ||
+          state.renderedNodes >= Math.max(initial, target)
+        )
+          return;
+        window.dispatchEvent(new Event('pagehide'));
+        return state;
+      },
+      { initial, target },
+    );
+    const partial = (await checkpoint.jsonValue())!;
+    await checkpoint.dispose();
+    expect(partial.ready).toBe(false);
+    expect(partial.nodes).toBe(initial);
+    expect(partial.renderedNodes).toBeGreaterThan(Math.min(initial, target));
+    expect(partial.renderedNodes).toBeLessThan(Math.max(initial, target));
+    await expect
+      .poll(() => page.evaluate(() => window.lifecycleProbes.leaks()))
+      .toEqual([]);
+    await expect
+      .poll(() => page.evaluate(() => window.workflowOwnership()))
+      .toEqual({ urls: 0, frames: 0 });
+    const settled = await snapshot(page);
+    // Cross two browser frames after shutdown; late load continuations must not
+    // restart rendering or replace the last committed application graph.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    expect((await snapshot(page)).frames).toBe(settled.frames);
+    expect((await snapshot(page)).nodes).toBe(initial);
+    expect((await snapshot(page)).ready).toBe(false);
+    expect(await page.evaluate(() => window.lifecycleProbes.leaks())).toEqual(
+      [],
+    );
+    expect(await page.evaluate(() => window.workflowOwnership())).toEqual({
+      urls: 0,
+      frames: 0,
+    });
+    expect(errors).toEqual([]);
+  });

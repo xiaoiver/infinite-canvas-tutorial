@@ -420,3 +420,5 @@ cold resources plus pan and 1% color-edit CPU frames for both renderers.
 ## Workflow stress interaction
 
 `workflow-interaction.spec.ts` loads the shipped example with 2400 nodes and edges, then checks trusted navigation, dragging with rendered curve endpoints, per-node prompt settings, complete JSON download contents, replacement by a 24-node graph and strict GPU teardown. It runs in Chromium and WebKit at DPR 1 and a 1500 × 980 viewport, with no benchmark hooks or FPS/latency thresholds. See [acceptance scope and Core/ECS coverage](../../docs/workflow-interaction-acceptance.md).
+
+The Workflow interaction file also cancels both growth and shrinkage after a real partial scene commit. It requires positive GPU/Blob URL/RAF ownership before cancellation, complete release after pagehide, stable engine frame count and no late target-graph publication. These are lifecycle correctness checks, not performance measurements.

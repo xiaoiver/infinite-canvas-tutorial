@@ -16,6 +16,8 @@ It then edits a node prompt, selects another card and returns to confirm that se
 
 Finally it replaces the graph with 24 nodes, checks the new rendered connections and exported document, and dispatches the real pagehide handler. Native GPU-resource probes must report no leaks after the asynchronous engine shutdown, readiness must be false and there must be no page errors. The test asserts correctness and ownership; it has no FPS, latency or software-renderer smoothness threshold.
 
+Additional cases dispatch `pagehide` during an observed partial 24 → 2400 growth or 2400 → 24 removal commit. The callback checks that the scene is still loading and its rendered-node count lies strictly between the initial and target counts, then closes it in that same callback. No elapsed delay or editor/renderer substitution chooses the cancellation point. Positive controls first require live native GPU resources, owned Blob URLs and pending animation-frame callbacks. After shutdown, all three observations must be empty; after two external browser frames, the engine frame count must remain stable and the cancelled target graph must not replace the prior application graph. The document stays available so late callbacks can be observed.
+
 ## Core and ECS coverage
 
 The Workflow example uses ECS. Shared rendering contracts continue to be checked in both packages rather than introducing a second copy of the example UI. These existing tests complement the new application-level case:
@@ -32,7 +34,9 @@ All browser filenames refer to [`__tests__/browser`](../__tests__/browser). Prod
 
 ## Validation
 
-Local verification passed 40 browser cases: the new stress case and 19 related existing cases in each of Chromium and WebKit. Browser TypeScript checks, repository ESLint and the final changed-file lint also passed.
+The #754 verification passed 40 browser cases: the new stress case and 19 related existing cases in each of Chromium and WebKit. Browser TypeScript checks, repository ESLint and the final changed-file lint also passed.
+
+The partial-load cancellation follow-up passed 38 focused browser cases: the three Workflow cases and 16 existing initialization, camera, edits/history, export and ownership cases in each browser. Both added cancellation cases also passed with explicit positive GPU-resource observation before shutdown. Browser TypeScript checks and repository ESLint passed; production source remains unchanged.
 
 The PR records actual local Chromium/WebKit outcomes and exact-head CI results. The relevant existing cases cover repeated fill/raster export, source edits/history, original picking, parent transforms and failed-capture restoration, camera replay, wheel bursts and strict teardown in both backends. Tests run serially with one GPU worker. Local WebKit skips only the unsupported-host library preflight; browser assertions remain enabled.
 
