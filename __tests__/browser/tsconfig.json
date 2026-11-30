@@ -67,6 +67,12 @@
       ],
       "@infinite-canvas-tutorial/mermaid": [
         "packages/plugin-mermaid/src/index.ts"
+      ],
+      "@infinite-canvas-tutorial/react": [
+        "packages/react/src/index.ts"
+      ],
+      "@infinite-canvas-tutorial/webcomponents/events": [
+        "packages/webcomponents/src/event.ts"
       ]
     },
     "module": "ESNext",

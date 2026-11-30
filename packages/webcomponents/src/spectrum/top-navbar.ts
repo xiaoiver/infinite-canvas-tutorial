@@ -15,6 +15,7 @@ import {
 import { apiContext, appStateContext, nodesContext } from '../context';
 import { ExtendedAPI } from '../API';
 import { openFigmaDocument, openIcDocument } from '../utils';
+import { downloadBlob } from '../utils/download-blob';
 import { executeCopy, executeCut, executePaste } from './context-menu';
 import { updateThemePreference } from './theme-preference';
 
@@ -123,18 +124,10 @@ export class TopNavbar extends LitElement {
       const scene = serializedNodesToFigmaScene(doc.elements, doc.source);
       const json = JSON.stringify(scene, null, 2);
       const blob = new Blob([json], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      try {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'my-scene.figma.json';
-        a.rel = 'noopener';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      } finally {
-        URL.revokeObjectURL(url);
-      }
+      const a = document.createElement('a');
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      downloadBlob(a, blob, 'my-scene.figma.json');
     } catch (e) {
       console.warn(e);
     }
