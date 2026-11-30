@@ -563,3 +563,28 @@ continuations are ignored and queued edits are canceled before execution. Existi
 API guarantees do not provide rollback once an edit is executing. Core has no
 corresponding file-picker navbar; paired Core/ECS PNG/SVG resource checks remain
 part of validation. No renderer, parser or export precision changes are involved.
+
+## Native clipboard cut ownership
+
+`navbar-cut-lifetime.spec.ts` drives the rendered Cut menu listener from a trusted
+native button click. It delegates `navigator.clipboard.writeText` to the browser
+and retains only a successful write's completion notification. Chromium grants
+clipboard-write permission inside the isolated test context; WebKit uses the
+trusted gesture. Native writes and ECS edits run their production implementations.
+
+Seven cases cover detach, reconnect, API replacement/round trip, API destruction,
+unmount and retirement immediately after the real public edit method queues the
+delete. Retired commands preserve surviving documents (including collaboration
+stamps) and history availability exactly. Queued cancellation resolves false.
+A live retry copies the correct canvas payload, deletes only that canvas's
+selection and supports a single undo/redo transaction. Tool activation and
+selection use separate edits so changing tools cannot clear the test selection
+later in the same frame.
+
+Navbar cuts pass the existing binding signal through `executeCut` and
+`editLayerStructure` to the ECS edit queue. The new optional signal keeps existing
+callers' API-destruction ownership and snapshot checks; abort forwarding listeners
+are removed when each command settles. A completed OS clipboard write cannot be
+rolled back, and cancellation does not undo a deletion already executing. Core
+has no corresponding navbar/queued edit API; paired Core/ECS download contracts
+remain in the validation group. No renderer or performance change is claimed.

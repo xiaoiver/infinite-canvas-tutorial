@@ -5,6 +5,7 @@ import {
   InfiniteCanvas,
   createCanvasRuntime,
 } from '@infinite-canvas-tutorial/react';
+import { Pen } from '@infinite-canvas-tutorial/ecs';
 import type { ExtendedAPI } from '@infinite-canvas-tutorial/webcomponents';
 import { ContextProvider } from '../../../packages/webcomponents/node_modules/@lit/context';
 import { apiContext } from '../../../packages/webcomponents/src/context';
@@ -131,6 +132,16 @@ const harness = {
   },
   async settle(id: Id) {
     await apis[id].edit(() => {}, { capture: 'NEVER' });
+  },
+  async select(id: Id) {
+    await apis[id].edit(
+      (editor) => editor.setAppState({ penbarSelected: Pen.SELECT }),
+      { capture: 'NEVER' },
+    );
+    await apis[id].edit(
+      (editor) => editor.selectNodes([editor.getNodeById(id)!]),
+      { capture: 'NEVER' },
+    );
   },
   async edit(id: Id, width: number) {
     await apis[id].edit((editor) =>

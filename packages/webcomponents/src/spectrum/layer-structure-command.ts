@@ -7,12 +7,17 @@ import {
 } from '@infinite-canvas-tutorial/ecs';
 
 // Preparation must validate everything before returning the synchronous writes.
+// An optional owner signal cancels queued work before execution.
 export async function editLayerStructure(
   api: API,
   prepare: (editor: API) => (() => void) | undefined,
+  signal?: AbortSignal,
 ) {
+  if (signal?.aborted) return false;
   const controller = new AbortController();
-  const dispose = api.onDestroy(() => controller.abort());
+  const cancel = () => controller.abort();
+  signal?.addEventListener('abort', cancel, { once: true });
+  const dispose = api.onDestroy(cancel);
   try {
     return await api.edit(
       (editor) => {
@@ -26,6 +31,7 @@ export async function editLayerStructure(
     if (!controller.signal.aborted) console.error(error);
     return false;
   } finally {
+    signal?.removeEventListener('abort', cancel);
     dispose();
   }
 }
