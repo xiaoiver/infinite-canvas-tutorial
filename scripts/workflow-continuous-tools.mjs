@@ -1,3 +1,4 @@
+import { qualifyAuxiliaryPaint } from './workflow-auxiliary-tools.mjs';
 import {
   qualifyDrawingBuffer,
   drawingBufferSummary,
@@ -225,13 +226,33 @@ export function summarizeContinuousGesture(g) {
     allocatedBufferBytesAfter: final.state.allocatedBufferBytes,
   };
 }
-function summarizeCapture(c, timeline) {
+function summarizeCapture(c, timeline, auxiliary = false) {
   qualifyDrawingBuffer(c);
   assert.equal(c.schema, 1);
   assert.equal(
     c.mode,
-    timeline ? 'continuous-input-timeline' : 'continuous-input',
+    auxiliary
+      ? 'continuous-input-auxiliary-paint'
+      : timeline
+      ? 'continuous-input-timeline'
+      : 'continuous-input',
   );
+  let auxiliarySummary;
+  if (auxiliary) auxiliarySummary = qualifyAuxiliaryPaint(c);
+  else {
+    assert.equal(
+      c.auxiliaryPaint,
+      undefined,
+      'Auxiliary capture cannot qualify as ordinary',
+    );
+    assert(
+      c.gestures.every(
+        (g) =>
+          g.auxiliaryBefore === undefined && g.auxiliaryAfter === undefined,
+      ),
+      'Leftover auxiliary observations',
+    );
+  }
   if (timeline) {
     assert(
       c.timeline?.captureKind === 'trace-only' &&
@@ -298,6 +319,7 @@ function summarizeCapture(c, timeline) {
     ],
   );
   return {
+    ...(auxiliary ? { mode: c.mode, auxiliary: auxiliarySummary } : {}),
     source: c.source,
     ...drawingBufferSummary(c),
     count: c.count,
@@ -313,4 +335,100 @@ export function summarizeWorkflowContinuous(c) {
 /** Diagnostic summaries retain their mode and are never ordinary timing. */
 export function summarizeWorkflowContinuousTrace(c) {
   return { mode: c.mode, ...summarizeCapture(c, true) };
+}
+
+/** Diagnostic auxiliary-paint ablation, never ordinary timing. */
+export function summarizeWorkflowAuxiliaryPaint(c) {
+  return summarizeCapture(c, false, true);
+}
+
+/** Compare identical input protocols/settings, not unmatched intermediate GPU work. */
+export function compareWorkflowAuxiliaryPaint(normal, freeze) {
+  const a = summarizeWorkflowAuxiliaryPaint(normal);
+  const b = summarizeWorkflowAuxiliaryPaint(freeze);
+  assert.equal(a.auxiliary.condition, 'normal');
+  assert.equal(b.auxiliary.condition, 'freeze');
+  for (const key of [
+    'schema',
+    'workload',
+    'source',
+    'count',
+    'commandCount',
+    'cadenceMs',
+    'browser',
+    'node',
+    'viewport',
+    'dpr',
+  ])
+    assert.deepEqual(
+      normal[key],
+      freeze[key],
+      'Auxiliary capture ' + key + ' differs',
+    );
+  assert.deepEqual(
+    normal.auxiliaryPaint.graphicsBefore,
+    freeze.auxiliaryPaint.graphicsBefore,
+    'Graphics identity differs',
+  );
+  assert.deepEqual(
+    normal.auxiliaryPaint.initial.targets.map(({ id, width, height }) => [
+      id,
+      width,
+      height,
+    ]),
+    freeze.auxiliaryPaint.initial.targets.map(({ id, width, height }) => [
+      id,
+      width,
+      height,
+    ]),
+    'Auxiliary surface differs',
+  );
+  for (let i = 0; i < normal.gestures.length; i++) {
+    const x = normal.gestures[i],
+      y = freeze.gestures[i];
+    for (const key of [
+      'round',
+      'direction',
+      'deltaY',
+      'commandCount',
+      'cadenceMs',
+      'anchor',
+    ])
+      assert.deepEqual(x[key], y[key], 'Gesture ' + key + ' differs');
+    for (const [a, b] of [
+      [x.initial.view, y.initial.view],
+      [x.stream.final.uiView, y.stream.final.uiView],
+    ])
+      assert(
+        close(a.x, b.x) && close(a.y, b.y) && Math.abs(a.zoom - b.zoom) < 1e-10,
+        'Camera endpoints differ',
+      );
+    assert.deepEqual(
+      x.initial.surface,
+      y.initial.surface,
+      'Initial surface differs',
+    );
+    assert.deepEqual(
+      x.stream.final.surface,
+      y.stream.final.surface,
+      'Final surface differs',
+    );
+    assert.deepEqual(
+      x.initial.state.visible,
+      y.initial.state.visible,
+      'Initial visibility differs',
+    );
+    assert.deepEqual(
+      x.stream.final.state.visible,
+      y.stream.final.state.visible,
+      'Final visibility differs',
+    );
+  }
+  return {
+    mode: 'continuous-input-auxiliary-paint',
+    boundary:
+      'Different coalesced prefixes; no fixed-native-work speedup ratio',
+    normal: a,
+    freeze: b,
+  };
 }
