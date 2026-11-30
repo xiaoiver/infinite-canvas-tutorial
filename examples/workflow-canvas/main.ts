@@ -33,6 +33,7 @@ const settings = new Map<
     motion: string;
   }
 >();
+const pendingDownloads = new Set<() => void>();
 let engine: Engine;
 let graph: Graph = makeGraph(24);
 let view: View = { x: 0, y: 0, zoom: 0.65 };
@@ -607,30 +608,52 @@ $('#apply').onclick = () => {
   toast('节点参数已保存在当前演示会话中。');
 };
 $('#export').onclick = () => {
-  const blob = new Blob(
-    [
-      JSON.stringify(
-        {
-          version: 1,
-          example: 'FRAME',
-          nodes: graph.nodes,
-          edges: graph.edges,
-          settings: Object.fromEntries(settings),
-          view,
-        },
-        null,
-        2,
-      ),
-    ],
-    { type: 'application/json' },
-  );
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'frame-workflow.json';
-  a.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast('工作流 JSON 已导出。');
+  if (disposed) return;
+  let cancelDownload: (() => void) | undefined;
+  try {
+    const blob = new Blob(
+      [
+        JSON.stringify(
+          {
+            version: 1,
+            example: 'FRAME',
+            nodes: graph.nodes,
+            edges: graph.edges,
+            settings: Object.fromEntries(settings),
+            view,
+          },
+          null,
+          2,
+        ),
+      ],
+      { type: 'application/json' },
+    );
+    const url = URL.createObjectURL(blob);
+    let timer: number | undefined;
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+      pendingDownloads.delete(release);
+      URL.revokeObjectURL(url);
+    };
+    cancelDownload = release;
+    pendingDownloads.add(release);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'frame-workflow.json';
+    if (!disposed) a.click();
+    // A synchronous activation handler can retire the entire application.
+    if (disposed) release();
+    else {
+      timer = window.setTimeout(release, 1000);
+      toast('工作流 JSON 已导出。');
+    }
+  } catch (error) {
+    cancelDownload?.();
+    if (!disposed) reportError(error);
+  }
 };
 benchmarkButton.onclick = () => {
   if (tour) {
@@ -704,6 +727,7 @@ async function dispose() {
   if (disposed) return;
   disposed = true;
   ++loadRevision;
+  pendingDownloads.forEach((release) => release());
   cancelAnimationFrame(raf);
   clearTimeout(toastTimer);
   clearTimeout(runTimer);

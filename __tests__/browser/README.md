@@ -423,6 +423,8 @@ cold resources plus pan and 1% color-edit CPU frames for both renderers.
 
 The Workflow interaction file also cancels both growth and shrinkage after a real partial scene commit. It requires positive GPU/Blob URL/RAF ownership before cancellation, complete release after pagehide, stable engine frame count and no late target-graph publication. These are lifecycle correctness checks, not performance measurements.
 
+The same Workflow file checks JSON download activation failures and retirement during/after activation. Native URL and timer probes require immediate cleanup, no late success/error toast after retirement, a working editor and complete retry after a live failure, and no new download when a retired button is clicked. A microtask checkpoint observes positive URL/cleanup/toast ownership before cancellation. These cases complement the paired Core/ECS screenshot-download contract below.
+
 ## Screenshot download ownership
 
 `screenshot-download.spec.ts` checks Core's public `ImageExporter.downloadImage`
