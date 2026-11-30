@@ -112,6 +112,17 @@ const harness = {
       right: apis.right?.getNodeById('right')?.width,
     },
   }),
+  async figDocument(bytes: number[]) {
+    const { parseFigFileToSerializedNodes } = await import(
+      '@infinite-canvas-tutorial/figma'
+    );
+    return parseFigFileToSerializedNodes(new Uint8Array(bytes), {
+      source: 'https://www.figma.com',
+    });
+  },
+  async joinFigModule() {
+    await import('@infinite-canvas-tutorial/figma');
+  },
   document(id: Id) {
     return apis[id].exportIcDocument(window.location.origin);
   },

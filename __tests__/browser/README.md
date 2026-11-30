@@ -535,3 +535,31 @@ export regressions. The paired Core/ECS PNG/SVG suite checks their common downlo
 contract. Core has no Figma navbar or equivalent lazy converter entry; neither
 renderer nor its export precision changes. These are lifecycle/data checks,
 without new frame-time or speedup claims.
+
+## Native file import ownership
+
+Document imports share the existing image picker fallback: when the File System
+Access API is unavailable, a native input click opens the chooser. This avoids
+WebKit’s exposed but ineffective `showPicker()` implementation. Tests drive the
+rendered menu listener from a trusted native button click.
+
+`navbar-import-lifetime.spec.ts` uses real native file inputs through the supported
+native-input fallback. Delegated FileReader/File.arrayBuffer probes retain
+only completion notifications, leaving original bytes and parsers intact. Both
+`.ic` JSON and the existing `Untitled (2).fig` binary fixture cover detach,
+reconnect, API replacement/round trip, API destruction, unmount and retirement
+immediately after the real public import method enqueues its edit.
+
+Retired reads must never call another API. An already-enqueued, unexecuted import
+must resolve false after cancellation and leave surviving documents, history
+availability and collaboration stamps unchanged. Each live retry must import into
+the intended canvas, preserve its peer, and undo/redo one transaction. History
+content comparisons retain every data field while accounting for version stamps
+and the equivalent absent/false deletion default; cancellation snapshots are exact.
+
+The navbar's binding AbortController supplies the existing ECS import queue signal.
+It does not close an OS file picker or stop native reads/module loading; stale
+continuations are ignored and queued edits are canceled before execution. Existing
+API guarantees do not provide rollback once an edit is executing. Core has no
+corresponding file-picker navbar; paired Core/ECS PNG/SVG resource checks remain
+part of validation. No renderer, parser or export precision changes are involved.

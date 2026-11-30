@@ -80,7 +80,7 @@ export class TopNavbar extends LitElement {
   private actionMenu: LitElement;
 
   private boundApi: ExtendedAPI;
-  private binding?: object;
+  private binding?: AbortController;
   private disposeBinding?: () => void;
 
   protected firstUpdated(_changedProperties: PropertyValues): void {
@@ -115,10 +115,11 @@ export class TopNavbar extends LitElement {
     if (!api?.element) return;
     this.boundApi = api;
     const element = api.element;
-    // Reconnecting to the same API must not revive an old async export.
-    const binding = {};
+    // Reconnecting to the same API must not revive an old file operation.
+    const binding = new AbortController();
     this.binding = binding;
     this.disposeBinding = api.onDestroy(() => {
+      binding.abort();
       if (this.binding === binding) this.binding = undefined;
       element.removeEventListener('keydown', this.handleKeyDown);
     });
@@ -126,8 +127,13 @@ export class TopNavbar extends LitElement {
       element.addEventListener('keydown', this.handleKeyDown);
   }
 
-  private isCurrentBinding(api: ExtendedAPI, binding: object) {
-    return this.isConnected && this.api === api && this.binding === binding;
+  private isCurrentBinding(api: ExtendedAPI, binding: AbortController) {
+    return (
+      this.isConnected &&
+      this.api === api &&
+      this.binding === binding &&
+      !binding.signal.aborted
+    );
   }
 
   private handleKeyDown = (e: KeyboardEvent) => {
@@ -201,29 +207,38 @@ export class TopNavbar extends LitElement {
     if (format !== 'ic') {
       return;
     }
+    const api = this.api;
+    const binding = this.binding;
+    if (!binding || !this.isCurrentBinding(api, binding)) return;
     try {
       const { contents } = await openIcDocument();
-      this.api.importIcDocument(contents);
+      if (!this.isCurrentBinding(api, binding)) return;
+      await api.importIcDocument(contents, { signal: binding.signal });
     } catch (e) {
       // The user canceled the file picker or selected an invalid document.
-      console.warn(e);
+      if (this.isCurrentBinding(api, binding)) console.warn(e);
     }
   }
 
   /** Import a local Figma `.fig` file and apply it as an `.ic` scene. */
   private async handleImportFigma() {
+    const api = this.api;
+    const binding = this.binding;
+    if (!binding || !this.isCurrentBinding(api, binding)) return;
     try {
       const { contents } = await openFigmaDocument();
+      if (!this.isCurrentBinding(api, binding)) return;
       const { parseFigFileToSerializedNodes } = await import(
         '@infinite-canvas-tutorial/figma'
       );
+      if (!this.isCurrentBinding(api, binding)) return;
       const doc = parseFigFileToSerializedNodes(contents, {
         source: 'https://www.figma.com',
       });
-      this.api.importIcDocument(doc);
+      await api.importIcDocument(doc, { signal: binding.signal });
     } catch (e) {
       // The user canceled the file picker or selected an invalid document.
-      console.warn(e);
+      if (this.isCurrentBinding(api, binding)) console.warn(e);
     }
   }
 
