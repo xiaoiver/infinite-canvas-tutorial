@@ -115,6 +115,9 @@ test('hardware launch is explicit, removes software overrides only in qualified 
 });
 test('hardware classifier fails closed on software, masked/unknown GPU and unavailable/readback features', () => {
   assertHardwareGraphics(snapshot());
+  const unified = snapshot();
+  delete unified.gpu.featureStatus.webgl2;
+  assertHardwareGraphics(unified);
   const secondary = snapshot();
   secondary.gpu.devices.push({ deviceString: 'SwiftShader unused secondary' });
   assertHardwareGraphics(secondary);
@@ -126,6 +129,7 @@ test('hardware classifier fails closed on software, masked/unknown GPU and unava
     (s) => (s.context.attributes = null),
     (s) => (s.context.unmaskedRenderer = 'ANGLE (SwiftShader Device)'),
     (s) => (s.context.unmaskedRenderer = 'llvmpipe'),
+    (s) => (s.context.unmaskedRenderer = 'D3D11 WARP'),
     (s) => (s.gpu.devices = []),
     (s) => (s.gpu.devices[0] = { vendorId: 0, deviceId: 0 }),
     (s) =>
@@ -139,6 +143,7 @@ test('hardware classifier fails closed on software, masked/unknown GPU and unava
     (s) => (s.gpu.featureStatus.webgl2 = 'enabled_readback'),
     (s) => (s.gpu.featureStatus.gpu_compositing = 'disabled_software'),
     (s) => delete s.gpu.featureStatus,
+    (s) => delete s.gpu.featureStatus.webgl,
   ]) {
     const s = snapshot();
     change(s);
@@ -184,6 +189,15 @@ test('browser CDP collection detaches on success and failure and excludes unrela
   );
 });
 test('hardware evidence and default captures cannot be mixed, stripped, or silently change settings', () => {
+  const paired = hardware(makeCameraReplayCapture());
+  paired.results.push({
+    ...structuredClone(paired.results[0]),
+    backend: 'ecs',
+  });
+  qualifyGraphicsProfile(paired);
+  paired.results[1].hardwareGraphics.after.context.unmaskedRenderer =
+    'SwiftShader';
+  assert.throws(() => qualifyGraphicsProfile(paired));
   for (const make of [
     makeCameraReplayCapture,
     makeWorkflowInputCapture,

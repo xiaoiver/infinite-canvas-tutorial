@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 const software =
-  /swiftshader|llvmpipe|lavapipe|softpipe|software|basic render|gdi generic|mesa offscreen/i;
+  /swiftshader|llvmpipe|lavapipe|softpipe|software|basic render|gdi generic|mesa offscreen|\bwarp\b/i;
 const unknownIdentity =
   /^(unknown(?: gpu)?|webkit webgl|webgl|angle|masked|unavailable|null|undefined)$/i;
 export function graphicsProfileMode(env = process.env) {
@@ -164,7 +164,11 @@ export function assertHardwareGraphics(s) {
       !software.test(JSON.stringify(gpu.auxAttributes)),
     'Software browser GPU is not hardware-qualified',
   );
-  for (const key of ['gpu_compositing', context.api])
+  // Newer Chromium reports one WebGL feature; older versions also expose webgl2.
+  const features = ['gpu_compositing', 'webgl'];
+  if (context.api === 'webgl2' && gpu.featureStatus?.webgl2 !== undefined)
+    features.push('webgl2');
+  for (const key of features)
     assert.equal(
       gpu.featureStatus?.[key],
       'enabled',
