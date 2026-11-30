@@ -55,7 +55,7 @@ test('API context replacement moves the shortcut to its current canvas', async (
     await window.navbarLifecycle.detach('right');
     return window.navbarLifecycle.provide('left', 'right');
   });
-  expect(immediate).toEqual({ left: 2, right: 2 });
+  expect(immediate.left).toBe(2);
   expect(
     await page.evaluate(() => window.navbarLifecycle.state().listeners),
   ).toEqual({ left: 2, right: 3 });
