@@ -1,0 +1,220 @@
+import { Buffer } from 'node:buffer';
+import { expect, type Page } from '@playwright/test';
+import { test } from '../isolated-webkit-test';
+import { installProbes } from './fixtures/probes';
+import {
+  makeGraph,
+  type Graph,
+  type View,
+} from '../../examples/workflow-canvas/graph';
+import type {} from '../../examples/workflow-canvas/main';
+
+test.use({
+  viewport: { width: 1500, height: 980 },
+  deviceScaleFactor: 1,
+  isMobile: false,
+  hasTouch: false,
+});
+const snapshot = (page: Page) =>
+  page.evaluate(() => window.workflowDemo.snapshot());
+type WorkflowExport = {
+  version: number;
+  example: string;
+  nodes: Graph['nodes'];
+  edges: Graph['edges'];
+  settings: Record<string, { prompt: string }>;
+  view: View;
+};
+async function exportGraph(page: Page): Promise<WorkflowExport> {
+  const pending = page.waitForEvent('download');
+  await page.locator('#export').click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe('frame-workflow.json');
+  const body = await download.createReadStream();
+  if (!body) throw new Error('Export download has no body');
+  const chunks: Buffer[] = [];
+  for await (const chunk of body) chunks.push(Buffer.from(chunk));
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+async function nodePoint(page: Page, id: string) {
+  const state = await snapshot(page);
+  const node = state.positions.find((n) => n.id === id)!;
+  const box = (await page.locator('#canvas').boundingBox())!;
+  const x = (node.x - state.view.x + 90) * state.view.zoom;
+  const y = (node.y - state.view.y + 30) * state.view.zoom;
+  expect(x).toBeGreaterThan(20);
+  expect(x).toBeLessThan(box.width - 20);
+  expect(y).toBeGreaterThan(180);
+  expect(y).toBeLessThan(box.height - 20);
+  return { x: box.x + x, y: box.y + y };
+}
+
+test('2400-node Workflow preserves drag connections, node settings and exported data after navigation and scene replacement', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(installProbes, { resourceStacks: false });
+  // This fixture loads the shipped markup and entry, with no benchmark hooks.
+  await page.goto('/workflow-startup.html');
+  await page.waitForFunction(() => window.workflowDemo?.snapshot().ready);
+  const graph = makeGraph(2400);
+  const widths = Object.fromEntries(
+    graph.nodes.slice(0, 6).map((n) => [n.id, n.width]),
+  );
+  const edgeIds = graph.edges.slice(0, 6).map((e) => e.id);
+  async function connected() {
+    await expect
+      .poll(
+        async () => {
+          const state = await page.evaluate(() => ({
+            positions: window.workflowDemo.snapshot().positions,
+            connections: window.workflowDemo.connections(),
+          }));
+          if (state.connections.map((e) => e.id).join() !== edgeIds.join())
+            return Infinity;
+          const positions = new Map(state.positions.map((n) => [n.id, n]));
+          return Math.max(
+            ...state.connections.flatMap((edge) => {
+              const from = positions.get(edge.fromId)!,
+                to = positions.get(edge.toId)!;
+              return [
+                Math.hypot(
+                  edge.start.x - edge.sourcePort.x,
+                  edge.start.y - edge.sourcePort.y,
+                ),
+                Math.hypot(
+                  edge.end.x - edge.targetPort.x,
+                  edge.end.y - edge.targetPort.y,
+                ),
+                Math.hypot(
+                  edge.sourcePort.x - from.x - widths[from.id] + 3,
+                  edge.sourcePort.y - from.y - 46,
+                ),
+                Math.hypot(
+                  edge.targetPort.x - to.x - 3,
+                  edge.targetPort.y - to.y - 46,
+                ),
+              ];
+            }),
+          );
+        },
+        {
+          message:
+            'rendered curve endpoints and ports must follow the current card positions',
+        },
+      )
+      .toBeLessThan(0.05);
+  }
+  await page.locator('#scale').selectOption('2400');
+  await page.waitForFunction(() => {
+    const s = window.workflowDemo.snapshot();
+    return (
+      s.ready &&
+      s.nodes === 2400 &&
+      s.edges === 2400 &&
+      s.renderedNodes === 2400 &&
+      s.renderedEdges === 2400
+    );
+  });
+  await page.locator('#overview').click();
+  const overview = await snapshot(page);
+  await page.locator('#fit').click();
+  await expect
+    .poll(async () => (await snapshot(page)).view.zoom)
+    .toBeGreaterThan(overview.view.zoom);
+  const beforeZoom = await snapshot(page);
+  const box = (await page.locator('#canvas').boundingBox())!;
+  const anchor = { x: box.width / 2, y: box.height / 2 };
+  await page.mouse.move(box.x + anchor.x, box.y + anchor.y);
+  await page.mouse.wheel(0, -90);
+  await expect
+    .poll(async () => (await snapshot(page)).view.zoom)
+    .toBeGreaterThan(beforeZoom.view.zoom);
+  const zoomed = await snapshot(page);
+  expect(zoomed.view.x + anchor.x / zoomed.view.zoom).toBeCloseTo(
+    beforeZoom.view.x + anchor.x / beforeZoom.view.zoom,
+    3,
+  );
+  expect(zoomed.view.y + anchor.y / zoomed.view.zoom).toBeCloseTo(
+    beforeZoom.view.y + anchor.y / beforeZoom.view.zoom,
+    3,
+  );
+  await page.locator('[data-tool="hand"]').click();
+  await page.mouse.move(box.x + anchor.x, box.y + anchor.y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + anchor.x + 80, box.y + anchor.y + 40, {
+    steps: 4,
+  });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await snapshot(page)).view.x)
+    .toBeCloseTo(zoomed.view.x - 80 / zoomed.view.zoom, 2);
+  await page.locator('[data-tool="select"]').click();
+  await connected();
+
+  const beforeDrag = await snapshot(page);
+  const id = 'node-0-2',
+    node = beforeDrag.positions.find((n) => n.id === id)!;
+  const point = await nodePoint(page, id),
+    dx = 56,
+    dy = -28;
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  for (let step = 1; step <= 3; step++) {
+    await page.mouse.move(
+      point.x + (dx * step) / 3,
+      point.y + (dy * step) / 3,
+      { steps: 2 },
+    );
+    await connected();
+  }
+  await page.mouse.up();
+  await connected();
+  expect((await snapshot(page)).selected).toBe(id);
+  const edited = (await snapshot(page)).positions.find((n) => n.id === id)!;
+  expect(edited.x).toBeCloseTo(node.x + dx / beforeDrag.view.zoom, 2);
+  expect(edited.y).toBeCloseTo(node.y + dy / beforeDrag.view.zoom, 2);
+  const prompt = 'Keep this 2400-node scene edit after selecting another card.';
+  await page.locator('#prompt').fill(prompt);
+  await page.locator('#apply').click();
+  for (const selected of ['node-0-3', id]) {
+    const at = await nodePoint(page, selected);
+    await page.mouse.click(at.x, at.y);
+    await expect
+      .poll(async () => (await snapshot(page)).selected)
+      .toBe(selected);
+    if (selected !== id)
+      await expect(page.locator('#prompt')).not.toHaveValue(prompt);
+  }
+  await expect(page.locator('#prompt')).toHaveValue(prompt);
+  const exported = await exportGraph(page);
+  expect(exported).toMatchObject({ version: 1, example: 'FRAME' });
+  expect(exported.edges).toEqual(graph.edges);
+  expect(exported.nodes).toEqual(
+    graph.nodes.map((n) =>
+      n.id === id ? { ...n, x: edited.x, y: edited.y } : n,
+    ),
+  );
+  expect(exported.settings[id].prompt).toBe(prompt);
+  expect(Object.keys(exported.settings)).toEqual([id]);
+  expect(exported.view).toEqual((await snapshot(page)).view);
+
+  await page.locator('#scale').selectOption('24');
+  await page.waitForFunction(() => {
+    const s = window.workflowDemo.snapshot();
+    return s.ready && s.renderedNodes === 24 && s.renderedEdges === 24;
+  });
+  await connected();
+  const reduced = await exportGraph(page),
+    small = makeGraph(24);
+  expect(reduced.nodes).toEqual(small.nodes);
+  expect(reduced.edges).toEqual(small.edges);
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await expect
+    .poll(() => page.evaluate(() => window.lifecycleProbes.leaks()))
+    .toEqual([]);
+  expect((await snapshot(page)).ready).toBe(false);
+  expect(errors).toEqual([]);
+});
