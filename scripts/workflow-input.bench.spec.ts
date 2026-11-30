@@ -1,3 +1,8 @@
+import {
+  graphicsProfileMode,
+  readHardwareGraphics,
+  assertHardwareGraphics,
+} from './graphics-profile-tools.mjs';
 import { drawingBufferMode } from './drawing-buffer-tools.mjs';
 import { readDrawingBufferContext } from '../__tests__/browser/fixtures/drawing-buffer';
 import { workflowCompositionMode } from './workflow-composition-tools.mjs';
@@ -24,10 +29,12 @@ import { zoomAt, percentile } from '../examples/workflow-canvas/graph';
 import type {} from '../examples/workflow-canvas/benchmark-entry';
 
 /** One native event per completed target, not a continuous-gesture FPS test. */
+type HardwareGraphics = Awaited<ReturnType<typeof readHardwareGraphics>>;
 test('trusted Workflow wheel path preserves the document and GPU ownership', async ({
   browser,
 }) => {
   const preserveDrawingBuffer = drawingBufferMode();
+  const graphicsProfile = graphicsProfileMode();
   const compositionMode = workflowCompositionMode() as
     | CompositionCondition
     | undefined;
@@ -49,7 +56,14 @@ test('trusted Workflow wheel path preserves the document and GPU ownership', asy
     execFileSync('git', args, { encoding: 'utf8' }).trim();
   const capture = {
     schema: 1,
+    ...(graphicsProfile ? { graphicsProfile } : {}),
     preserveDrawingBuffer,
+    hardwareGraphics: graphicsProfile
+      ? {
+          before: undefined as HardwareGraphics | undefined,
+          after: undefined as HardwareGraphics | undefined,
+        }
+      : undefined,
     drawingBufferContext: undefined as
       | ReturnType<typeof readDrawingBufferContext>
       | undefined,
@@ -89,7 +103,12 @@ test('trusted Workflow wheel path preserves the document and GPU ownership', asy
   mkdirSync(directory, { recursive: true });
   const save = () =>
     writeFileSync(
-      join(directory, 'workflow-input.json'),
+      join(
+        directory,
+        graphicsProfile
+          ? 'workflow-input-hardware.json'
+          : 'workflow-input.json',
+      ),
       JSON.stringify(capture, null, 2) + '\n',
     );
   let composition:
@@ -123,6 +142,13 @@ test('trusted Workflow wheel path preserves the document and GPU ownership', asy
         .some((n) => n.id === 'selection' && n.visibility === 'visible'),
     );
     await page.evaluate(() => window.workflowBenchmark.collect(2, 0));
+    if (graphicsProfile) {
+      capture.hardwareGraphics!.before = await readHardwareGraphics(
+        browser,
+        () => page.locator('#canvas').evaluate(readDrawingBufferContext),
+      );
+      assertHardwareGraphics(capture.hardwareGraphics!.before);
+    }
     if (preserveDrawingBuffer !== undefined)
       capture.drawingBufferContext = await page
         .locator('#canvas')
@@ -291,6 +317,13 @@ test('trusted Workflow wheel path preserves the document and GPU ownership', asy
         ),
       ),
     );
+    if (graphicsProfile) {
+      capture.hardwareGraphics!.after = await readHardwareGraphics(
+        browser,
+        () => page.locator('#canvas').evaluate(readDrawingBufferContext),
+      );
+      assertHardwareGraphics(capture.hardwareGraphics!.after);
+    }
     if (preserveDrawingBuffer !== undefined)
       capture.drawingBufferContextAfter = await page
         .locator('#canvas')

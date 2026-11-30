@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import {
+  qualifyGraphicsProfile,
+  sameGraphicsProfile,
+  graphicsProfileSummary,
+} from './graphics-profile-tools.mjs';
 /** Initialization setting cohort. Keep profiler/CSS/texture observers separate. */
 export function drawingBufferMode(env = process.env) {
   const value = env.DRAWING_BUFFER_PRESERVE;
@@ -23,6 +28,7 @@ export function drawingBufferMode(env = process.env) {
 }
 const groups = (c) => c.results ?? [c];
 export function qualifyDrawingBuffer(capture) {
+  qualifyGraphicsProfile(capture);
   const requested = capture.preserveDrawingBuffer;
   if (requested !== undefined) {
     assert.equal(typeof requested, 'boolean', 'Invalid drawing-buffer request');
@@ -98,6 +104,7 @@ export function qualifyDrawingBuffer(capture) {
   }
 }
 export function sameDrawingBufferScope(a, b) {
+  sameGraphicsProfile(a, b);
   qualifyDrawingBuffer(a);
   qualifyDrawingBuffer(b);
   assert.equal(
@@ -121,7 +128,7 @@ export function sameDrawingBufferScope(a, b) {
 }
 export function drawingBufferSummary(capture) {
   return capture.preserveDrawingBuffer === undefined
-    ? {}
+    ? graphicsProfileSummary(capture)
     : {
         preserveDrawingBuffer: capture.preserveDrawingBuffer,
         drawingBufferContexts: groups(capture).map((g) => ({

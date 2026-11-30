@@ -1,3 +1,8 @@
+import {
+  graphicsProfileMode,
+  readHardwareGraphics,
+  assertHardwareGraphics,
+} from './graphics-profile-tools.mjs';
 import { drawingBufferMode } from './drawing-buffer-tools.mjs';
 import { readDrawingBufferContext } from '../__tests__/browser/fixtures/drawing-buffer';
 import {
@@ -21,6 +26,7 @@ import {
 import { cameraTraceHash, summarizeReplay } from './camera-replay-tools.mjs';
 import type {} from '../__tests__/browser/fixtures/core-path-instances';
 import type { PolylineLODHarness } from '../__tests__/browser/fixtures/polyline-lod';
+type HardwareGraphics = Awaited<ReturnType<typeof readHardwareGraphics>>;
 declare global {
   interface Window {
     polylineLOD: PolylineLODHarness;
@@ -28,6 +34,7 @@ declare global {
 }
 test('fixed Core/ECS 2400-stroke camera trace', async ({ browser }) => {
   const preserveDrawingBuffer = drawingBufferMode();
+  const graphicsProfile = graphicsProfileMode();
   const phaseMode = cameraPhaseMode();
   const uploadMode = strokeUploadMode();
   const git = (...args: string[]) =>
@@ -36,6 +43,7 @@ test('fixed Core/ECS 2400-stroke camera trace', async ({ browser }) => {
     viewport = { width: 1000, height: 760, dpr: 1 };
   const capture = {
     schema: CAMERA_REPLAY_VERSION,
+    ...(graphicsProfile ? { graphicsProfile } : {}),
     preserveDrawingBuffer,
     mode: uploadMode
       ? 'stroke-upload-diagnostic'
@@ -61,7 +69,12 @@ test('fixed Core/ECS 2400-stroke camera trace', async ({ browser }) => {
   mkdirSync(directory, { recursive: true });
   const save = () =>
     writeFileSync(
-      join(directory, 'camera-replay-strokes.json'),
+      join(
+        directory,
+        graphicsProfile
+          ? 'camera-replay-strokes-hardware.json'
+          : 'camera-replay-strokes.json',
+      ),
       JSON.stringify(capture, null, 2) + '\n',
     );
   for (const backend of ['core', 'ecs'] as const) {
@@ -107,6 +120,12 @@ test('fixed Core/ECS 2400-stroke camera trace', async ({ browser }) => {
       const result = {
         backend,
         mode: 'scoped',
+        hardwareGraphics: graphicsProfile
+          ? {
+              before: undefined as HardwareGraphics | undefined,
+              after: undefined as HardwareGraphics | undefined,
+            }
+          : undefined,
         drawingBufferContextAfter: undefined as
           | ReturnType<typeof readDrawingBufferContext>
           | undefined,
@@ -120,6 +139,13 @@ test('fixed Core/ECS 2400-stroke camera trace', async ({ browser }) => {
         uploadProbeRestored: undefined as boolean | undefined,
       };
       capture.results.push(result);
+      if (graphicsProfile) {
+        result.hardwareGraphics!.before = await readHardwareGraphics(
+          browser,
+          () => page.locator('canvas').evaluate(readDrawingBufferContext),
+        );
+        assertHardwareGraphics(result.hardwareGraphics!.before);
+      }
       timeline = await startCameraTimeline(page, backend);
       for (let index = 0; index < 2; index++) {
         const round = { index, steps: [] as any[] };
@@ -169,6 +195,13 @@ test('fixed Core/ECS 2400-stroke camera trace', async ({ browser }) => {
           ),
         ),
       );
+      if (graphicsProfile) {
+        result.hardwareGraphics!.after = await readHardwareGraphics(
+          browser,
+          () => page.locator('canvas').evaluate(readDrawingBufferContext),
+        );
+        assertHardwareGraphics(result.hardwareGraphics!.after);
+      }
       if (preserveDrawingBuffer !== undefined)
         result.drawingBufferContextAfter = await page
           .locator('canvas')

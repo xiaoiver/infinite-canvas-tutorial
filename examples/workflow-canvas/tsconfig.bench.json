@@ -1,6 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "include": [
+    "../../scripts/graphics-profile.preflight.spec.ts",
+    "../../playwright.graphics-preflight.config.ts",
     "./benchmark-entry.ts",
     "./vite.bench.config.ts",
     "../../scripts/workflow-navigation.bench.spec.ts",
