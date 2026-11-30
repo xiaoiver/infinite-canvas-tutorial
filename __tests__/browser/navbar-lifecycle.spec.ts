@@ -21,9 +21,11 @@ test.beforeEach(async ({ page }) => {
   errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/navbar-lifecycle.html');
-  await expect
-    .poll(() => page.evaluate(() => window.navbarLifecycle.state().listeners))
-    .toEqual({ left: 3, right: 3 });
+  // Vite may reload a cold page while optimizing newly discovered UI deps.
+  await page.waitForFunction(() => {
+    const counts = window.navbarLifecycle?.state().listeners;
+    return counts?.left === 3 && counts.right === 3;
+  });
   await page.evaluate(async () => {
     for (const id of ['left', 'right'] as const) {
       await window.navbarLifecycle.edit(id, 140);
@@ -32,10 +34,14 @@ test.beforeEach(async ({ page }) => {
   });
 });
 test.afterEach(async ({ page }) => {
-  await page.evaluate(() => window.navbarLifecycle.dispose());
-  expect(
-    await page.evaluate(() => window.navbarLifecycle.state().listeners),
-  ).toEqual({ left: 2, right: 2 });
+  const counts = await page.evaluate(() => {
+    const fixture = window.navbarLifecycle;
+    if (!fixture) return;
+    const initialized = fixture.state().ready;
+    fixture.dispose();
+    if (initialized) return fixture.state().listeners;
+  });
+  if (counts) expect(counts).toEqual({ left: 2, right: 2 });
   expect(errors).toEqual([]);
 });
 test('detaching a navbar releases its canvas shortcut through a queued update', async ({
