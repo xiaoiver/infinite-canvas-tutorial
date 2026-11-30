@@ -338,3 +338,217 @@ for (const [initial, target] of [
     });
     expect(errors).toEqual([]);
   });
+
+type DownloadOwnership = {
+  active: number;
+  created: number;
+  revoked: number;
+  downloadTimers: number;
+  toastTimers: number;
+};
+declare global {
+  interface Window {
+    workflowDownloadOwnership(): DownloadOwnership;
+    workflowDownloadCheckpoint?: DownloadOwnership;
+  }
+}
+function installDownloadProbe() {
+  const owned = new Set<string>(),
+    active = new Set<string>();
+  const timers = new Map<number, number>();
+  let created = 0,
+    revoked = 0;
+  const create = URL.createObjectURL.bind(URL),
+    revoke = URL.revokeObjectURL.bind(URL);
+  URL.createObjectURL = (blob) => {
+    const url = create(blob);
+    if (blob instanceof Blob && blob.type === 'application/json') {
+      owned.add(url);
+      active.add(url);
+      created++;
+    }
+    return url;
+  };
+  URL.revokeObjectURL = (url) => {
+    if (owned.has(url)) {
+      active.delete(url);
+      revoked++;
+    }
+    revoke(url);
+  };
+  const schedule = window.setTimeout.bind(window),
+    cancel = window.clearTimeout.bind(window);
+  Object.defineProperty(window, 'setTimeout', {
+    configurable: true,
+    writable: true,
+    value(fn: TimerHandler, delay?: number, ...args: unknown[]) {
+      if (typeof fn !== 'function') return schedule(fn, delay, ...args);
+      const id = schedule(() => {
+        timers.delete(id);
+        fn.apply(window, args);
+      }, delay);
+      timers.set(id, delay ?? 0);
+      return id;
+    },
+  });
+  window.clearTimeout = (id) => {
+    if (id !== undefined) timers.delete(id);
+    cancel(id);
+  };
+  window.workflowDownloadOwnership = () => ({
+    active: active.size,
+    created,
+    revoked,
+    downloadTimers: [...timers.values()].filter((delay) => delay === 1000)
+      .length,
+    toastTimers: [...timers.values()].filter((delay) => delay === 3300).length,
+  });
+}
+async function interruptDownload(
+  page: Page,
+  mode: 'throw' | 'exit' | 'exit-throw' | 'after',
+) {
+  await page.evaluate((mode) => {
+    const descriptor = Object.getOwnPropertyDescriptor(
+      HTMLAnchorElement.prototype,
+      'click',
+    );
+    const click = HTMLAnchorElement.prototype.click;
+    Object.defineProperty(HTMLAnchorElement.prototype, 'click', {
+      configurable: true,
+      value(this: HTMLAnchorElement) {
+        // Restore before invoking application callbacks or the native download.
+        if (descriptor)
+          Object.defineProperty(
+            HTMLAnchorElement.prototype,
+            'click',
+            descriptor,
+          );
+        else
+          delete (HTMLAnchorElement.prototype as Partial<HTMLAnchorElement>)
+            .click;
+        if (mode === 'after') {
+          click.call(this);
+          queueMicrotask(() => {
+            window.workflowDownloadCheckpoint =
+              window.workflowDownloadOwnership();
+            window.dispatchEvent(new Event('pagehide'));
+          });
+          return;
+        }
+        if (mode !== 'throw') window.dispatchEvent(new Event('pagehide'));
+        if (mode !== 'exit')
+          throw new Error('injected JSON download activation failure');
+      },
+    });
+  }, mode);
+  await page.locator('#export').click();
+}
+
+test.describe('Workflow JSON download ownership', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(installProbes, { resourceStacks: false });
+    await page.addInitScript(installDownloadProbe);
+    await page.goto('/workflow-startup.html');
+    await page.waitForFunction(() => window.workflowDemo?.snapshot().ready);
+    await expect
+      .poll(() => page.evaluate(() => window.lifecycleProbes.leaks()))
+      .not.toEqual([]);
+    expect(
+      await page.evaluate(() => window.workflowDownloadOwnership()),
+    ).toMatchObject({ active: 0, created: 0, revoked: 0, downloadTimers: 0 });
+  });
+
+  test('failed activation releases JSON URL, preserves navigation and permits a complete retry', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    const initial = await snapshot(page);
+    await interruptDownload(page, 'throw');
+    expect(
+      await page.evaluate(() => window.workflowDownloadOwnership()),
+    ).toMatchObject({ active: 0, created: 1, revoked: 1, downloadTimers: 0 });
+    await expect(page.locator('#toast')).toHaveText(
+      '操作失败：injected JSON download activation failure',
+    );
+    await expect
+      .poll(async () => (await snapshot(page)).frames)
+      .toBeGreaterThan(initial.frames);
+    await page.locator('#zoom-in').click();
+    await expect
+      .poll(async () => (await snapshot(page)).view.zoom)
+      .toBeGreaterThan(initial.view.zoom);
+    const exported = await exportGraph(page),
+      graph = makeGraph(24);
+    expect(exported).toEqual({
+      version: 1,
+      example: 'FRAME',
+      nodes: graph.nodes,
+      edges: graph.edges,
+      settings: {},
+      view: (await snapshot(page)).view,
+    });
+    await expect
+      .poll(() => page.evaluate(() => window.workflowDownloadOwnership()))
+      .toMatchObject({ active: 0, created: 2, revoked: 2, downloadTimers: 0 });
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    await expect
+      .poll(() => page.evaluate(() => window.lifecycleProbes.leaks()))
+      .toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  for (const mode of ['exit', 'exit-throw', 'after'] as const)
+    test(`${mode} activation cancels download ownership and rejects late exports`, async ({
+      page,
+    }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await interruptDownload(page, mode);
+      if (mode === 'after') {
+        expect(
+          await page.evaluate(() => window.workflowDownloadCheckpoint),
+        ).toEqual({
+          active: 1,
+          created: 1,
+          revoked: 0,
+          downloadTimers: 1,
+          toastTimers: 1,
+        });
+      }
+      expect(
+        await page.evaluate(() => window.workflowDownloadOwnership()),
+      ).toEqual({
+        active: 0,
+        created: 1,
+        revoked: 1,
+        downloadTimers: 0,
+        toastTimers: 0,
+      });
+      await expect
+        .poll(() => page.evaluate(() => window.lifecycleProbes.leaks()))
+        .toEqual([]);
+      const settled = await snapshot(page);
+      expect(settled.ready).toBe(false);
+      // The document remains available to catch work scheduled after disposal.
+      await page.locator('#export').click();
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
+      expect((await snapshot(page)).frames).toBe(settled.frames);
+      expect(
+        await page.evaluate(() => window.workflowDownloadOwnership()),
+      ).toEqual({
+        active: 0,
+        created: 1,
+        revoked: 1,
+        downloadTimers: 0,
+        toastTimers: 0,
+      });
+      expect(errors).toEqual([]);
+    });
+});

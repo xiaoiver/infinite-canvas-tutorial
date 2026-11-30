@@ -18,6 +18,26 @@ Finally it replaces the graph with 24 nodes, checks the new rendered connections
 
 Additional cases dispatch `pagehide` during an observed partial 24 → 2400 growth or 2400 → 24 removal commit. The callback checks that the scene is still loading and its rendered-node count lies strictly between the initial and target counts, then closes it in that same callback. No elapsed delay or editor/renderer substitution chooses the cancellation point. Positive controls first require live native GPU resources, owned Blob URLs and pending animation-frame callbacks. After shutdown, all three observations must be empty; after two external browser frames, the engine frame count must remain stable and the cancelled target graph must not replace the prior application graph. The document stays available so late callbacks can be observed.
 
+## JSON download ownership
+
+The same shipped example now owns pending JSON-download URLs and their cleanup
+timers. A failed activation releases immediately, reports the existing error
+toast and leaves the running editor available for a complete retry. Retirement
+releases pending downloads synchronously, including during the activation call,
+after activation but before deferred cleanup, and when activation throws after
+retirement. A retired handler cannot allocate another URL or show a late toast.
+
+Four additional browser cases observe native JSON Blob URLs and function timers
+without replacing their implementations. The failure case proves subsequent
+engine frames, camera interaction and a real complete JSON download. The exit
+cases require positive native GPU ownership first, then zero live URLs, download
+and toast timers, and GPU allocations after shutdown. They retry the retired
+export button and cross two external animation frames to detect late work. One
+case activates the native download, then retires at a microtask checkpoint that
+observes a live URL, scheduled cleanup and success-toast timer together; no elapsed
+delay decides the cancellation point. JSON payload and filename checks remain in
+the normal download cases.
+
 ## Core and ECS coverage
 
 The Workflow example uses ECS. Shared rendering contracts continue to be checked in both packages rather than introducing a second copy of the example UI. These existing tests complement the new application-level case:
@@ -27,16 +47,25 @@ The Workflow example uses ECS. Shared rendering contracts continue to be checked
 | Anchored navigation, mixed wheel bursts, clamp reversal and completed camera targets            | `wheel-bursts.spec.ts`, `camera-replay.spec.ts`        | Same parameterized suites                                      |
 | Source edits, culling/reentry, original picking geometry and painter ordering                   | `core-path-instances.spec.ts`                          | `path-instances.spec.ts`                                       |
 | Complete raster exports independent of screen representations                                   | `core-path-instances.spec.ts`, `camera-replay.spec.ts` | `path-instances.spec.ts`, `camera-replay.spec.ts`              |
+| Download failure, repeated activation and URL retirement                                        | Core cases in `screenshot-download.spec.ts`            | ECS screenshot cases plus Workflow JSON cases                  |
 | Page retirement and GPU-resource teardown                                                       | Core cases in the suites above                         | ECS cases in the suites above                                  |
 | Actual Workflow selection, dragging, per-node settings, full JSON content and scene replacement | Shared renderer contracts above                        | `workflow-interaction.spec.ts` through the shipped ECS example |
 
-All browser filenames refer to [`__tests__/browser`](../__tests__/browser). Production rendering source, LOD defaults, batching switches, export implementation and collaboration/history formats are unchanged by this maintenance change. No package changeset or new dependency is needed.
+All browser filenames refer to [`__tests__/browser`](../__tests__/browser). The Workflow UI is ECS-specific; Core's [ImageExporter](../packages/core/src/ImageExporter.ts) already meets the matching image-download ownership contract, as does the [ECS screenshot consumer](../packages/webcomponents/src/systems/DownloadScreenshot.ts), through the paired screenshot suite. Rendering source, LOD defaults, batching switches, encoded document data and collaboration/history formats remain stable. The JSON follow-up changes only the example browser transport, so no package changeset or new dependency is needed.
 
 ## Validation
 
 The #754 verification passed 40 browser cases: the new stress case and 19 related existing cases in each of Chromium and WebKit. Browser TypeScript checks, repository ESLint and the final changed-file lint also passed.
 
-The partial-load cancellation follow-up passed 38 focused browser cases: the three Workflow cases and 16 existing initialization, camera, edits/history, export and ownership cases in each browser. Both added cancellation cases also passed with explicit positive GPU-resource observation before shutdown. Browser TypeScript checks and repository ESLint passed; production source remains unchanged.
+The partial-load cancellation follow-up passed 38 focused browser cases: the three Workflow cases and 16 existing initialization, camera, edits/history, export and ownership cases in each browser. Both added cancellation cases also passed with explicit positive GPU-resource observation before shutdown. Browser TypeScript checks and repository ESLint passed; that cancellation-only follow-up left production source unchanged.
+
+The JSON ownership follow-up passed 30 distinct focused browser cases: all seven
+Workflow cases and eight paired Core/ECS screenshot cases in each browser. The
+four new Chromium ownership cases were also rerun after a probe typing adjustment.
+Example/browser TypeScript, repository ESLint, changed-file formatting, the 10
+browser-CI tooling cases and the standalone production Vite build passed. The
+build retained its existing large-chunk advisory. Before the fix, one injected
+activation failure left one live JSON URL with zero revocations.
 
 The PR records actual local Chromium/WebKit outcomes and exact-head CI results. The relevant existing cases cover repeated fill/raster export, source edits/history, original picking, parent transforms and failed-capture restoration, camera replay, wheel bursts and strict teardown in both backends. Tests run serially with one GPU worker. Local WebKit skips only the unsupported-host library preflight; browser assertions remain enabled.
 
