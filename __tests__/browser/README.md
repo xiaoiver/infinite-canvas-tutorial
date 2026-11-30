@@ -422,3 +422,22 @@ cold resources plus pan and 1% color-edit CPU frames for both renderers.
 `workflow-interaction.spec.ts` loads the shipped example with 2400 nodes and edges, then checks trusted navigation, dragging with rendered curve endpoints, per-node prompt settings, complete JSON download contents, replacement by a 24-node graph and strict GPU teardown. It runs in Chromium and WebKit at DPR 1 and a 1500 × 980 viewport, with no benchmark hooks or FPS/latency thresholds. See [acceptance scope and Core/ECS coverage](../../docs/workflow-interaction-acceptance.md).
 
 The Workflow interaction file also cancels both growth and shrinkage after a real partial scene commit. It requires positive GPU/Blob URL/RAF ownership before cancellation, complete release after pagehide, stable engine frame count and no late target-graph publication. These are lifecycle correctness checks, not performance measurements.
+
+## Screenshot download ownership
+
+`screenshot-download.spec.ts` checks Core's public `ImageExporter.downloadImage`
+and ECS's WebComponents `DownloadScreenshot` consumer in a real Becsy World.
+The fixture renders a small Core scene and feeds the same encoded payload to
+both download paths; the ECS renderer and full-precision export remain covered
+by the existing renderer suites. Actual downloaded PNG/SVG bytes and filenames
+must match the source, and ECS still emits its screenshot event when
+`download: false` without allocating a Blob URL.
+
+Repeated raster downloads must revoke every native URL after the browser has
+had time to acquire the file. A synchronous activation failure and `pagehide`
+during activation must release immediately, once, including cancellation of the
+pending cleanup timer. A later download and the legacy MouseEvent fallback must
+still work. Probes delegate native URL creation/revocation; only the activation
+failure/exit cases replace the anchor's click method and restore its exact
+property descriptor. Chromium and WebKit run the same cases; these are download
+transport/lifecycle checks, not throughput or physical Safari certification.
