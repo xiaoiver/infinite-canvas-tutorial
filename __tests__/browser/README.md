@@ -443,3 +443,30 @@ still work. Probes delegate native URL creation/revocation; only the activation
 failure/exit cases replace the anchor's click method and restore its exact
 property descriptor. Chromium and WebKit run the same cases; these are download
 transport/lifecycle checks, not throughput or physical Safari certification.
+
+## Binary export download ownership
+
+`binary-download.spec.ts` exercises `.ic` document download, synchronous and
+asynchronous GLB API export, and the real WebComponents animation-output consumer.
+The ECS fixture renders a small extruded scene with the production plugins and
+exports its actual document/mesh data. Animation uses a real two-frame GIF from
+the existing codec in a minimal Becsy World. Binary bytes, filenames, scene data,
+legacy click fallback, the animation fallback filename and download-disabled
+return values/events must remain intact.
+
+Native URL and function-timer probes verify activation failure, cancellation
+through `pagehide` during activation, and a microtask checkpoint after native
+activation with a live URL and cleanup timer. Cleanup removes temporary anchors,
+revokes exactly once, cancels the timer and permits a later download in the same
+document. A URL-allocation failure also removes `.ic`'s already-attached anchor.
+The fixture terminates its ECS owner explicitly after these transport checks;
+`pagehide` here targets download ownership, while Workflow's separate suite
+checks application retirement. Synchronous transport errors continue to propagate.
+
+ECS and WebComponents each keep a package-private helper; no new public API or
+cross-package private import is required. Core's existing image exporter already
+meets the matching ownership contract. The paired Core/ECS PNG/SVG suite runs
+alongside these cases. Real file transfer is checked through download streams in
+Chromium and WebKit; GIF/WebM encoding, 3D rendering accuracy and document
+validation retain their existing dedicated suites. These are resource and data
+checks, without a new hardware/FPS claim.
