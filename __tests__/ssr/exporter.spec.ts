@@ -22,7 +22,8 @@ describe('Image Exporter', () => {
     expect(dataURL).toBe(
       'data:image/svg+xml;charset=utf8,%3C!DOCTYPE%20svg%20PUBLIC%20-%2F%2FW3C%2F%2FDTD%20SVG%201.1%2F%2FEN%20http%3A%2F%2Fwww.w3.org%2FGraphics%2FSVG%2F1.1%2FDTD%2Fsvg11.dtd%3E%3Csvg%20width%3D%22200%22%20height%3D%22200%22%20style%3D%22background-color%3A%20%23fbfbfb%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cg%2F%3E%3C%2Fsvg%3E',
     );
-    exporter.downloadImage({ dataURL });
+    // Actual download activation runs in browser/screenshot-download.spec.ts.
+    // JSDOM cannot navigate; this SSR test checks serialized image data.
 
     // Lines grid
     dataURL = exporter.toSVGDataURL({ grid: true });

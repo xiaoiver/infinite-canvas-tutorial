@@ -79,6 +79,7 @@ jobs:
           __tests__/unit/text.spec.ts
           __tests__/unit/serialize.spec.ts
           __tests__/ssr/text.spec.ts
+          __tests__/ssr/exporter.spec.ts
         env:
           CI: true
 

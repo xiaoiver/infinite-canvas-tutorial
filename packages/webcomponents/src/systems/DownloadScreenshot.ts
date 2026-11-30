@@ -80,10 +80,8 @@ export class DownloadScreenshot extends System {
       if ((navigator as any).msSaveBlob) {
         (navigator as any).msSaveBlob(blobObj, fileName);
       } else {
-        link.addEventListener('click', () => {
-          link.download = fileName;
-          link.href = window.URL.createObjectURL(blobObj);
-        });
+        this.downloadBlob(link, blobObj, fileName);
+        return;
       }
     }
 
@@ -94,6 +92,37 @@ export class DownloadScreenshot extends System {
       const e = DOMAdapter.get().getDocument().createEvent('MouseEvents');
       e.initEvent('click', false, false);
       link.dispatchEvent(e);
+    }
+  }
+
+  private downloadBlob(link: HTMLAnchorElement, blob: Blob, fileName: string) {
+    const url = window.URL.createObjectURL(blob);
+    let timer: number | undefined;
+    let released = false;
+    const release = () => {
+      if (released) return;
+      released = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+      window.removeEventListener('pagehide', release);
+      window.URL.revokeObjectURL(url);
+    };
+    try {
+      window.addEventListener('pagehide', release, { once: true });
+      link.download = fileName;
+      link.href = url;
+      if (link.click) {
+        link.click();
+      } else {
+        const event = link.ownerDocument.createEvent('MouseEvents');
+        event.initEvent('click', false, false);
+        link.dispatchEvent(event);
+      }
+      // Let the browser acquire the download before revoking its URL. If a
+      // synchronous click handler exited the page, release already owns cleanup.
+      if (!released) timer = window.setTimeout(release, 1000);
+    } catch (error) {
+      release();
+      throw error;
     }
   }
 }
