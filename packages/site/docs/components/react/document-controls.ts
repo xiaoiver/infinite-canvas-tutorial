@@ -129,12 +129,12 @@ export function DocumentControls({
               type: 'application/json',
             },
           );
-          const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
-          link.href = url;
-          link.download = filename;
-          document.body.append(link);
+          const url = URL.createObjectURL(blob);
           try {
+            link.href = url;
+            link.download = filename;
+            document.body.append(link);
             link.click();
           } finally {
             link.remove();

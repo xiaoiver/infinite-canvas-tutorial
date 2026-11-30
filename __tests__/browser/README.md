@@ -470,3 +470,22 @@ alongside these cases. Real file transfer is checked through download streams in
 Chromium and WebKit; GIF/WebM encoding, 3D rendering accuracy and document
 validation retain their existing dedicated suites. These are resource and data
 checks, without a new hardware/FPS claim.
+
+## UI export download ownership
+
+`ui-download.spec.ts` mounts the production React `InfiniteCanvas`, its
+`DocumentControls` documentation consumer, and Spectrum navbar. It triggers the
+rendered document button or the Figma submenu's actual `change` listener. The
+fixture uses native Blob URLs and download streams, with one-shot factory, href
+setter and click faults that restore the exact original methods/descriptors.
+Each failure must remove temporary anchors and release any allocated URL; two
+subsequent downloads must retain their exact filename, complete JSON bytes and
+unchanged source scene. React reports failures through its alert; Spectrum keeps
+its existing warning behavior. The Figma converter is unchanged.
+
+The source harness resolves the React adapter and its lightweight events entry
+from source, so these cases need no built workspace artifacts. Chromium and
+WebKit run the same six cases. The paired Core/ECS PNG/SVG suite covers the common
+resource contract; Core's existing image exporter already creates its anchor
+before allocating the URL and protects activation/property failures. These UI
+checks make no new frame-rate or performance claim.
