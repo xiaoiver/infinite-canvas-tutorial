@@ -1,8 +1,10 @@
 # Hardware graphics qualification for navigation benchmarks
 
-Follow-up to [#752](https://github.com/xiaoiver/infinite-canvas-tutorial/pull/752). The 2400-node Workflow smooth-interaction goal remains open: software-rendered browser gaps must not be presented as measurements of a user's hardware GPU.
+Follow-up to [#752](https://github.com/xiaoiver/infinite-canvas-tutorial/pull/752). Software-rendered browser gaps must not be presented as measurements of a user's hardware GPU.
 
 This adds an opt-in graphics cohort to the existing Core/ECS camera replay, Workflow fixed trusted-wheel and Workflow continuous trusted-wheel protocols. It does not change production Core/ECS rendering, the shipped example, interactions, exports, geometry or batching.
+
+The user subsequently [reported smooth 2400-node interaction on their own computer](./workflow-interaction-acceptance.md). This is manual feedback; the quantitative hardware captures described here remain unrun. Functional maintenance proceeds independently.
 
 ## Actual result in this environment
 
