@@ -57,6 +57,7 @@ export default defineConfig({
     'screenshot-download.spec.ts',
     'binary-download.spec.ts',
     'ui-download.spec.ts',
+    'navbar-lifecycle.spec.ts',
     'vector-image-codegen.spec.ts',
     'svg-extrusion.spec.ts',
     'animation-state.spec.ts',

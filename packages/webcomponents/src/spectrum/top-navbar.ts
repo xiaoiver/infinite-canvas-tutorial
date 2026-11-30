@@ -60,8 +60,18 @@ export class TopNavbar extends LitElement {
   @state()
   private nodes: SerializedNode[];
 
+  private apiValue: ExtendedAPI;
+
   @consume({ context: apiContext, subscribe: true })
-  api: ExtendedAPI;
+  get api() {
+    return this.apiValue;
+  }
+  set api(value: ExtendedAPI) {
+    if (this.apiValue === value) return;
+    this.releaseBinding();
+    this.apiValue = value;
+    this.requestUpdate();
+  }
 
   @state()
   private isClipboardEmpty = true;
@@ -69,20 +79,56 @@ export class TopNavbar extends LitElement {
   @query('sp-action-menu', true)
   private actionMenu: LitElement;
 
-  private binded = false;
+  private boundApi: ExtendedAPI;
+  private disposeBinding?: () => void;
 
   protected firstUpdated(_changedProperties: PropertyValues): void {
     this.actionMenu?.addEventListener('sp-opened', this.handleOpen);
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    this.requestUpdate();
+  }
+
+  protected updated() {
+    this.bindCanvas();
+  }
+
   disconnectedCallback() {
     super.disconnectedCallback();
-    document.removeEventListener('keydown', this.handleKeyDown);
+    this.releaseBinding();
+  }
+
+  private releaseBinding() {
+    this.disposeBinding?.();
+    this.disposeBinding = undefined;
+    this.boundApi = undefined;
+  }
+
+  private bindCanvas() {
+    if (!this.isConnected || this.boundApi === this.api) return;
+    this.releaseBinding();
+    const api = this.api;
+    if (!api?.element) return;
+    this.boundApi = api;
+    const element = api.element;
+    let destroyed = false;
+    this.disposeBinding = api.onDestroy(() => {
+      destroyed = true;
+      element.removeEventListener('keydown', this.handleKeyDown);
+    });
+    if (!destroyed) element.addEventListener('keydown', this.handleKeyDown);
   }
 
   private handleKeyDown = (e: KeyboardEvent) => {
     // Canvas is focused
-    if (!this.api || document.activeElement !== this.api.element) {
+    if (
+      !this.isConnected ||
+      !this.api ||
+      this.api !== this.boundApi ||
+      document.activeElement !== this.api.element
+    ) {
       return;
     }
 
@@ -253,12 +299,6 @@ export class TopNavbar extends LitElement {
   }
 
   render() {
-    // FIXME: wait for the element to be ready.
-    if (this.api?.element && !this.binded) {
-      this.api.element.addEventListener('keydown', this.handleKeyDown);
-      this.binded = true;
-    }
-
     const isSelectedEmpty = this.appState.layersSelected.length === 0;
 
     return when(

@@ -489,3 +489,26 @@ WebKit run the same six cases. The paired Core/ECS PNG/SVG suite covers the comm
 resource contract; Core's existing image exporter already creates its anchor
 before allocating the URL and protects activation/property failures. These UI
 checks make no new frame-rate or performance claim.
+
+## Spectrum navbar shortcut ownership
+
+`navbar-lifecycle.spec.ts` mounts two production Spectrum/React canvases in one
+ECS world and sends native Meta+Z / Meta+Shift+Z. Removing a navbar, including a
+queued Lit update after removal, must immediately stop its shortcut. Reconnecting
+the same element repeatedly must restore exactly one undo/redo handler; an edit
+barrier checks that each key applies one history step in the focused canvas.
+
+A small HTMLElement uses Lit's real `ContextProvider` to replace only the navbar's
+API context, without changing either canvas's own API or document. The old host
+must release immediately, the new host must gain one listener after the component
+update, and switching back must retain both histories. API destruction and a
+subsequent navbar reconnect must never rebind a retired owner. Native listener
+probes delegate add/remove calls and observe the navbar's one-listener delta over
+the two unchanged React delegation listeners per host; unmount returns to that
+framework baseline. The source scene, keyboard events and APIs are not mocked.
+
+Chromium and WebKit run the same cases. The recent UI download suite protects the
+same navbar's Figma export, while paired Core/ECS wheel-burst tests cover unchanged
+input/navigation behavior. Core has no Spectrum history navbar; its native input
+subscriptions remain owned by its existing DOMEventListener destroy hook. This
+is UI ownership and history correctness, with no renderer or performance change.
