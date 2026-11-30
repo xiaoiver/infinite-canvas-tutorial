@@ -108,3 +108,5 @@ Repeat in reverse order and retain all outcomes. A single argument summarizes on
 ## Next evidence
 
 The long receipt/completion gaps remain. The next useful comparison is the same trusted continuous protocol on a hardware-accelerated browser, followed by a narrowly scoped investigation of browser scheduling/compositor/GPU-process work if the gap reproduces. Existing GPU-process overlap is correlation, not proof of GPU execution or blocking. Keep all ordinary timing, detailed traces and diagnostic interventions separate. A production optimization should follow a reproducible cause and retain correct visible output, Core/ECS interaction, document and resource ownership.
+
+The next step has a [strict hardware graphics qualification entry](./hardware-graphics.md), including actual software-fallback results and reproducible Core/ECS and Workflow commands.
