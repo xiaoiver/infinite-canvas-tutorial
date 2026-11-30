@@ -80,6 +80,7 @@ export class TopNavbar extends LitElement {
   private actionMenu: LitElement;
 
   private boundApi: ExtendedAPI;
+  private binding?: object;
   private disposeBinding?: () => void;
 
   protected firstUpdated(_changedProperties: PropertyValues): void {
@@ -104,6 +105,7 @@ export class TopNavbar extends LitElement {
     this.disposeBinding?.();
     this.disposeBinding = undefined;
     this.boundApi = undefined;
+    this.binding = undefined;
   }
 
   private bindCanvas() {
@@ -113,12 +115,19 @@ export class TopNavbar extends LitElement {
     if (!api?.element) return;
     this.boundApi = api;
     const element = api.element;
-    let destroyed = false;
+    // Reconnecting to the same API must not revive an old async export.
+    const binding = {};
+    this.binding = binding;
     this.disposeBinding = api.onDestroy(() => {
-      destroyed = true;
+      if (this.binding === binding) this.binding = undefined;
       element.removeEventListener('keydown', this.handleKeyDown);
     });
-    if (!destroyed) element.addEventListener('keydown', this.handleKeyDown);
+    if (this.binding === binding)
+      element.addEventListener('keydown', this.handleKeyDown);
+  }
+
+  private isCurrentBinding(api: ExtendedAPI, binding: object) {
+    return this.isConnected && this.api === api && this.binding === binding;
   }
 
   private handleKeyDown = (e: KeyboardEvent) => {
@@ -160,13 +169,17 @@ export class TopNavbar extends LitElement {
    * "Infinite Canvas Import" plugin (see `@infinite-canvas-tutorial/figma`).
    */
   private async handleExportFigma() {
+    const api = this.api;
+    const binding = this.binding;
+    if (!binding || !this.isCurrentBinding(api, binding)) return;
     try {
       // Dynamic import keeps the figma plugin out of the core bundle and
       // mirrors the mermaid integration (avoids stale build artifacts).
       const { serializedNodesToFigmaScene } = await import(
         '@infinite-canvas-tutorial/figma'
       );
-      const doc = this.api.exportIcDocument(window.location.origin);
+      if (!this.isCurrentBinding(api, binding)) return;
+      const doc = api.exportIcDocument(window.location.origin);
       const scene = serializedNodesToFigmaScene(doc.elements, doc.source);
       const json = JSON.stringify(scene, null, 2);
       const blob = new Blob([json], { type: 'application/json' });
@@ -175,7 +188,7 @@ export class TopNavbar extends LitElement {
       document.body.appendChild(a);
       downloadBlob(a, blob, 'my-scene.figma.json');
     } catch (e) {
-      console.warn(e);
+      if (this.isCurrentBinding(api, binding)) console.warn(e);
     }
   }
 
