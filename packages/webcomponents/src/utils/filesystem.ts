@@ -59,9 +59,6 @@ export const fileOpen = <M extends boolean | undefined = false>(opts: {
   description: string;
   multiple?: M;
 }): Promise<M extends false | undefined ? File : File[]> => {
-  // an unsafe TS hack, alas not much we can do AFAIK
-  type RetType = M extends false | undefined ? File : File[];
-
   const mimeForImageExt = (type: ImageFileExtension): string => {
     if (type in IMAGE_MIME_TYPES) {
       return IMAGE_MIME_TYPES[type as keyof typeof IMAGE_MIME_TYPES];
@@ -87,11 +84,20 @@ export const fileOpen = <M extends boolean | undefined = false>(opts: {
     return acc.concat(`.${ext}`);
   }, [] as string[]);
 
+  return openFiles({ ...opts, extensions, mimeTypes });
+};
+
+/** Share the native picker fallback across image and document imports. */
+const openFiles = <M extends boolean | undefined = false>(opts: {
+  description: string;
+  extensions?: string[];
+  mimeTypes?: string[];
+  multiple?: M;
+}): Promise<M extends false | undefined ? File : File[]> => {
+  type RetType = M extends false | undefined ? File : File[];
   if (fileSystemAccessSupported) {
     return _fileOpen({
-      description: opts.description,
-      extensions,
-      mimeTypes,
+      ...opts,
       multiple: opts.multiple ?? false,
     }) as Promise<RetType>;
   }
@@ -101,7 +107,9 @@ export const fileOpen = <M extends boolean | undefined = false>(opts: {
   return new Promise<RetType>((resolve, reject) => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = [...(mimeTypes ?? []), ...(extensions ?? [])].join(',');
+    input.accept = [...(opts.mimeTypes ?? []), ...(opts.extensions ?? [])].join(
+      ',',
+    );
     input.multiple = opts.multiple ?? false;
     input.style.display = 'none';
     const cleanup = () => {
@@ -187,7 +195,7 @@ export async function openIcDocument(): Promise<{
   name: string;
   contents: string;
 }> {
-  const file = await _fileOpen({
+  const file = await openFiles({
     description: 'Infinite Canvas document',
     extensions: [IC_FILE_SUFFIX],
     mimeTypes: ['application/json'],
@@ -204,7 +212,7 @@ export async function openFigmaDocument(): Promise<{
   name: string;
   contents: Uint8Array;
 }> {
-  const file = await _fileOpen({
+  const file = await openFiles({
     description: 'Figma design file',
     extensions: ['.fig'],
     mimeTypes: ['application/octet-stream'],

@@ -59,6 +59,7 @@ export default defineConfig({
     'ui-download.spec.ts',
     'navbar-lifecycle.spec.ts',
     'navbar-export-lifetime.spec.ts',
+    'navbar-import-lifetime.spec.ts',
     'vector-image-codegen.spec.ts',
     'svg-extrusion.spec.ts',
     'animation-state.spec.ts',
