@@ -112,6 +112,12 @@ const harness = {
       right: apis.right?.getNodeById('right')?.width,
     },
   }),
+  document(id: Id) {
+    return apis[id].exportIcDocument(window.location.origin);
+  },
+  history(id: Id) {
+    return apis[id].getHistoryState();
+  },
   async settle(id: Id) {
     await apis[id].edit(() => {}, { capture: 'NEVER' });
   },

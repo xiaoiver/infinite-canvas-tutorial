@@ -512,3 +512,26 @@ same navbar's Figma export, while paired Core/ECS wheel-burst tests cover unchan
 input/navigation behavior. Core has no Spectrum history navbar; its native input
 subscriptions remain owned by its existing DOMEventListener destroy hook. This
 is UI ownership and history correctness, with no renderer or performance change.
+
+## Pending Figma export ownership
+
+`navbar-export-lifetime.spec.ts` holds the genuine Figma entry module's HTTP
+response while the rendered navbar awaits its dynamic import. It retires the
+owner through detach, reconnect, API replacement, an API round trip, destruction
+or full unmount, then joins the same native module promise. The old request must
+allocate no JSON Blob URL or anchor and trigger no download. Reconnecting to the
+same API cannot revive it. Native imports still finish; the guard invalidates
+their UI continuation rather than canceling browser module loading.
+
+Surviving controls then download twice through the actual converter and native
+file stream. Complete JSON bytes, filename, URL release, both documents and their
+history availability must match the intended owner. Two HTTP-failure cases keep
+live warnings and discard late warnings for retired controls; native undo in the
+other canvas still works. Probes delegate native URL creation and revocation;
+conversion and scene/history APIs are not mocked.
+
+Chromium and WebKit run the same eight cases alongside the keyboard and UI
+export regressions. The paired Core/ECS PNG/SVG suite checks their common download
+contract. Core has no Figma navbar or equivalent lazy converter entry; neither
+renderer nor its export precision changes. These are lifecycle/data checks,
+without new frame-time or speedup claims.
