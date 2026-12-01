@@ -56,12 +56,12 @@ export const titles: Record<NodeKind, string> = {
   output: 'The final cut',
 };
 export const accents: Record<NodeKind, string> = {
-  prompt: '#c7b2f4',
-  reference: '#e0ba8b',
-  image: '#bded8d',
-  motion: '#a9caff',
-  grade: '#f2b6cb',
-  output: '#bded8d',
+  prompt: '#c4b5fd',
+  reference: '#e4be97',
+  image: '#a2d5c4',
+  motion: '#adc6f1',
+  grade: '#e2adc4',
+  output: '#d8c5a4',
 };
 const layout: [NodeKind, number, number, number, number][] = [
   ['prompt', 0, 150, 252, 242],

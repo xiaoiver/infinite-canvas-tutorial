@@ -1,8 +1,14 @@
+import {
+  appearances,
+  initialAppearance,
+  nodeAccent,
+  type Appearance,
+} from './appearance';
 import './style.css';
+import { nodeIcon, playbackIcon } from './icons';
 import { createCardTextures, paintLandscape } from './cards';
 import { createEngine, type Engine } from './engine';
 import {
-  accents,
   makeGraph,
   percentile,
   titles,
@@ -34,6 +40,26 @@ const settings = new Map<
   }
 >();
 const pendingDownloads = new Set<() => void>();
+let appearance = initialAppearance();
+document.documentElement.dataset.theme = appearance;
+let applyingAppearance = false;
+async function flushAppearance() {
+  if (applyingAppearance || !engine || busy || disposed) return;
+  applyingAppearance = true;
+  stopTour();
+  setBusy(true);
+  try {
+    while (!disposed && engine.appearance !== appearance)
+      await engine.setAppearance(appearance);
+  } finally {
+    applyingAppearance = false;
+    if (!disposed) {
+      if (selected)
+        $('#selected-icon').style.color = nodeAccent(selected.kind, appearance);
+      setBusy(false);
+    }
+  }
+}
 let engine: Engine;
 let graph: Graph = makeGraph(24);
 let view: View = { x: 0, y: 0, zoom: 0.65 };
@@ -145,7 +171,8 @@ function selectNode(node?: WorkflowNode) {
   };
   $('#selected-description').textContent = descriptions[node.kind];
   $('#selected-type').textContent = types[node.kind];
-  $('#selected-icon').style.color = accents[node.kind];
+  $('#selected-icon').style.color = nodeAccent(node.kind, appearance);
+  $('#selected-icon').innerHTML = nodeIcon(node.kind);
   $('#scene-label').textContent = `${String(node.pipeline + 1).padStart(
     2,
     '0',
@@ -228,6 +255,7 @@ async function load(count: number) {
   } finally {
     if (!loading.classList.contains('failed')) loading.hidden = true;
     setBusy(false);
+    void flushAppearance().catch(reportError);
   }
 }
 
@@ -244,11 +272,14 @@ function drawMinimap() {
   ctx.translate(7, 7);
   ctx.scale(factor, factor);
   for (const node of graph.nodes) {
-    ctx.fillStyle = selected?.id === node.id ? '#d5f1b5' : '#7e9b6888';
+    ctx.fillStyle =
+      selected?.id === node.id
+        ? appearances[appearance].brand
+        : appearances[appearance].line;
     ctx.fillRect(node.x, node.y, node.width, node.height);
   }
-  ctx.fillStyle = '#c5ee9920';
-  ctx.strokeStyle = '#c5ee99b0';
+  ctx.fillStyle = appearance === 'dark' ? '#a8b1ff20' : '#3451b218';
+  ctx.strokeStyle = appearances[appearance].brand;
   ctx.lineWidth = 1 / factor;
   const x = Math.max(0, view.x),
     y = Math.max(0, view.y);
@@ -271,7 +302,7 @@ function drawSparkline(values: number[]) {
   ctx.clearRect(0, 0, w, h);
   if (values.length < 2) return;
   const max = Math.max(20, ...values);
-  ctx.strokeStyle = '#accb8640';
+  ctx.strokeStyle = appearances[appearance].border;
   ctx.lineWidth = 1;
   const threshold = h - (16.67 / max) * (h - 8) - 4;
   ctx.setLineDash([2, 4]);
@@ -287,7 +318,7 @@ function drawSparkline(values: number[]) {
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   });
-  ctx.strokeStyle = '#bedf98';
+  ctx.strokeStyle = appearances[appearance].brand;
   ctx.lineWidth = 1.5;
   ctx.stroke();
 }
@@ -501,6 +532,26 @@ minimap.addEventListener('pointerdown', (event) => {
 });
 const events = new AbortController();
 window.addEventListener(
+  'message',
+  (event) => {
+    if (
+      parent === window ||
+      event.source !== parent ||
+      event.origin !== location.origin
+    )
+      return;
+    if (
+      event.data?.type !== 'workflow-appearance' ||
+      !['light', 'dark'].includes(event.data.appearance)
+    )
+      return;
+    appearance = event.data.appearance;
+    document.documentElement.dataset.theme = appearance;
+    void flushAppearance().catch(reportError);
+  },
+  { signal: events.signal },
+);
+window.addEventListener(
   'keydown',
   (event) => {
     if (
@@ -682,14 +733,14 @@ $('#run').onclick = () => {
     if (!node) {
       running = false;
       button.disabled = false;
-      button.innerHTML = '<span>▶</span> 演示运行';
+      $('#run-label').textContent = '演示运行';
       $('#node-status').textContent = 'COMPLETED';
       toast('流程演示完成 · 使用本地示例素材，未调用生成服务。');
       return;
     }
     selectNode(node);
     $('#node-status').textContent = 'DEMO RUNNING';
-    button.textContent = `演示中 ${++step}/6`;
+    $('#run-label').textContent = `演示中 ${++step}/6`;
     runTimer = window.setTimeout(next, 650);
   }
   next();
@@ -698,12 +749,12 @@ $('#preview').onclick = () => {
   clearTimeout(previewTimer);
   const preview = $('.inspector-preview');
   const active = preview.classList.toggle('preview-playing');
-  $('#preview').textContent = active ? 'Ⅱ' : '▶';
+  $('#preview').innerHTML = playbackIcon(active);
   if (active) {
     toast('镜头运动示意 · 本地静帧动画');
     previewTimer = window.setTimeout(() => {
       preview.classList.remove('preview-playing');
-      $('#preview').textContent = '▶';
+      $('#preview').innerHTML = playbackIcon(false);
     }, 8000);
   }
 };
@@ -783,7 +834,7 @@ window.workflowDemo = {
 async function start() {
   setBusy(true);
   paintLandscape(art.getContext('2d')!, 0, 0, art.width, art.height);
-  engine = await createEngine(canvas, await createCardTextures());
+  engine = await createEngine(canvas, await createCardTextures(), appearance);
   busy = false;
   await load(24);
   raf = requestAnimationFrame(tick);

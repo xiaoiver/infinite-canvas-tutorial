@@ -3,25 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#141815" />
+    <meta name="theme-color" content="#ffffff" />
     <title>FRAME — 节点创作工作台</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c7ed9b'/%3E%3Cpath d='M9 24V8h15v4H13v3h9v4h-9v5' fill='%23171b18'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235672cd'/%3E%3Cpath d='M9 24V8h15v4H13v3h9v4h-9v5' fill='%23ffffff'/%3E%3C/svg%3E"
     />
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <a class="wordmark" href="./" aria-label="FRAME 首页"
-          ><span class="brand-mark">F</span>FRAME<span class="beta"
-            >LAB</span
+          ><span class="brand-mark">∞</span>Infinite Canvas<span class="beta"
+            >EXAMPLE</span
           ></a
         >
         <span class="top-divider"></span>
         <div class="breadcrumb">
-          <span>我的工作空间</span><span class="slash">/</span
-          ><strong>荒野来信</strong><span class="project-tag">创作画布</span>
+          <span>示例</span><span class="slash">/</span><strong>荒野来信</strong
+          ><span class="project-tag">创作画布</span>
         </div>
         <div class="top-actions">
           <span class="local-status"><i></i>本地演示</span
@@ -30,9 +30,36 @@
             class="button subtle"
             title="导出当前节点和连线为 JSON"
           >
-            导出工作流 <span>↗</span></button
+            导出工作流
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M5 5h14v14" />
+            </svg></button
           ><button id="run" class="button primary">
-            <span>▶</span> 演示运行</button
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none" />
+            </svg>
+            <span id="run-label">演示运行</span></button
           ><button class="avatar" id="about" aria-label="关于这个示例">
             Y
           </button>
@@ -46,7 +73,20 @@
             aria-label="添加创作分支"
             title="添加一个六节点工作流"
           >
-            ＋</button
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg></button
           ><span class="rail-rule"></span
           ><button
             class="rail-button active"
@@ -55,7 +95,20 @@
             aria-pressed="true"
             title="选择与拖动 (V)"
           >
-            ↖</button
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="m5 3 14 9-7 1-3 7Z" />
+            </svg></button
           ><button
             class="rail-button"
             data-tool="hand"
@@ -63,14 +116,45 @@
             aria-pressed="false"
             title="平移 (H / 空格)"
           >
-            ✋</button
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M8 12V6a2 2 0 0 1 4 0v5-7a2 2 0 0 1 4 0v8-5a2 2 0 0 1 4 0v8c0 5-3 7-7 7-3 0-5-2-7-5l-3-4a2 2 0 0 1 3-3l2 2Z"
+              />
+            </svg></button
           ><button
             class="rail-button"
             id="layout"
             aria-label="重置节点布局"
             title="重置当前规模的节点布局"
           >
-            ▦
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
           </button>
         </div>
         <div class="rail-bottom">
@@ -81,7 +165,20 @@
             aria-label="操作帮助"
             title="操作帮助"
           >
-            ?
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M9 8a3 3 0 0 1 6 0c0 2-3 2-3 5m0 4h.01" />
+            </svg>
           </button>
           <div class="engine-dot" title="WebGL 渲染器"></div>
         </div>
@@ -94,9 +191,26 @@
         ></canvas>
         <div class="stage-heading">
           <div class="eyebrow">
-            <span class="tiny-cross">✳</span> YOUR NEXT BIG IDEA
+            <span class="tiny-cross"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"
+                /></svg
+            ></span>
+            EXAMPLES / WORKFLOW
           </div>
-          <h1>让灵感，<span>流动起来。</span></h1>
+          <h1>荒野来信 <span>节点工作流</span></h1>
           <p>荒野来信 <span>·</span> A cinematic desert journey</p>
         </div>
         <div class="scene-label">
@@ -111,7 +225,21 @@
             title="聚焦当前工作流 (F)"
             aria-label="聚焦当前工作流"
           >
-            ⛶
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5" />
+              <rect x="8" y="8" width="8" height="8" rx="1" />
+            </svg>
           </button>
         </div>
         <div class="performance" aria-label="实时性能监测">
@@ -166,7 +294,21 @@
               title="查看全部节点"
               aria-label="查看全部节点"
             >
-              ⛶
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5" />
+                <rect x="8" y="8" width="8" height="8" rx="1" />
+              </svg>
             </button>
           </div>
           <div class="hint"><kbd>Space</kbd> 平移 <span>·</span> 滚轮缩放</div>
@@ -192,11 +334,24 @@
         <div class="inspector-tabs">
           <button class="selected" id="properties-tab" aria-pressed="true">
             节点参数</button
-          ><span>WORKFLOW / 001</span>
+          ><span>INSPECTOR</span>
         </div>
         <div class="inspector-content">
           <div class="node-type">
-            <span id="selected-icon">↗</span
+            <span id="selected-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M4 18 18 4M8 4h10v10" /></svg></span
             ><span id="selected-type">VIDEO GENERATION</span><i></i>
           </div>
           <h2 id="selected-title">Bring it to life</h2>
@@ -206,7 +361,19 @@
           <div class="inspector-preview">
             <canvas id="inspector-art" width="480" height="300"></canvas
             ><span class="preview-badge">PREVIEW <i></i></span
-            ><button id="preview" aria-label="预览演示镜头">▶</button
+            ><button id="preview" aria-label="预览演示镜头">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M8 5 19 12 8 19Z" />
+              </svg></button
             ><span class="preview-time">00:08 / 00:08</span>
           </div>
           <div class="section-heading">
@@ -247,7 +414,20 @@
           </div>
           <input id="motion" type="range" min="0" max="100" value="65" />
           <button id="apply" class="button apply-button">
-            应用到当前节点 <span>↗</span>
+            应用到当前节点
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 19 19 5M5 5h14v14" />
+            </svg>
           </button>
           <div class="inspector-note">
             <span>↳</span>

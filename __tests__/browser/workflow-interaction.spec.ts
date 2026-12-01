@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer';
+import { PNG } from 'pngjs';
 import { expect, type Page } from '@playwright/test';
 import { test } from '../isolated-webkit-test';
 import { installProbes } from './fixtures/probes';
@@ -12,6 +13,7 @@ import type {} from '../../examples/workflow-canvas/main';
 declare global {
   interface Window {
     workflowOwnership(): { urls: number; frames: number };
+    workflowPaletteURLs(): number;
   }
 }
 
@@ -31,9 +33,12 @@ type WorkflowExport = {
   settings: Record<string, { prompt: string }>;
   view: View;
 };
-async function exportGraph(page: Page): Promise<WorkflowExport> {
+async function exportGraph(
+  page: Page,
+  root: Pick<Page, 'locator'> = page,
+): Promise<WorkflowExport> {
   const pending = page.waitForEvent('download');
-  await page.locator('#export').click();
+  await root.locator('#export').click();
   const download = await pending;
   expect(download.suggestedFilename()).toBe('frame-workflow.json');
   const body = await download.createReadStream();
@@ -255,6 +260,148 @@ test('2400-node Workflow preserves drag connections, node settings and exported 
     .toEqual([]);
   expect((await snapshot(page)).ready).toBe(false);
   expect(errors).toEqual([]);
+});
+
+test('Workflow appearance changes preserve edits, camera, selection and exports and release both palettes', async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(installProbes, { resourceStacks: false });
+  await page.addInitScript(() => {
+    const urls = new Set<string>();
+    const create = URL.createObjectURL.bind(URL),
+      revoke = URL.revokeObjectURL.bind(URL);
+    URL.createObjectURL = (blob) => {
+      const url = create(blob);
+      urls.add(url);
+      return url;
+    };
+    URL.revokeObjectURL = (url) => {
+      urls.delete(url);
+      revoke(url);
+    };
+    window.workflowPaletteURLs = () => urls.size;
+  });
+  await page.route('**/workflow-theme-shell.html', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<html><body style="margin:0"><iframe title="Workflow" src="/workflow-startup.html?theme=light" style="border:0;width:100vw;height:100vh"></iframe></body></html>',
+    }),
+  );
+  await page.goto('/workflow-theme-shell.html');
+  const frame = page
+    .frames()
+    .find((f) => f.url().includes('workflow-startup.html'))!;
+  await frame.waitForFunction(() => window.workflowDemo?.snapshot().ready);
+  await frame.locator('#scale').selectOption('120');
+  await frame.waitForFunction(
+    () =>
+      window.workflowDemo.snapshot().ready &&
+      window.workflowDemo.snapshot().nodes === 120,
+  );
+  const state = await frame.evaluate(() => window.workflowDemo.snapshot());
+  const box = (await frame.locator('#canvas').boundingBox())!;
+  const node = state.positions[0];
+  const x = box.x + (node.x - state.view.x + 90) * state.view.zoom;
+  const y = box.y + (node.y - state.view.y + 30) * state.view.zoom;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 24, y + 12, { steps: 3 });
+  await page.mouse.up();
+  await frame
+    .locator('#prompt')
+    .fill('Keep this edit across appearance changes.');
+  await frame.locator('#apply').click();
+  const before = await exportGraph(page, frame);
+  const selected = await frame.evaluate(
+    () => window.workflowDemo.snapshot().selected,
+  );
+  for (const appearance of ['dark', 'light', 'dark']) {
+    await page.evaluate(
+      (appearance) =>
+        document
+          .querySelector('iframe')!
+          .contentWindow!.postMessage(
+            { type: 'workflow-appearance', appearance },
+            location.origin,
+          ),
+      appearance,
+    );
+    await expect(frame.locator('html')).toHaveAttribute(
+      'data-theme',
+      appearance,
+    );
+    await frame.waitForFunction(() => window.workflowDemo.snapshot().ready);
+    await expect
+      .poll(async () => {
+        const pixels = PNG.sync.read(
+          await frame.locator('#canvas').screenshot(),
+        );
+        const red = pixels.data[(150 * pixels.width + pixels.width - 8) * 4];
+        return appearance === 'dark' ? red < 60 : red > 235;
+      })
+      .toBe(true);
+    expect(await exportGraph(page, frame)).toEqual(before);
+    expect(
+      await frame.evaluate(() => window.workflowDemo.snapshot().selected),
+    ).toBe(selected);
+  }
+  await expect
+    .poll(() => frame.evaluate(() => window.workflowPaletteURLs()))
+    .toBe(12);
+  await frame.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await expect
+    .poll(() => frame.evaluate(() => window.workflowPaletteURLs()))
+    .toBe(0);
+  await expect
+    .poll(() => frame.evaluate(() => window.lifecycleProbes.leaks()))
+    .toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('Workflow phone controls remain reachable and the run icon survives a full demo', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/workflow-startup.html');
+  await page.waitForFunction(() => window.workflowDemo?.snapshot().ready);
+  await expect(page.locator('.inspector')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  const performance = (await page.locator('.performance').boundingBox())!;
+  const zoom = (await page.locator('.zoom-control').boundingBox())!;
+  expect(performance.y + performance.height).toBeLessThan(zoom.y);
+  for (const control of [
+    '#scale',
+    '#benchmark',
+    '#zoom-in',
+    '#overview',
+    '#run',
+  ]) {
+    const box = (await page.locator(control).boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
+  }
+  const before = (await snapshot(page)).view.zoom;
+  await page.locator('#zoom-in').click();
+  await expect
+    .poll(async () => (await snapshot(page)).view.zoom)
+    .toBeGreaterThan(before);
+  await page.locator('#benchmark').click();
+  await expect(page.locator('#toast')).toContainText('减少动态效果');
+  await page.locator('#run').click();
+  await expect(page.locator('#run')).toBeEnabled();
+  await expect(page.locator('#run-label')).toHaveText('演示运行');
+  await expect(page.locator('#run svg')).toHaveCount(1);
+  await page.locator('#help').click();
+  await expect(page.locator('#help-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#help-dialog')).toBeHidden();
 });
 
 for (const [initial, target] of [
