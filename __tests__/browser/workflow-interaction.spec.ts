@@ -14,6 +14,12 @@ declare global {
   interface Window {
     workflowOwnership(): { urls: number; frames: number };
     workflowPaletteURLs(): number;
+    workflowTextureEncodingState(): {
+      completed: number;
+      created: number;
+      revoked: number;
+      active: number;
+    };
   }
 }
 
@@ -260,6 +266,68 @@ test('2400-node Workflow preserves drag connections, node settings and exported 
     .toEqual([]);
   expect((await snapshot(page)).ready).toBe(false);
   expect(errors).toEqual([]);
+});
+
+test('Workflow texture encoding failure releases sources that complete after startup has failed', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const urls = new Set<string>();
+    let completed = 0,
+      calls = 0,
+      created = 0,
+      revoked = 0;
+    const encode = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (callback, ...args) {
+      if (++calls === 1) {
+        queueMicrotask(() => {
+          callback(null);
+          completed++;
+        });
+        return;
+      }
+      encode.call(
+        this,
+        (blob) =>
+          setTimeout(() => {
+            callback(blob);
+            completed++;
+          }, 30),
+        ...args,
+      );
+    };
+    const create = URL.createObjectURL.bind(URL),
+      revoke = URL.revokeObjectURL.bind(URL);
+    URL.createObjectURL = (blob) => {
+      const url = create(blob);
+      urls.add(url);
+      created++;
+      return url;
+    };
+    URL.revokeObjectURL = (url) => {
+      if (urls.delete(url)) revoked++;
+      revoke(url);
+    };
+    window.workflowTextureEncodingState = () => ({
+      completed,
+      created,
+      revoked,
+      active: urls.size,
+    });
+  });
+  await page.goto('/workflow-startup.html');
+  await expect(page.locator('#loading')).toContainText(
+    'Card texture encoding failed',
+  );
+  await page.waitForFunction(
+    () => window.workflowTextureEncodingState().completed === 12,
+  );
+  expect(
+    await page.evaluate(() => window.workflowTextureEncodingState()),
+  ).toEqual({ completed: 12, created: 11, revoked: 11, active: 0 });
+  await expect(page.locator('#metrics-state')).toHaveText('渲染不可用');
+  expect((await snapshot(page)).ready).toBe(false);
+  expect((await snapshot(page)).frames).toBe(0);
 });
 
 test('Workflow appearance changes preserve edits, camera, selection and exports and release both palettes', async ({

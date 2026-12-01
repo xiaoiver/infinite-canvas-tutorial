@@ -141,6 +141,7 @@ function pill(
 /** Six cached 2× PNG sources. Repeated cards share Blob URLs; GPU ownership belongs to the renderer. */
 async function createPaletteTextures(
   appearance: Appearance,
+  ownSource: (blob: Blob) => string,
 ): Promise<Record<NodeKind, string>> {
   const palette = appearances[appearance];
   return Object.fromEntries(
@@ -302,7 +303,7 @@ async function createPaletteTextures(
               : reject(new Error('Card texture encoding failed')),
           ),
         );
-        return [kind, URL.createObjectURL(blob)];
+        return [kind, ownSource(blob)];
       }),
     ),
   ) as Record<NodeKind, string>;
@@ -310,9 +311,25 @@ async function createPaletteTextures(
 
 /** Both fixed palettes are cached once. Only the active six sources are assigned to scene nodes. */
 export async function createCardTextures(): Promise<CardTextures> {
-  const [light, dark] = await Promise.all([
-    createPaletteTextures('light'),
-    createPaletteTextures('dark'),
-  ]);
-  return { light, dark };
+  const owned = new Set<string>();
+  let failed = false;
+  const ownSource = (blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    // Other toBlob callbacks may finish after Promise.all has rejected.
+    if (failed) URL.revokeObjectURL(url);
+    else owned.add(url);
+    return url;
+  };
+  try {
+    const [light, dark] = await Promise.all([
+      createPaletteTextures('light', ownSource),
+      createPaletteTextures('dark', ownSource),
+    ]);
+    return { light, dark };
+  } catch (error) {
+    failed = true;
+    owned.forEach((url) => URL.revokeObjectURL(url));
+    owned.clear();
+    throw error;
+  }
 }
