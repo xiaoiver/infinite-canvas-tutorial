@@ -61,6 +61,37 @@ test('aborted glob traversal does not keep reading descendant directories', asyn
   assert.equal(reads, 1, 'the aborted walker must not read child directories');
 });
 
+test('glob ignore preprocessing honors the same explicit expansion budget', async (t) => {
+  const cwd = fixture(t);
+  fs.writeFileSync(path.join(cwd, 'keep.txt'), 'keep');
+  fs.writeFileSync(path.join(cwd, 'skip.txt'), 'skip');
+  const ignore = Array.from(
+    { length: 8 },
+    (_, i) => `**/../part${i}/leaf${i}`,
+  ).join('/');
+  const options = {
+    cwd,
+    ignore: [ignore],
+    braceExpandMax: 16,
+    platform: 'linux',
+  };
+  assert.throws(() => glob.sync('*', options), RangeError);
+  await assert.rejects(glob('*', options), RangeError);
+  assert.deepEqual(glob.sync('*.txt', { cwd, ignore: ['skip*.txt'] }), [
+    'keep.txt',
+  ]);
+  assert.deepEqual(await glob('*.txt', { cwd, ignore: ['skip*.txt'] }), [
+    'keep.txt',
+  ]);
+  const root = path.join(cwd, 'root{7,8}');
+  fs.mkdirSync(root);
+  fs.writeFileSync(path.join(root, 'keep.txt'), 'keep');
+  fs.writeFileSync(path.join(root, 'skip.txt'), 'skip');
+  const literal = { cwd: root, root, ignore: ['/skip.txt'], platform: 'linux' };
+  assert.deepEqual(glob.sync('*.txt', literal), ['keep.txt']);
+  assert.deepEqual(await glob('*.txt', literal), ['keep.txt']);
+});
+
 const siteRequire = createRequire(
   new URL('../../packages/site/package.json', import.meta.url),
 );
