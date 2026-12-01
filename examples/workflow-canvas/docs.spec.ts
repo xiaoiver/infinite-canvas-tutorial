@@ -18,7 +18,10 @@ for (const locale of ['zh', 'en']) {
     await expect(frame.locator('#node-count')).toHaveText('24');
     const iframe = page
       .frames()
-      .find((item) => item.url().includes('/workflow-canvas/index.html'))!;
+      .find((item) =>
+        // Production hosting canonicalizes index.html to the directory URL.
+        /^\/workflow-canvas\/(?:index\.html)?$/.test(new URL(item.url()).pathname),
+      )!;
     await iframe.waitForFunction(() => window.workflowDemo?.snapshot().ready);
     expect(
       await iframe.evaluate(() => window.workflowDemo.snapshot().renderedNodes),

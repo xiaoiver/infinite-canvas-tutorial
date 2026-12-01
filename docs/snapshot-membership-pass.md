@@ -85,12 +85,13 @@ WORKFLOW_BENCH_IMAGES=1 WORKFLOW_BENCH_PROFILE=1 WORKFLOW_BENCH_OUTPUT=.test-res
 EDIT_PHASES_BENCH_OUTPUT=.test-results/mixed.json pnpm bench:edit-phases
 ```
 
-For the extended-budget mixed baseline, check out `55c1076`, apply only `3f77465` with `git cherry-pick 3f77465bbbbabe1cc77307b82357cf30ef458c54`, and keep that reference clean. This recreates tree `92f6525f6560e204543e77ce7cdea5be647bfa06`. The final source differs from `3f77465` only in reports/raw evidence.
+For the extended-budget mixed baseline, check out `55c1076`, apply only `3f77465` with `git cherry-pick 3f77465bbbbabe1cc77307b82357cf30ef458c54`, and keep that reference clean. This recreates tree `92f6525f6560e204543e77ce7cdea5be647bfa06`. The final source differs from `3f77465` only in reports/raw evidence and the docs test’s frame-URL matching. The smoke test accepts both the local index.html URL and the production directory redirect.
 
 -   149 ECS history/edit tests across six suites, five new Core Snapshot tests and 214 tooling tests pass. New operation-count regressions fail on the old implementations and pass on the changed source while preserving content, ordering and ownership checks.
 -   Core, ECS and Workflow TypeScript checks and whole-repository ESLint pass. Normal commit hooks and formatting checks run.
 -   Chromium: 21/21 related functional cases pass, including mixed Core/ECS, group inheritance, multi-canvas history/lifecycle, Yjs/Loro collaboration, real Workflow drag, JSON export and download ownership.
 -   WebKit: 12/13 initially pass; the `exit-throw` Workflow case times out during its beforeEach scene setup. All three exit modes pass when rerun with the original functional timeout. The first failure is not erased or proved environmental by the rerun. Local WPE uses only the host-requirement validation bypass; no assertions/cases are skipped.
+-   Published #767: both English and Chinese production smoke cases pass (2/2, 2.7 minutes), checking 24-node initialization, zoom, 120-node scale, theme synchronization, preserved state and standalone entry. The isolated Chromium smoke config uses the environment proxy and a local proxy-certificate override. Initial direct/proxy navigation failures and the old frame-URL finder failure remain in local logs; the final run uses the corrected canonical-URL matching.
 -   All twelve qualified performance captures complete their assertions; the failed initial mixed baseline is recorded separately. Native-GL unit suites, complete repository CI, physical hardware GPU and WebGPU are not local results.
 
 Remaining performance work should target measured edit/serialization and interaction tails on representative hardware. This patch alone is not evidence that 2,400-node interaction became faster.
