@@ -33,7 +33,7 @@ test('unchanged Workflow commits retain versions and snapshot ownership', async 
   page.on('pageerror', (error) => errors.push(error.message));
   try {
     await page.addInitScript(installProbes, { resourceStacks: false });
-    await page.goto('/?imageBatching=1');
+    await page.goto('/?imageBatching=1&theme=light');
     await page.waitForFunction(() => window.workflowDemo?.snapshot().ready);
     await page.locator('#scale').selectOption('2400');
     await page.waitForFunction(
@@ -53,7 +53,7 @@ test('unchanged Workflow commits retain versions and snapshot ownership', async 
     );
     expect(capture.before.theme).toEqual(capture.before.requestedTheme);
     expect(capture.after.theme).toEqual(capture.after.requestedTheme);
-    expect(capture.before.theme?.background).toBe('#171b18');
+    expect(capture.before.theme?.background).toBe('#ffffff');
     expect(capture.captures).toHaveLength(30);
     expect(capture.frames).toHaveLength(30);
     expect(capture.observerRestored).toBe(true);
