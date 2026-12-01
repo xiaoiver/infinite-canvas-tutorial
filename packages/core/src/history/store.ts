@@ -106,31 +106,30 @@ export class Snapshot {
   private createElementsSnapshot(
     nextElements: Map<number, OrderedSerializedNode>,
   ) {
-    const clonedElements = new Map();
+    const clonedElements = new Map(this.elements);
+    let previousIdsSeen = 0;
 
-    for (const [id, prevElement] of this.elements.entries()) {
-      // Clone previous elements, never delete, in case nextElements would be just a subset of previous elements
-      // i.e. during collab, persist or whenenever isDeleted elements get cleared
-      if (!nextElements.get(id)) {
-        // When we cannot find the prev element in the next elements, we mark it as deleted
-        clonedElements.set(
-          id,
-          newElementWith(prevElement, { isDeleted: true }),
-        );
-      } else {
-        clonedElements.set(id, prevElement);
-      }
-    }
-
-    for (const [id, nextElement] of nextElements.entries()) {
-      const prevElement = clonedElements.get(id);
-
-      // At this point our elements are reconcilled already, meaning the next element is always newer
+    for (const [id, nextElement] of nextElements) {
+      const prevElement = this.elements.get(id);
+      if (prevElement) previousIdsSeen++;
+      // Keep Core's existing version-based eligibility and JSON cloning.
       if (
-        !prevElement || // element was added
-        (prevElement && prevElement.versionNonce !== nextElement.versionNonce) // element was updated
+        !prevElement ||
+        prevElement.versionNonce !== nextElement.versionNonce
       ) {
         clonedElements.set(id, deepClone(nextElement));
+      }
+    }
+    // Equal sizes do not prove equal keys. Scan omissions only if a previous
+    // ID was not seen, keeping old order and the existing tombstone behavior.
+    if (previousIdsSeen < this.elements.size) {
+      for (const [id, prevElement] of this.elements) {
+        if (!nextElements.get(id)) {
+          clonedElements.set(
+            id,
+            newElementWith(prevElement, { isDeleted: true }),
+          );
+        }
       }
     }
 

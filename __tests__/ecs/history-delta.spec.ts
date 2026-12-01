@@ -305,3 +305,61 @@ it('ignores map/key ordering while retaining immutable snapshots and missing-tom
   expect(withoutTombstone.elements.get('b')).toBe(baseline.elements.get('b'));
   expect(withoutTombstone.meta.didElementsChange).toBe(true);
 });
+
+it.each([false, true])(
+  'does not probe the incoming Map for omissions when all 4801 previous IDs are present (nested edit: %s)',
+  (edit) => {
+    const live = Array.from({ length: 4801 }, (_, i) =>
+      rect({ id: `node-${i}`, fills: [{ type: 'solid', value: 'red' }] }),
+    );
+    const previous = Snapshot.empty().maybeClone(map(...live), undefined);
+    if (edit) (live[4800].fills[0] as { value: string }).value = 'blue';
+    const incoming = map(...live.reverse());
+    const lookup = jest.spyOn(incoming, 'get');
+    const next = previous.maybeClone(incoming, undefined);
+    expect(lookup).not.toHaveBeenCalled();
+    expect(next.elements.get('node-0')).toBe(previous.elements.get('node-0'));
+    expect(next === previous).toBe(!edit);
+    expect(
+      (previous.elements.get('node-4800') as RectSerializedNode).fills[0],
+    ).toMatchObject({ value: 'red' });
+    expect(
+      (next.elements.get('node-4800') as RectSerializedNode).fills[0],
+    ).toMatchObject({ value: edit ? 'blue' : 'red' });
+  },
+);
+
+it('detects omissions even when an insertion keeps the incoming Map the same size', () => {
+  const a = rect(),
+    b = rect({ id: 'b', isDeleted: false });
+  const previous = Snapshot.empty().maybeClone(map(a, b), undefined);
+  const c = rect({ id: 'c', fills: [{ type: 'solid', value: 'green' }] });
+  const next = previous.maybeClone(map(c, a), undefined);
+  expect([...next.elements.keys()]).toEqual(['a', 'b', 'c']);
+  expect(next.elements.get('a')).toBe(previous.elements.get('a'));
+  expect(next.elements.get('b')).toMatchObject({
+    id: 'b',
+    isDeleted: true,
+    version: 2,
+  });
+  expect(next.elements.get('c')).toEqual(c);
+  (c.fills![0] as { value: string }).value = 'blue';
+  expect((next.elements.get('c') as RectSerializedNode).fills[0]).toMatchObject(
+    { value: 'green' },
+  );
+});
+
+it('preserves old order and tombstone identity when reordered inputs also add and edit nodes', () => {
+  const a = rect(),
+    b = rect({ id: 'b' }),
+    deleted = rect({ id: 'deleted', isDeleted: true });
+  const previous = Snapshot.empty().maybeClone(map(a, b, deleted), undefined);
+  const c = rect({ id: 'c' });
+  const next = previous.maybeClone(map(c, { ...b, x: 95 }, a), undefined);
+  expect([...next.elements.keys()]).toEqual(['a', 'b', 'deleted', 'c']);
+  expect(next.elements.get('a')).toBe(previous.elements.get('a'));
+  expect(next.elements.get('b')).toMatchObject({ x: 95 });
+  expect(previous.elements.get('b')).toMatchObject({ x: 10 });
+  expect(next.elements.get('deleted')).toBe(previous.elements.get('deleted'));
+  expect(next.meta.didElementsChange).toBe(true);
+});

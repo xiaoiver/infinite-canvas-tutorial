@@ -1,0 +1,89 @@
+import { Snapshot } from '../../packages/core/src/history/store';
+import type { OrderedSerializedNode } from '../../packages/core/src/history/elements-change';
+
+const node = (uid: number, versionNonce = 1): OrderedSerializedNode =>
+  ({
+    uid,
+    type: 'rect',
+    version: 1,
+    versionNonce,
+    attributes: { x: 10, y: 20, width: 40, height: 30 },
+  } as OrderedSerializedNode);
+const map = (...nodes: OrderedSerializedNode[]) =>
+  new Map(nodes.map((n) => [n.uid, n]));
+
+it('retains Core version detection but avoids a second membership probe for 4801 known IDs', () => {
+  const live = Array.from({ length: 4801 }, (_, i) => node(i));
+  const previous = Snapshot.empty().maybeClone(map(...live), undefined);
+  live[4800].versionNonce = 2;
+  live[4800].attributes!.x = 99;
+  const incoming = map(...live);
+  const probe = jest.spyOn(incoming, 'get');
+  const next = previous.maybeClone(incoming, undefined);
+  // Core's existing right-to-left version check finds the final node once.
+  expect(probe).toHaveBeenCalledTimes(1);
+  expect(next.elements.get(0)).toBe(previous.elements.get(0));
+  expect(next.elements.get(4800).attributes.x).toBe(99);
+  expect(previous.elements.get(4800).attributes.x).toBe(10);
+});
+
+it('preserves Core version-based eligibility and JSON clone ownership', () => {
+  const live = node(1);
+  const previous = Snapshot.empty().maybeClone(map(live), undefined);
+  live.attributes!.x = 80;
+  expect(previous.maybeClone(map(live), undefined)).toBe(previous);
+  live.versionNonce = 2;
+  const next = previous.maybeClone(map(live), undefined);
+  expect(next.elements.get(1).attributes.x).toBe(80);
+  live.attributes!.x = 120;
+  expect(next.elements.get(1).attributes.x).toBe(80);
+});
+
+it('retains omissions and old order when one new uid replaces another at equal size', () => {
+  const a = node(1),
+    b = node(2),
+    c = node(3);
+  const previous = Snapshot.empty().maybeClone(map(a, b), undefined);
+  const next = previous.maybeClone(map(c, a), undefined);
+  expect([...next.elements.keys()]).toEqual([1, 2, 3]);
+  expect(next.elements.get(1)).toBe(previous.elements.get(1));
+  expect(next.elements.get(2)).toMatchObject({
+    uid: 2,
+    isDeleted: true,
+    version: 2,
+  });
+  expect(next.elements.get(3)).toEqual(c);
+});
+
+it('appends additions in input order without probing a complete previous key set', () => {
+  const a = node(1),
+    b = node(2),
+    c = node(3),
+    d = node(4);
+  const previous = Snapshot.empty().maybeClone(map(a, b), undefined);
+  const incoming = map(d, b, c, a);
+  const probe = jest.spyOn(incoming, 'get');
+  const next = previous.maybeClone(incoming, undefined);
+  expect(probe).not.toHaveBeenCalled();
+  expect([...next.elements.keys()]).toEqual([1, 2, 4, 3]);
+  expect(next.elements.get(1)).toBe(previous.elements.get(1));
+  expect(next.elements.get(2)).toBe(previous.elements.get(2));
+});
+
+it('keeps an omitted tombstone stable and retains the existing snapshot-change signal', () => {
+  const a = node(1),
+    deleted = { ...node(2), isDeleted: true };
+  const previous = Snapshot.empty().maybeClone(map(a, deleted), undefined);
+  const next = previous.maybeClone(map(a), undefined);
+  expect(next).not.toBe(previous);
+  expect(next.meta.didElementsChange).toBe(true);
+  expect(next.elements.get(2)).toBe(previous.elements.get(2));
+  const repeated = next.maybeClone(map(a), undefined);
+  expect(repeated.elements.get(2)).toBe(next.elements.get(2));
+  expect(repeated.meta.didElementsChange).toBe(true);
+  const revived = repeated.maybeClone(
+    map(a, { ...node(2, 2), isDeleted: false }),
+    undefined,
+  );
+  expect(revived.elements.get(2).isDeleted).toBe(false);
+});

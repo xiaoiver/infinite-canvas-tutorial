@@ -120,27 +120,33 @@ export class Snapshot {
   ) {
     if (!elements || elements === this.elements) return this.elements;
     let cloned: Map<string, OrderedExcalidrawElement> | undefined;
+    let previousIdsSeen = 0;
 
-    // Preserve deletion order, stable tombstones and the existing commit signal
-    // for omitted IDs, even if a missing element was already deleted.
-    for (const [id, previous] of this.elements) {
-      if (!elements.get(id)) {
-        cloned ??= new Map(this.elements);
-        cloned.set(
-          id,
-          previous.isDeleted
-            ? previous
-            : newElementWith(previous, { isDeleted: true }),
-        );
-      }
-    }
     // Compare each incoming node once. Copy the map lazily and keep unchanged
     // owned nodes, while deep-cloning only changes (including in-place edits).
     for (const [id, next] of elements) {
       const previous = this.elements.get(id);
+      if (previous) previousIdsSeen++;
       if (!previous || !documentValueEqual(previous, next)) {
         cloned ??= new Map(this.elements);
         cloned.set(id, structuredClone(next));
+      }
+    }
+    // Seeing every previous ID proves there are no omissions. Equal Map sizes
+    // alone cannot prove this when a new ID replaces an old one.
+    if (previousIdsSeen < this.elements.size) {
+      // Preserve deletion order, stable tombstones and the existing commit signal
+      // for omitted IDs, even if a missing element was already deleted.
+      for (const [id, previous] of this.elements) {
+        if (!elements.get(id)) {
+          cloned ??= new Map(this.elements);
+          cloned.set(
+            id,
+            previous.isDeleted
+              ? previous
+              : newElementWith(previous, { isDeleted: true }),
+          );
+        }
       }
     }
     return cloned ?? this.elements;
