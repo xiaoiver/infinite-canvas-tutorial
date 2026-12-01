@@ -6,14 +6,16 @@ export function documentValueEqual(a: unknown, b: unknown): boolean {
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
   if (Array.isArray(a) !== Array.isArray(b)) return false;
   const keys = Object.keys(a);
-  return (
-    keys.length === Object.keys(b).length &&
-    keys.every(
-      (key) =>
-        Object.prototype.hasOwnProperty.call(b, key) &&
-        documentValueEqual(a[key], b[key]),
+  if (keys.length !== Object.keys(b).length) return false;
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i];
+    if (
+      !Object.prototype.hasOwnProperty.call(b, key) ||
+      !documentValueEqual(a[key], b[key])
     )
-  );
+      return false;
+  }
+  return true;
 }
 
 /** Validate before any ECS or state mutation; snapshots must include their parents. */
