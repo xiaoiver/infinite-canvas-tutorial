@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'packages/site/**'
+      - 'examples/workflow-canvas/**'
       - 'packages/ecs/**'
       - 'packages/device-api/**'
       - 'packages/webcomponents/**'

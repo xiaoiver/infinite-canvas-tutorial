@@ -1,4 +1,6 @@
+/// <reference types="vite/client" />
 import { expect, test } from '@playwright/test';
+import type {} from './main';
 
 for (const locale of ['zh', 'en']) {
   test(`${locale} docs embed an interactive workflow and offer a standalone entry`, async ({
@@ -16,7 +18,7 @@ for (const locale of ['zh', 'en']) {
     await expect(frame.locator('#node-count')).toHaveText('24');
     const iframe = page
       .frames()
-      .find((item) => item.url().endsWith('/workflow-canvas/index.html'))!;
+      .find((item) => item.url().includes('/workflow-canvas/index.html'))!;
     await iframe.waitForFunction(() => window.workflowDemo?.snapshot().ready);
     expect(
       await iframe.evaluate(() => window.workflowDemo.snapshot().renderedNodes),
@@ -30,12 +32,30 @@ for (const locale of ['zh', 'en']) {
       return state.ready && state.renderedNodes === 120;
     });
     await expect(frame.locator('#edge-count')).toHaveText('120');
+    const state = await iframe.evaluate(() => window.workflowDemo.snapshot());
+    const theme = await frame.locator('html').getAttribute('data-theme');
+    await page
+      .getByRole('button', {
+        name: locale === 'zh' ? '切换外观' : 'Toggle appearance',
+      })
+      .click();
+    await expect(frame.locator('html')).toHaveAttribute(
+      'data-theme',
+      theme === 'dark' ? 'light' : 'dark',
+    );
+    await iframe.waitForFunction(() => window.workflowDemo.snapshot().ready);
+    const themed = await iframe.evaluate(() => window.workflowDemo.snapshot());
+    expect(themed.nodes).toBe(120);
+    expect(themed.positions).toEqual(state.positions);
+    expect(themed.view).toEqual(state.view);
+    expect(themed.selected).toEqual(state.selected);
+    expect(themed.frames).toBeGreaterThan(state.frames);
     const standalone = page.getByRole('link', {
       name: locale === 'zh' ? '独立打开' : 'Open standalone',
     });
     await expect(standalone).toHaveAttribute(
       'href',
-      '/workflow-canvas/index.html',
+      /\/workflow-canvas\/index\.html\?theme=(light|dark)$/,
     );
     const response = await page.request.get('/workflow-canvas/index.html');
     expect(response.status()).toBe(200);

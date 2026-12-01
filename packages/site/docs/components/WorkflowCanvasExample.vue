@@ -1,12 +1,30 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { withBase } from 'vitepress';
+import { ref, watch } from 'vue';
+import { useData, withBase } from 'vitepress';
 
 const props = defineProps<{ locale: 'en' | 'zh' }>();
+const { isDark } = useData();
 const shell = ref<HTMLElement>();
+const frame = ref<HTMLIFrameElement>();
 const loaded = ref(false);
 const fullscreenError = ref(false);
 const source = withBase('/workflow-canvas/index.html');
+// Keep the iframe URL stable: changing appearance must not reload users' work.
+const initialSource = `${source}?theme=${isDark.value ? 'dark' : 'light'}`;
+function syncAppearance() {
+  frame.value?.contentWindow?.postMessage(
+    {
+      type: 'workflow-appearance',
+      appearance: isDark.value ? 'dark' : 'light',
+    },
+    location.origin,
+  );
+}
+function loadedFrame() {
+  loaded.value = true;
+  syncAppearance();
+}
+watch(isDark, syncAppearance);
 async function fullscreen() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -32,7 +50,8 @@ async function fullscreen() {
         ← {{ props.locale === 'zh' ? '返回示例' : 'Back to examples' }}
       </a>
       <span class="workflow-example-title"
-        >FRAME <span>· ECS / WebGL</span></span
+        >{{ locale === 'zh' ? '节点工作流' : 'Workflow canvas' }}
+        <span>· ECS / WebGL</span></span
       >
       <nav :aria-label="locale === 'zh' ? '示例选项' : 'Example options'">
         <a
@@ -46,10 +65,29 @@ async function fullscreen() {
         >
           {{ locale === 'zh' ? 'English' : '简体中文' }}
         </a>
+        <button
+          type="button"
+          @click="isDark = !isDark"
+          :aria-label="locale === 'zh' ? '切换外观' : 'Toggle appearance'"
+        >
+          {{
+            locale === 'zh'
+              ? isDark
+                ? '浅色模式'
+                : '深色模式'
+              : isDark
+              ? 'Light mode'
+              : 'Dark mode'
+          }}
+        </button>
         <button type="button" @click="fullscreen">
           {{ locale === 'zh' ? '全屏' : 'Fullscreen' }} ⛶
         </button>
-        <a :href="source" target="_blank" rel="noopener">
+        <a
+          :href="`${source}?theme=${isDark ? 'dark' : 'light'}`"
+          target="_blank"
+          rel="noopener"
+        >
           {{ locale === 'zh' ? '独立打开' : 'Open standalone' }} ↗
         </a>
       </nav>
@@ -67,13 +105,14 @@ async function fullscreen() {
       }}
     </p>
     <iframe
-      :src="source"
+      ref="frame"
+      :src="initialSource"
       :title="
         locale === 'zh' ? 'FRAME 节点工作流画布' : 'FRAME node workflow canvas'
       "
       allow="fullscreen"
       allowfullscreen
-      @load="loaded = true"
+      @load="loadedFrame"
     ></iframe>
   </main>
 </template>
@@ -85,42 +124,42 @@ async function fullscreen() {
   width: 100%;
   height: 100dvh;
   overflow: hidden;
-  background: #171b18;
-  color: #d4dfca;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-family: var(--vp-font-family-base);
 }
 .workflow-example-bar {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 24px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 18px;
-  border-bottom: 1px solid #ffffff13;
-  background: #111612;
-  font-size: 11px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  font-size: 12px;
 }
 .workflow-example-bar a,
 .workflow-example-bar button {
-  color: #b4c8a5;
+  color: var(--vp-c-text-2);
   text-decoration: none;
   white-space: nowrap;
 }
 .workflow-example-bar a:hover,
 .workflow-example-bar button:hover {
-  color: #d5f4b9;
+  color: var(--vp-c-brand-1);
 }
 .workflow-example-bar :focus-visible {
-  outline: 2px solid #c6ee9c;
+  outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 4px;
 }
 .workflow-example-title {
+  color: var(--vp-c-text-1);
   font-weight: 600;
-  letter-spacing: 1px;
 }
 .workflow-example-title span {
-  color: #6f8264;
-  font-size: 10px;
+  color: var(--vp-c-text-2);
+  font-size: 11px;
   font-weight: 400;
 }
 .workflow-example-bar nav {
@@ -146,25 +185,27 @@ async function fullscreen() {
   position: absolute;
   top: 70px;
   left: 25px;
-  color: #b4c8a5;
+  color: var(--vp-c-text-2);
   font-size: 12px;
   pointer-events: none;
 }
 .workflow-example-notice {
   margin: 0;
   padding: 8px 18px;
-  font-size: 11px;
+  font-size: 12px;
 }
-@media (max-width: 650px) {
+@media (max-width: 760px) {
   .workflow-example-title {
     display: none;
   }
   .workflow-example-bar {
+    flex-wrap: wrap;
     gap: 12px;
     padding: 8px 12px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .workflow-example-bar nav {
+    flex-wrap: wrap;
     gap: 12px;
   }
 }

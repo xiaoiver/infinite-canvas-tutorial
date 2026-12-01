@@ -1,4 +1,11 @@
-import { accents, titles, type NodeKind } from './graph';
+import {
+  appearances,
+  nodeAccent,
+  type Appearance,
+  type CardTextures,
+} from './appearance';
+import { titles, type NodeKind } from './graph';
+import { nodeIcons } from './icons';
 
 const specs: [NodeKind, number, number][] = [
   ['prompt', 252, 242],
@@ -9,7 +16,7 @@ const specs: [NodeKind, number, number][] = [
   ['output', 294, 366],
 ];
 const font = (size: number, weight = 400) =>
-  `${weight} ${size}px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+  `${weight} ${size}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
 function rounded(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -36,9 +43,9 @@ export function paintLandscape(
   ctx.translate(x, y);
   ctx.scale(w / 480, h / 300);
   const sky = ctx.createLinearGradient(0, 0, 0, 300);
-  sky.addColorStop(0, '#1d2432');
-  sky.addColorStop(0.48, '#b88972');
-  sky.addColorStop(1, '#e6ba87');
+  sky.addColorStop(0, '#272338');
+  sky.addColorStop(0.48, '#bc827c');
+  sky.addColorStop(1, '#efbf92');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 480, 300);
   const sun = ctx.createRadialGradient(326, 121, 2, 326, 121, 82);
@@ -52,7 +59,7 @@ export function paintLandscape(
   ctx.arc(326, 121, 19, 0, Math.PI * 2);
   ctx.fill();
   for (let layer = 0; layer < 4; layer++) {
-    const colors = ['#866d66', '#68544f', '#423d3e', '#22282b'];
+    const colors = ['#a07878', '#745d6c', '#4b4256', '#2a2a3b'];
     ctx.fillStyle = colors[layer];
     ctx.beginPath();
     ctx.moveTo(0, 300);
@@ -110,8 +117,8 @@ function label(
   text: string,
   x: number,
   y: number,
-  color = '#a0a6a2',
-  size = 11,
+  color = '#b4aabd',
+  size = 12,
   weight = 400,
 ) {
   ctx.font = font(size, weight);
@@ -124,49 +131,54 @@ function pill(
   x: number,
   y: number,
   w: number,
-  color = '#9ba69e',
+  color = '#bcb0ca',
 ) {
   rounded(ctx, x, y, w, 23, 5);
-  ctx.fillStyle = '#ffffff09';
+  ctx.fillStyle = '#80808012';
   ctx.fill();
   label(ctx, text, x + 8, y + 15, color, 10);
 }
 /** Six cached 2× PNG sources. Repeated cards share Blob URLs; GPU ownership belongs to the renderer. */
-export async function createCardTextures(): Promise<Record<NodeKind, string>> {
+async function createPaletteTextures(
+  appearance: Appearance,
+  ownSource: (blob: Blob) => string,
+): Promise<Record<NodeKind, string>> {
+  const palette = appearances[appearance];
   return Object.fromEntries(
     await Promise.all(
       specs.map(async ([kind, width, height], index) => {
+        const accent = nodeAccent(kind, appearance);
         const canvas = document.createElement('canvas');
         canvas.width = width * 2;
         canvas.height = height * 2;
         const ctx = canvas.getContext('2d')!;
         ctx.scale(2, 2);
         rounded(ctx, 1, 1, width - 2, height - 2, 11);
-        ctx.fillStyle = '#202421';
+        ctx.fillStyle = palette.card;
         ctx.fill();
-        ctx.strokeStyle = '#3b403a';
+        ctx.strokeStyle = palette.border;
         ctx.lineWidth = 1;
         ctx.stroke();
-        ctx.fillStyle = accents[kind];
+        ctx.fillStyle = accent;
         rounded(ctx, 15, 17, 25, 25, 6);
         ctx.globalAlpha = 0.12;
         ctx.fill();
         ctx.globalAlpha = 1;
-        label(
-          ctx,
-          ['T', '◈', '✳', '↗', '◐', '▶'][index],
-          22,
-          34,
-          accents[kind],
-          14,
-          600,
-        );
-        label(ctx, titles[kind], 49, 33, '#f1f3ed', 12, 550);
-        label(ctx, '···', width - 29, 31, '#a0a6a2', 16);
-        ctx.fillStyle = '#343a34';
+        ctx.save();
+        ctx.translate(20, 22);
+        ctx.scale(0.65, 0.65);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke(new Path2D(nodeIcons[kind]));
+        ctx.restore();
+        label(ctx, titles[kind], 49, 33, palette.text, 14, 600);
+        label(ctx, '···', width - 29, 31, palette.subtle, 16);
+        ctx.fillStyle = palette.border;
         ctx.fillRect(14, 55, width - 28, 1);
         if (kind === 'prompt') {
-          label(ctx, 'THE IDEA', 16, 79, '#818c81', 9, 600);
+          label(ctx, 'THE IDEA', 16, 79, palette.muted, 9, 600);
           [
             'A quiet road. A distant horizon.',
             'An endless possibility.',
@@ -180,47 +192,47 @@ export async function createCardTextures(): Promise<Record<NodeKind, string>> {
               line,
               16,
               103 + i * 17,
-              i < 2 ? '#e6e9df' : '#9ca59a',
-              11,
+              i < 2 ? palette.text : palette.muted,
+              12,
             ),
           );
-          pill(ctx, 'Text prompt', 16, height - 36, 79, '#c7b2f4');
-          label(ctx, '126 characters', 145, height - 21, '#747e74', 9);
+          pill(ctx, 'Text prompt', 16, height - 36, 79, accent);
+          label(ctx, '126 characters', 145, height - 21, palette.subtle, 9);
         } else if (kind === 'grade') {
-          label(ctx, 'LOOK PRESET', 16, 81, '#818c81', 9, 600);
-          ['#292f31', '#675a50', '#aa8a70', '#d1b28c', '#f4d9b0'].forEach(
+          label(ctx, 'LOOK PRESET', 16, 81, palette.muted, 9, 600);
+          ['#30313f', '#736073', '#b58c86', '#dab599', '#f7ddba'].forEach(
             (color, i) => {
               ctx.fillStyle = color;
               rounded(ctx, 16 + i * 49, 96, 43, 45, 5);
               ctx.fill();
             },
           );
-          label(ctx, 'Desert afterglow', 16, 166, '#e7e9e0', 12);
-          label(ctx, 'Warmth', 16, 197);
-          label(ctx, '+24', 237, 197, '#f2b6cb');
+          label(ctx, 'Desert afterglow', 16, 166, palette.text, 12);
+          label(ctx, 'Warmth', 16, 197, palette.muted);
+          label(ctx, '+24', 237, 197, accent);
           rounded(ctx, 16, 210, width - 32, 3, 2);
-          ctx.fillStyle = '#394039';
+          ctx.fillStyle = '#424050';
           ctx.fill();
           rounded(ctx, 16, 210, 164, 3, 2);
-          ctx.fillStyle = '#d7a1b4';
+          ctx.fillStyle = '#dda9c6';
           ctx.fill();
-          pill(ctx, 'LUT · Kodak 2383', 16, height - 35, 119, '#f2b6cb');
+          pill(ctx, 'LUT · Kodak 2383', 16, height - 35, 119, accent);
         } else {
           const previewH =
             kind === 'reference' ? 139 : kind === 'output' ? 201 : 176;
           paintLandscape(ctx, 12, 68, width - 24, previewH, index);
           if (kind === 'motion' || kind === 'output') {
-            ctx.fillStyle = '#111b1bb0';
+            ctx.fillStyle = '#211a2db0';
             ctx.beginPath();
             ctx.arc(width / 2, 68 + previewH / 2, 20, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = '#f5f4e8';
+            ctx.fillStyle = '#fff0e7';
             ctx.beginPath();
             ctx.moveTo(width / 2 - 4, 68 + previewH / 2 - 7);
             ctx.lineTo(width / 2 + 7, 68 + previewH / 2);
             ctx.lineTo(width / 2 - 4, 68 + previewH / 2 + 7);
             ctx.fill();
-            pill(ctx, '00:08', width - 59, 68 + previewH - 31, 39, '#e5e7df');
+            pill(ctx, '00:08', width - 59, 68 + previewH - 31, 39, '#eee3ec');
           }
           const base = 68 + previewH;
           label(
@@ -232,8 +244,8 @@ export async function createCardTextures(): Promise<Record<NodeKind, string>> {
               : 'Golden hour / take 01',
             16,
             base + 24,
-            '#e2e7db',
-            11,
+            palette.text,
+            12,
           );
           if (kind !== 'reference') {
             pill(
@@ -246,14 +258,14 @@ export async function createCardTextures(): Promise<Record<NodeKind, string>> {
               16,
               base + 38,
               83,
-              accents[kind],
+              accent,
             );
             label(
               ctx,
               kind === 'image' ? '16:9' : '8 seconds',
               width - 72,
               base + 53,
-              '#8e9a8c',
+              palette.muted,
               10,
             );
           }
@@ -266,7 +278,11 @@ export async function createCardTextures(): Promise<Record<NodeKind, string>> {
               : '●  Completed',
             16,
             height - 19,
-            kind === 'reference' ? '#7f8a7d' : '#acd385',
+            kind === 'reference'
+              ? palette.muted
+              : appearance === 'dark'
+              ? '#8bc7b0'
+              : '#18794e',
             10,
           );
         }
@@ -277,7 +293,7 @@ export async function createCardTextures(): Promise<Record<NodeKind, string>> {
         ]) {
           ctx.beginPath();
           ctx.arc(px, 46, 3, 0, Math.PI * 2);
-          ctx.fillStyle = '#d1e9ac';
+          ctx.fillStyle = '#ccbef3';
           ctx.fill();
         }
         const blob = await new Promise<Blob>((resolve, reject) =>
@@ -287,8 +303,33 @@ export async function createCardTextures(): Promise<Record<NodeKind, string>> {
               : reject(new Error('Card texture encoding failed')),
           ),
         );
-        return [kind, URL.createObjectURL(blob)];
+        return [kind, ownSource(blob)];
       }),
     ),
   ) as Record<NodeKind, string>;
+}
+
+/** Both fixed palettes are cached once. Only the active six sources are assigned to scene nodes. */
+export async function createCardTextures(): Promise<CardTextures> {
+  const owned = new Set<string>();
+  let failed = false;
+  const ownSource = (blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    // Other toBlob callbacks may finish after Promise.all has rejected.
+    if (failed) URL.revokeObjectURL(url);
+    else owned.add(url);
+    return url;
+  };
+  try {
+    const [light, dark] = await Promise.all([
+      createPaletteTextures('light', ownSource),
+      createPaletteTextures('dark', ownSource),
+    ]);
+    return { light, dark };
+  } catch (error) {
+    failed = true;
+    owned.forEach((url) => URL.revokeObjectURL(url));
+    owned.clear();
+    throw error;
+  }
 }
