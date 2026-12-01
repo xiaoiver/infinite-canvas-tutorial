@@ -120,6 +120,7 @@ function createSVG(
   appState: AppState,
   svg: string,
   position?: { x: number; y: number },
+  signal?: AbortSignal,
 ) {
   // TODO: Extract semantic groups inside comments
   const doc = DOMAdapter.get()
@@ -148,7 +149,7 @@ function createSVG(
     node.locked = true;
   });
 
-  return updateAndSelectNodes(api, appState, [root, ...nodes]);
+  return updateAndSelectNodes(api, appState, [root, ...nodes], { signal });
 }
 
 function createText(
@@ -156,20 +157,26 @@ function createText(
   appState: AppState,
   text: string,
   position?: { x: number; y: number },
+  signal?: AbortSignal,
 ) {
-  return updateAndSelectNodes(api, appState, [
-    {
-      id: uuidv4(),
-      type: 'text',
-      anchorX: position?.x ?? 0,
-      anchorY: position?.y ?? 0,
-      content: text,
-      fontSize: 16,
-      fontFamily: 'system-ui',
-      fills: [{ type: 'solid', value: 'black', opacity: 1 }],
-      zIndex: getMaxZIndex(api) + 1,
-    },
-  ]);
+  return updateAndSelectNodes(
+    api,
+    appState,
+    [
+      {
+        id: uuidv4(),
+        type: 'text',
+        anchorX: position?.x ?? 0,
+        anchorY: position?.y ?? 0,
+        content: text,
+        fontSize: 16,
+        fontFamily: 'system-ui',
+        fills: [{ type: 'solid', value: 'black', opacity: 1 }],
+        zIndex: getMaxZIndex(api) + 1,
+      },
+    ],
+    { signal },
+  );
 }
 
 function createHTML(
@@ -177,39 +184,73 @@ function createHTML(
   appState: AppState,
   html: string,
   position?: { x: number; y: number },
+  signal?: AbortSignal,
 ) {
   const { width, height } = measureHTML(html);
 
-  return updateAndSelectNodes(api, appState, [
-    {
-      id: uuidv4(),
-      type: 'html',
-      x: position?.x ?? 0,
-      y: position?.y ?? 0,
-      width,
-      height,
-      html,
-      zIndex: getMaxZIndex(api) + 1,
-    },
-  ]);
+  return updateAndSelectNodes(
+    api,
+    appState,
+    [
+      {
+        id: uuidv4(),
+        type: 'html',
+        x: position?.x ?? 0,
+        y: position?.y ?? 0,
+        width,
+        height,
+        html,
+        zIndex: getMaxZIndex(api) + 1,
+      },
+    ],
+    { signal },
+  );
 }
 
+/** Await preparation and commit once; a retired owner cancels unexecuted work. */
 export async function executePaste(
   api: ExtendedAPI,
   appState: AppState,
   event?: ClipboardEvent,
   position?: { x: number; y: number },
+  signal?: AbortSignal,
 ) {
   // FIXME: Paste text inside a textfield
-  if (!document.hasFocus()) {
-    return;
+  if (!document.hasFocus() || signal?.aborted) return;
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  signal?.addEventListener('abort', cancel, { once: true });
+  const dispose = api.onDestroy(cancel);
+  try {
+    if (!controller.signal.aborted)
+      await pasteFromClipboard(
+        api,
+        appState,
+        event,
+        position,
+        controller.signal,
+      );
+  } catch (error) {
+    if (!controller.signal.aborted) throw error;
+  } finally {
+    signal?.removeEventListener('abort', cancel);
+    dispose();
   }
+}
 
+async function pasteFromClipboard(
+  api: ExtendedAPI,
+  appState: AppState,
+  event: ClipboardEvent | undefined,
+  position: { x: number; y: number } | undefined,
+  signal: AbortSignal,
+) {
   if (!event) {
     let types;
     try {
       types = await readSystemClipboard();
-    } catch (error: any) { }
+    } catch (error: any) {}
+    if (signal.aborted) return;
     event = createPasteEvent({ types });
   }
 
@@ -223,10 +264,11 @@ export async function executePaste(
   // (something something security)
   const file = event?.clipboardData?.files[0];
   const data = await parseClipboard(event, false);
+  if (signal.aborted) return;
 
   if (!file) {
     if (data.html) {
-      await createHTML(api, appState, data.html, canvasPosition);
+      await createHTML(api, appState, data.html, canvasPosition, signal);
       // return this.addElementsFromMixedContentPaste(data.mixedContent, {
       //   isPlainPaste,
       //   sceneX,
@@ -243,16 +285,17 @@ export async function executePaste(
 
         // TODO: create bookmark asset
       } else if (string.startsWith('<svg') && string.endsWith('</svg>')) {
-        await createSVG(api, appState, string, canvasPosition);
+        await createSVG(api, appState, string, canvasPosition, signal);
       } else if (isLikelyMermaidSyntax(string)) {
         const pasted = await tryPasteMermaid(
           api,
           appState,
           string,
           canvasPosition,
+          signal,
         );
-        if (!pasted) {
-          await createText(api, appState, data.text, canvasPosition);
+        if (!pasted && !signal.aborted) {
+          await createText(api, appState, data.text, canvasPosition, signal);
         }
       } else {
         // const nonEmptyLines = data.text
@@ -260,7 +303,7 @@ export async function executePaste(
         // .split(/\n+/)
         // .map((s) => s.trim())
         // .filter(Boolean);
-        await createText(api, appState, data.text, canvasPosition);
+        await createText(api, appState, data.text, canvasPosition, signal);
       }
     } else if (data.elements) {
       const nodes = api.cloneNodes(data.elements);
@@ -282,10 +325,10 @@ export async function executePaste(
         }
       }
 
-      await updateAndSelectNodes(api, appState, nodes);
+      await updateAndSelectNodes(api, appState, nodes, { signal });
     }
   } else if (isSupportedImageFileType(file?.type)) {
-    await api.createImageFromFile(file, { position: canvasPosition });
+    await api.createImageFromFile(file, { position: canvasPosition, signal });
   }
 }
 

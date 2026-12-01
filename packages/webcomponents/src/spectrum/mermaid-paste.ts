@@ -66,20 +66,24 @@ export async function tryPasteMermaid(
   appState: AppState,
   definition: string,
   canvasPosition: { x: number; y: number } | null,
+  signal?: AbortSignal,
 ): Promise<boolean> {
+  if (signal?.aborted) return false;
   let nodes: SerializedNode[];
   try {
     const { parseMermaidToSerializedNodes } = await import(
       '@infinite-canvas-tutorial/mermaid'
     );
+    if (signal?.aborted) return false;
     nodes = await parseMermaidToSerializedNodes(definition);
-    if (!nodes.length) return false;
+    if (signal?.aborted || !nodes.length) return false;
     api.applyMermaidPasteStyler(nodes);
+    if (signal?.aborted) return false;
     layoutMermaidPasteNodes(api, nodes, canvasPosition);
   } catch {
     return false;
   }
   // Only conversion failures should fall back to text. An edit error must not
   // trigger a second insertion after a partially applied edit.
-  return updateAndSelectNodes(api, appState, nodes);
+  return updateAndSelectNodes(api, appState, nodes, { signal });
 }
