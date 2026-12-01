@@ -1,6 +1,6 @@
 import { localized, msg, str } from '@lit/localize';
-import { html, css, LitElement, PropertyValues } from 'lit';
-import { customElement, query, state } from 'lit/decorators.js';
+import { html, css, LitElement } from 'lit';
+import { customElement, state } from 'lit/decorators.js';
 import { when } from 'lit/directives/when.js';
 import { consume } from '@lit/context';
 import {
@@ -76,16 +76,9 @@ export class TopNavbar extends LitElement {
   @state()
   private isClipboardEmpty = true;
 
-  @query('sp-action-menu', true)
-  private actionMenu: LitElement;
-
   private boundApi: ExtendedAPI;
   private binding?: AbortController;
   private disposeBinding?: () => void;
-
-  protected firstUpdated(_changedProperties: PropertyValues): void {
-    this.actionMenu?.addEventListener('sp-opened', this.handleOpen);
-  }
 
   connectedCallback() {
     super.connectedCallback();
@@ -310,15 +303,31 @@ export class TopNavbar extends LitElement {
   }
 
   private handlePaste() {
-    void executePaste(this.api, this.appState).catch((error: unknown) =>
-      console.error(error),
-    );
+    const api = this.api;
+    const binding = this.binding;
+    if (!binding || !this.isCurrentBinding(api, binding)) return;
+    void executePaste(
+      api,
+      api.getAppState(),
+      undefined,
+      undefined,
+      binding.signal,
+    ).catch((error: unknown) => {
+      if (this.isCurrentBinding(api, binding)) console.error(error);
+    });
   }
 
-  private handleOpen() {
-    readSystemClipboard().then((clipboard) => {
-      this.isClipboardEmpty = Object.keys(clipboard).length === 0;
-    });
+  private async handleOpen() {
+    const api = this.api;
+    const binding = this.binding;
+    if (!binding || !this.isCurrentBinding(api, binding)) return;
+    try {
+      const clipboard = await readSystemClipboard();
+      if (this.isCurrentBinding(api, binding))
+        this.isClipboardEmpty = Object.keys(clipboard).length === 0;
+    } catch {
+      if (this.isCurrentBinding(api, binding)) this.isClipboardEmpty = true;
+    }
   }
 
   private handleConfigLanguage(event: CustomEvent) {
@@ -337,7 +346,12 @@ export class TopNavbar extends LitElement {
       () =>
         html`
           <div class="top-navbar">
-            <sp-action-menu size="m" label="Main menu" quiet>
+            <sp-action-menu
+              size="m"
+              label="Main menu"
+              quiet
+              @sp-opened=${this.handleOpen}
+            >
               <sp-tooltip slot="tooltip" self-managed placement="bottom">
                 ${msg(str`Main menu`)}
               </sp-tooltip>

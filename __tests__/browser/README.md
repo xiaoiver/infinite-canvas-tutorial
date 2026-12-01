@@ -588,3 +588,39 @@ are removed when each command settles. A completed OS clipboard write cannot be
 rolled back, and cancellation does not undo a deletion already executing. Core
 has no corresponding navbar/queued edit API; paired Core/ECS download contracts
 remain in the validation group. No renderer or performance change is claimed.
+
+## Pending navbar paste ownership
+
+`navbar-paste-lifetime.spec.ts` covers real rendered menu listeners and native
+ClipboardItem/Blob/ClipboardEvent parsing. Chromium delegates actual OS clipboard
+writes and reads after granting clipboard-read/write in its isolated context.
+WebKit uses a controlled read provider returning native ClipboardItems because
+OS read authorization can require an interactive Paste prompt. These WebKit
+cases validate UI/parser/queue ownership, not system clipboard authorization.
+Read probes retain successful completion notifications, observe actual native
+getType/text completion, and leave bytes and production parsers unchanged.
+
+Text and cloned node trees cover detach, reconnect, API replacement/round trip,
+API destruction, full unmount and retirement immediately after a genuine queued
+edit. SVG, HTML, PNG and Mermaid also cover queued cancellation. Canceled work
+preserves surviving documents, collaboration stamps and history availability
+exactly. Live retries target the intended canvas, preserve the peer, retain cloned
+hierarchy and support one undo/redo transaction; only post-history content checks
+normalize collaboration stamps and absent/false deletion defaults.
+
+The genuine Mermaid module response is held across reconnect to ensure a retired
+continuation cannot style/insert nodes or fall back to text. The image host upload
+hook is held after real decoding/FileReader preparation and bitmap release; late
+completion must not insert, and a retry succeeds. Neither converter nor image
+insertion is replaced. A denied clipboard-read case disables Paste and permits a
+live retry. Declarative sp-opened binding uses the navbar as event context instead
+of the old unbound listener, and late availability reads ignore retired bindings.
+
+The existing navbar binding signal flows through executePaste, all node insertion
+paths, Mermaid conversion and the existing image API into the ECS edit queue.
+Standalone paste callers also retire on API destruction. Native reads, module
+loads, conversion and host uploads may still finish; cancellation prevents their
+unexecuted document writes and cannot roll back a running edit. Core has no
+matching Spectrum navbar/queued editing API; paired Core/ECS PNG/SVG resource
+contracts remain in the validation group. Rendering, export precision and
+performance behavior are unchanged.
