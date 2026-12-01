@@ -32,6 +32,10 @@ for (const format of ['ic', 'figma'] as const) {
       page,
     }) => {
       const errors: string[] = [];
+      let navigations = 0;
+      page.on('framenavigated', (frame) => {
+        if (frame === page.mainFrame()) navigations++;
+      });
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto('/ui-download.html');
       await expect(page.locator('[data-document-action="export"]')).toBeEnabled(
@@ -84,6 +88,7 @@ for (const format of ['ic', 'figma'] as const) {
         scene,
       );
       await page.evaluate(() => window.uiDownload.dispose());
+      expect(navigations).toBe(1);
       expect(errors).toEqual([]);
     });
   }

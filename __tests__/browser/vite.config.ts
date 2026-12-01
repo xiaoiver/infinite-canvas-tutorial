@@ -29,7 +29,8 @@ export default defineConfig({
   esbuild: { jsx: 'automatic' },
   optimizeDeps: {
     exclude: ['loro-crdt'],
-    include: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client'],
+    // Late React fixtures must not restart optimization while acquiring the runtime.
+    include: ['react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom', 'react-dom/client'],
     esbuildOptions: { target: 'esnext' },
   },
   root: fileURLToPath(new URL('./fixtures', import.meta.url)),
