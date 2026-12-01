@@ -217,6 +217,38 @@ test('2400-node Workflow preserves drag connections, node settings and exported 
     small = makeGraph(24);
   expect(reduced.nodes).toEqual(small.nodes);
   expect(reduced.edges).toEqual(small.edges);
+  // Reused IDs belong to the replacement graph, and a moved neighbor must
+  // continue using the current UI node rather than a cached movement copy.
+  await page.locator('#fit').click();
+  for (const nextId of ['node-0-2', 'node-0-3', 'node-0-2']) {
+    const start = await snapshot(page);
+    const initial = start.positions.find((n) => n.id === nextId)!;
+    const at = await nodePoint(page, nextId);
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    for (let step = 1; step <= 3; step++) {
+      await page.mouse.move(at.x + step * 9, at.y - step * 3);
+      await connected();
+    }
+    await page.mouse.up();
+    await connected();
+    const moved = (await snapshot(page)).positions.find(
+      (n) => n.id === nextId,
+    )!;
+    expect(moved.x).toBeCloseTo(initial.x + 27 / start.view.zoom, 2);
+    expect(moved.y).toBeCloseTo(initial.y - 9 / start.view.zoom, 2);
+  }
+  const positions = new Map(
+    (await snapshot(page)).positions.map((n) => [n.id, n]),
+  );
+  const replaced = await exportGraph(page);
+  expect(replaced.edges).toEqual(small.edges);
+  expect(replaced.nodes).toEqual(
+    small.nodes.map((n) => {
+      const point = positions.get(n.id);
+      return point ? { ...n, x: point.x, y: point.y } : n;
+    }),
+  );
   await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
   await expect
     .poll(() => page.evaluate(() => window.lifecycleProbes.leaks()))

@@ -40,6 +40,7 @@ import {
 } from '@infinite-canvas-tutorial/ecs';
 import {
   edgePath,
+  indexGraph,
   type Graph,
   type View,
   type WorkflowNode,
@@ -204,6 +205,7 @@ export async function createEngine(
       }
   };
   let current: Graph | undefined;
+  let graphIndex: ReturnType<typeof indexGraph>;
   let selected: string | undefined;
   function selectionNode(node: WorkflowNode): SerializedNode {
     return {
@@ -291,11 +293,13 @@ export async function createEngine(
       });
     },
     async load(graph: Graph) {
+      if (disposed) return;
       const previous = current;
       const hadSelection = Boolean(selected);
       current = graph;
       selected = undefined;
-      const byId = new Map(graph.nodes.map((n) => [n.id, n]));
+      graphIndex = indexGraph(graph);
+      const byId = graphIndex.nodesById;
       const nodes = [
         ...graph.edges.map((e) =>
           edge(e.id, byId.get(e.from)!, byId.get(e.to)!),
@@ -352,16 +356,16 @@ export async function createEngine(
       });
     },
     move(node: WorkflowNode) {
-      const byId = new Map(current!.nodes.map((n) => [n.id, n]));
-      // The UI may already hold a later pointer position. Keep the card and
-      // every attached curve on the same immutable queued movement snapshot.
-      byId.set(node.id, node);
-      const attached = current!.edges.filter(
-        (e) => e.from === node.id || e.to === node.id,
-      );
+      if (disposed) return Promise.resolve(false);
+      // Resolve the moved endpoint from this immutable queued snapshot, while
+      // other endpoints retain the UI's current positions. Do not replace the
+      // indexed live node with an older queued movement.
+      const endpoint = (id: string) =>
+        id === node.id ? node : graphIndex.nodesById.get(id)!;
+      const attached = graphIndex.edgesByNode.get(node.id) ?? [];
       const updates = [
         card(node),
-        ...attached.map((e) => edge(e.id, byId.get(e.from)!, byId.get(e.to)!)),
+        ...attached.map((e) => edge(e.id, endpoint(e.from), endpoint(e.to))),
         ...(selected === node.id ? [selectionNode(node)] : []),
       ];
       return mutate((editor) => updateNodes(editor, updates));
@@ -369,6 +373,8 @@ export async function createEngine(
     async dispose() {
       disposed = true;
       pendingLoadView = undefined;
+      graphIndex?.nodesById.clear();
+      graphIndex?.edgesByNode.clear();
       await app.exit();
       Object.values(textures).forEach((url) => URL.revokeObjectURL(url));
     },
