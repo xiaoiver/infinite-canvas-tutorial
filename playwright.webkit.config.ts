@@ -27,6 +27,7 @@ export default defineConfig({
     'auxiliary-paint.spec.ts',
     'gpu-readiness.spec.ts',
     'workflow-interaction.spec.ts',
+    'edit-phase-profile.spec.ts',
     'core-text-lifetime.spec.ts',
     'glyph-atlas.spec.ts',
     'glyph-sharing.spec.ts',
