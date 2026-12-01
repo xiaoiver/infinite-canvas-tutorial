@@ -16,6 +16,7 @@ import {
 } from '../../__tests__/browser/fixtures/camera-replay';
 /** Diagnostic entry only; the shipped index.html continues to import main.ts. */
 import * as ECS from '@infinite-canvas-tutorial/ecs';
+import { installSnapshotCosts } from '../../__tests__/browser/fixtures/snapshot-cost-probe';
 import { ecsCommitStages } from '../../__tests__/browser/fixtures/ecs-commit-phases';
 import { Snapshot } from '../../packages/ecs/src/history/Snapshot';
 import { SmoothPolyline } from '../../packages/ecs/src/drawcalls/SmoothPolyline';
@@ -265,8 +266,11 @@ ECS.App.prototype.run = async function () {
   };
   return result;
 };
-function profile(enabled: boolean, detail: 'standard' | 'commit' = 'standard') {
-  if (detail !== 'standard' && detail !== 'commit')
+function profile(
+  enabled: boolean,
+  detail: 'standard' | 'commit' | 'snapshot' = 'standard',
+) {
+  if (!['standard', 'commit', 'snapshot'].includes(detail))
     throw new Error('Unknown edit phase detail');
   if (detailedWheelPhases)
     throw new Error('Detailed wheel phases require a dedicated capture');
@@ -295,9 +299,10 @@ function profile(enabled: boolean, detail: 'standard' | 'commit' = 'standard') {
     ] as const)
       collector.wrap(ctor.prototype, key, label);
     for (const [target, key, label, within] of ecsCommitStages(
-      detail === 'commit',
+      detail !== 'standard',
     ))
       collector.wrap(target, key, label, within);
+    if (detail === 'snapshot') installSnapshotCosts(collector);
     Drawcall.prototype.submit = function (
       ...args: Parameters<typeof originalSubmit>
     ) {

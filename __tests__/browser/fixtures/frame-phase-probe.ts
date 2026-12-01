@@ -72,6 +72,34 @@ export function framePhaseProbe(now = () => performance.now()) {
         else delete methods[key];
       });
     },
+    /** Preserve construction/new.target; time only inside the named parent. */
+    wrapConstructor(target: object, key: string, name: string, within: string) {
+      const constructors = target as Record<
+        string,
+        new (...args: any[]) => object
+      >;
+      const original = constructors[key];
+      if (typeof original !== 'function')
+        throw new Error(`Phase probe requires a constructor: ${key}`);
+      const descriptor = Object.getOwnPropertyDescriptor(target, key);
+      Object.defineProperty(target, key, {
+        configurable: true,
+        writable: true,
+        enumerable: descriptor?.enumerable ?? false,
+        value: new Proxy(original, {
+          construct(ctor, args, newTarget) {
+            const construct = () => Reflect.construct(ctor, args, newTarget);
+            return active && stack.some((scope) => scope.name === within)
+              ? run(name, construct)
+              : construct();
+          },
+        }),
+      });
+      restore.push(() => {
+        if (descriptor) Object.defineProperty(target, key, descriptor);
+        else delete constructors[key];
+      });
+    },
     dispose() {
       restore
         .splice(0)

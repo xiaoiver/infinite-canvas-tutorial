@@ -67,8 +67,15 @@ test('Core/ECS edit phases with unprofiled controls and restored methods', async
   const commitFlag = process.env.BENCH_COMMIT_PHASES;
   if (commitFlag !== undefined && !['0', '1'].includes(commitFlag))
     throw new Error('Use 0 or 1 for BENCH_COMMIT_PHASES');
-  const phaseDetail: 'commit' | 'standard' =
-    commitFlag === '1' ? 'commit' : 'standard';
+  const snapshotFlag = process.env.BENCH_SNAPSHOT_PHASES;
+  if (snapshotFlag !== undefined && !['0', '1'].includes(snapshotFlag))
+    throw new Error('Use 0 or 1 for BENCH_SNAPSHOT_PHASES');
+  const phaseDetail: 'snapshot' | 'commit' | 'standard' =
+    snapshotFlag === '1'
+      ? 'snapshot'
+      : commitFlag === '1'
+      ? 'commit'
+      : 'standard';
   const provenance = {
     phaseDetail,
     head: git('rev-parse', 'HEAD'),

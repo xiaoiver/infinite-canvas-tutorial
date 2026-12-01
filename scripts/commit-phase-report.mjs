@@ -106,8 +106,8 @@ export function summarizeCommitFrames(frames) {
 
 function source(row) {
   requireValue(
-    row.phaseDetail === 'commit',
-    'Explicit commit-phase capture required',
+    ['commit', 'snapshot'].includes(row.phaseDetail),
+    'Explicit commit/snapshot-phase capture required',
   );
   requireValue(
     row.dirty === false &&
@@ -134,6 +134,7 @@ function source(row) {
 export function commitPhaseReport(capture) {
   const mixed = Array.isArray(capture);
   const provenance = source(mixed ? capture[0] ?? {} : capture);
+  const phaseDetail = mixed ? capture[0].phaseDetail : capture.phaseDetail;
   const rows = mixed ? capture : capture.results;
   requireValue(
     Array.isArray(rows) && rows.length > 0,
@@ -171,14 +172,15 @@ export function commitPhaseReport(capture) {
   return {
     schema: 1,
     source: provenance,
-    phaseDetail: 'commit',
+    phaseDetail,
     percentile: 'nearest-rank ceil(n*f)-1',
     boundary:
       'Frame wall time includes ECS waits; phase scopes are synchronous wall time. Inclusive scopes overlap. Completion intervals include outside-engine work and observer overhead. GPU/presentation time is unmeasured.',
     results: rows.map((row, index) => {
       if (mixed)
         requireValue(
-          JSON.stringify(source(row)) === JSON.stringify(provenance),
+          row.phaseDetail === phaseDetail &&
+            JSON.stringify(source(row)) === JSON.stringify(provenance),
           'Mixed source provenance differs',
         );
       const frames = mixed

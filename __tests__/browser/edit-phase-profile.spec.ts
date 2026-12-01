@@ -4,7 +4,7 @@ import { installProbes } from './fixtures/probes';
 import type {} from './fixtures/glyph-atlas';
 
 for (const backend of ['core', 'ecs']) {
-  for (const detail of ['standard', 'commit'] as const) {
+  for (const detail of ['standard', 'commit', 'snapshot'] as const) {
     test(`${backend} ${detail} phase scopes preserve pixels, native work and teardown`, async ({
       page,
     }) => {
@@ -19,6 +19,19 @@ for (const backend of ['core', 'ecs']) {
         window.mixedRenderer.measure('edit', 2, 1),
       );
       expect(control.phaseSamples).toEqual([]);
+      await page.evaluate(() => {
+        const before = ['Map', 'structuredClone'].map(
+          (key) =>
+            [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const,
+        );
+        (window as any).snapshotProbeRestored = () =>
+          before.every(([key, descriptor]) => {
+            const current = Object.getOwnPropertyDescriptor(globalThis, key);
+            return Object.entries(descriptor!).every(
+              ([field, value]) => current?.[field] === value,
+            );
+          });
+      });
       const pixels = await page.locator('canvas').screenshot({ scale: 'css' });
       // Reinstallation must restore the old methods rather than nesting wrappers.
       await page.evaluate(async (mode) => {
@@ -34,7 +47,7 @@ for (const backend of ['core', 'ecs']) {
           frame[backend === 'core' ? 'core.render' : 'edit.apply'].calls,
         ).toBe(1);
         expect(frame['batch.submit'].calls).toBeGreaterThan(0);
-        if (backend === 'ecs' && detail === 'commit') {
+        if (backend === 'ecs' && detail !== 'standard') {
           for (const name of [
             'history.commit',
             'history.update',
@@ -44,6 +57,13 @@ for (const backend of ['core', 'ecs']) {
           ])
             expect(frame[name]?.calls, name).toBe(1);
           expect(frame['edit.node']?.calls).toBeGreaterThan(0);
+          if (detail === 'snapshot') {
+            expect(frame['history.mapCopy']?.calls).toBe(1);
+            expect(frame['history.clone']?.calls).toBe(profiled.editedCount);
+          } else {
+            expect(frame['history.mapCopy']).toBeUndefined();
+            expect(frame['history.clone']).toBeUndefined();
+          }
           expect(frame['history.capture']).toBeUndefined();
           expect(frame['history.delta.elements']).toBeUndefined();
         } else {
@@ -57,6 +77,9 @@ for (const backend of ['core', 'ecs']) {
         pixels,
       );
       await page.evaluate(() => window.mixedRenderer.profile(false));
+      expect(
+        await page.evaluate(() => (window as any).snapshotProbeRestored()),
+      ).toBe(true);
       const restored = await page.evaluate(() =>
         window.mixedRenderer.measure('edit', 2, 1),
       );
@@ -70,6 +93,9 @@ for (const backend of ['core', 'ecs']) {
       const baseline = await page.evaluate(() =>
         window.mixedRenderer.destroy(),
       );
+      expect(
+        await page.evaluate(() => (window as any).snapshotProbeRestored()),
+      ).toBe(true);
       const resources = await page.evaluate(() =>
         window.lifecycleProbes.resources(),
       );

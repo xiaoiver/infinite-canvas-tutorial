@@ -188,3 +188,34 @@ test('retains completion timing and native work with each slow frame', () => {
   assert.equal(result.slowFrames[0].native.drawcalls, 4);
   assert.throws(() => summarizeCommitFrames([{ elapsed: 4, interval: NaN }]));
 });
+
+test('snapshot mode retains leaf native costs, scan residual and explicit provenance', () => {
+  const capture = workflow();
+  capture.phaseDetail = 'snapshot';
+  capture.results[1].frames = [
+    {
+      elapsed: 12,
+      phases: {
+        'history.elements': timing(10, 5),
+        'history.mapCopy': timing(2),
+        'history.clone': timing(3),
+      },
+    },
+  ];
+  const report = commitPhaseReport(capture);
+  assert.equal(report.phaseDetail, 'snapshot');
+  assert.equal(report.results[1].summary.unscoped.total, 2);
+  const phases = report.results[1].summary.phases;
+  assert.equal(
+    phases.find((p) => p.name === 'history.elements').exclusiveMs,
+    5,
+  );
+  assert.equal(phases.find((p) => p.name === 'history.mapCopy').exclusiveMs, 2);
+  const mixedCapture = mixed();
+  mixedCapture.forEach((row) => {
+    row.phaseDetail = 'snapshot';
+  });
+  assert.equal(commitPhaseReport(mixedCapture).phaseDetail, 'snapshot');
+  mixedCapture[1].phaseDetail = 'commit';
+  assert.throws(() => commitPhaseReport(mixedCapture), /differs/);
+});
