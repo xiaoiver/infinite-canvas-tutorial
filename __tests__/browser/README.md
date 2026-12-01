@@ -624,3 +624,50 @@ unexecuted document writes and cannot roll back a running edit. Core has no
 matching Spectrum navbar/queued editing API; paired Core/ECS PNG/SVG resource
 contracts remain in the validation group. Rendering, export precision and
 performance behavior are unchanged.
+
+## Context menu, clipboard and drop ownership
+
+`context-menu-lifetime.spec.ts` mounts two real Spectrum/React canvases in one
+ECS world. A Lit ContextProvider changes only the context menu's API. Native
+ClipboardEvents with real DataTransfer objects cover cut/paste across detach,
+reconnect, API replacement/round trip, destruction, unmount and retirement after
+an actual queued edit. Event data is cleared immediately after dispatch. Canceled
+work preserves surviving full documents (including collaboration stamps) and
+history availability exactly; live retries support one native undo/redo transaction.
+Only post-history content comparisons normalize stamps and deletion defaults.
+
+The public Spectrum Overlay.open factory delegates to the genuine factory and
+holds only its completion notification. Late results must remain disconnected
+and disabled after retirement, and newer menu requests supersede older ones.
+Native right-click must keep the current menu open; API rebinding closes it and
+old rendered actions cannot act on the replacement API. Repeated close/rebind
+cycles return focus-trap, root cancel, global listener and body overflow state to
+a warm baseline. Listener probes preserve native capture identity, once and abort
+cleanup; the overlay/renderer and event dispatch are not replaced. The menu omits
+Spectrum's anonymous once-pointerup immediate-close workaround, whose subscription
+has no cancellation handle; the modal stack already protects its opening gesture.
+
+A genuine native clipboard-write completion is also held across menu reconnect;
+it must not delete the old selection. Chromium grants clipboard-write in the
+isolated test context and WebKit uses a trusted rendered-menu click.
+
+Menu clipboard availability and paste use a controlled read provider returning
+native ClipboardItems in both engines. Permission denial stays disabled and late
+availability results belong only to the current overlay. These cases test
+ownership and genuine parsing/insertion, not OS clipboard authorization. Native
+clipboard events use their own DataTransfer and need no clipboard permission.
+SVG file text and the public image upload boundary hold real preparation results;
+late completion after reconnect must not insert. Plain text drop also covers
+queued cancellation. A URL image's actual PNG network response is delayed across reconnect; the real
+image API must finish with AbortError without inserting or falling back to text.
+SVG conversion, PNG decoding/FileReader and insertion remain real, with undo/redo
+and peer-document checks on live retries.
+
+One context-menu binding AbortSignal flows through existing cut/paste/drop helpers
+to the ECS edit queue. The same binding owns eight native canvas listeners and
+pending/current overlays. API changes retire the binding synchronously; reconnect
+creates a fresh one. Pending I/O may finish, but unexecuted edits cannot survive
+retirement; an edit already executing is not rolled back. This shared Spectrum UI
+is ECS-backed; Core has no corresponding context-menu/queued edit API. Paired
+Core/ECS PNG/SVG export regressions remain relevant; no renderer behavior or new
+performance improvement is claimed.
