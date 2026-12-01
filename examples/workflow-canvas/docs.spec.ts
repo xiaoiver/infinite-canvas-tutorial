@@ -13,12 +13,15 @@ for (const locale of ['zh', 'en']) {
         ? '/zh/example/workflow-canvas'
         : '/example/workflow-canvas',
     );
-    const frame = page.frameLocator('iframe');
+    const frame = page.frameLocator('iframe[title^="FRAME "]');
     await expect(frame.locator('#loading')).toBeHidden({ timeout: 90000 });
     await expect(frame.locator('#node-count')).toHaveText('24');
     const iframe = page
       .frames()
-      .find((item) => item.url().includes('/workflow-canvas/index.html'))!;
+      .find((item) =>
+        // Production hosting canonicalizes index.html to the directory URL.
+        /^\/workflow-canvas\/(?:index\.html)?$/.test(new URL(item.url()).pathname),
+      )!;
     await iframe.waitForFunction(() => window.workflowDemo?.snapshot().ready);
     expect(
       await iframe.evaluate(() => window.workflowDemo.snapshot().renderedNodes),
