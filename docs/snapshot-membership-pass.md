@@ -1,13 +1,13 @@
 # Skip redundant snapshot omission scans
 
-The incoming-node comparison already discovers which previous IDs are present. Count those matches and skip the separate omission scan when every previous ID was seen. This removes one traversal and its input Map lookups for complete memberships. **It does not establish an overall interaction speedup:** the retained measurements include higher record and drag tails. Complexity remains O(N), and deep comparison remains the main ECS snapshot work.
+The incoming-node comparison already discovers which previous IDs are present. Count those matches and skip the separate omission scan when every previous ID was seen. ECS avoids a separate traversal and its input Map lookups for complete memberships. Core still traverses the old Map to copy it with `new Map(this.elements)`; its reduction is the separate input lookups and omission checks, not the Map-copy traversal. **It does not establish an overall interaction speedup:** the retained measurements include higher record and drag tails. Complexity remains O(N), and deep comparison remains the main ECS snapshot work.
 
 ## Contracts and package scope
 
 -   ECS keeps deep document comparison, including nested in-place edits without version changes, structured-clone ownership and lazy Map copying. Unchanged nodes and unchanged snapshots retain identity.
 -   Core's exported Snapshot helper keeps its existing versionNonce eligibility and JSON clone semantics. Core Canvas does not currently instantiate or call it. The Core Canvas benchmark is a control, not a claimed beneficiary; this also corrects the earlier description in [snapshot commit costs](./snapshot-commit-costs.md).
 -   Counting seen IDs proves complete membership; equal Map sizes alone do not. Same-size replacements still tombstone missing IDs. Missing tombstones, subset input, deletion/resurrection, previous key order, new-key append order and existing snapshot metadata retain their behavior. Inputs omitting previous tombstones still take the fallback scan.
--   No retained ID Set, hash, version-only ECS shortcut, document field, API, commit boundary, collaboration protocol, render format or dependency is added. Selection, export, history and interaction code paths are unchanged.
+-   No retained ID Set, hash, version-only ECS shortcut, document field, API, commit boundary, collaboration protocol, render format or dependency is added. Selection, export, history boundaries and interaction semantics are preserved.
 -   New regressions combine operation-count checks with content/ownership checks. The old ECS implementation makes 4,801 redundant input lookups; the new one makes zero in stable membership cases, including a nested edit. Core's changed 4,801-node case goes from 4,802 input lookups to one remaining existing version-detector lookup. These are work counts, not FPS measurements.
 
 ## Environment and provenance
