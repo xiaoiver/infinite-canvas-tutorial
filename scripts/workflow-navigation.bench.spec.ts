@@ -12,13 +12,20 @@ test('real workflow navigation at 2400 cards and 2400 edges', async ({
 }) => {
   // Baseline-only assertion override; the workload itself is unchanged.
   const idleDraws = Number(process.env.WORKFLOW_BENCH_EXPECT_IDLE_DRAWS ?? '0');
-  if (![0, 22].includes(idleDraws)) throw new Error('Expected idle draws must be 0 or 22');
+  if (![0, 22].includes(idleDraws))
+    throw new Error('Expected idle draws must be 0 or 22');
   const output =
     process.env.WORKFLOW_BENCH_OUTPUT ??
     '.test-results/workflow-navigation.json';
   const git = (...args: string[]) =>
     execFileSync('git', args, { encoding: 'utf8' }).trim();
+  const commitFlag = process.env.BENCH_COMMIT_PHASES;
+  if (commitFlag !== undefined && !['0', '1'].includes(commitFlag))
+    throw new Error('Use 0 or 1 for BENCH_COMMIT_PHASES');
+  const phaseDetail: 'commit' | 'standard' =
+    commitFlag === '1' ? 'commit' : 'standard';
   const provenance = {
+    phaseDetail,
     head: git('rev-parse', 'HEAD'),
     tree: git('rev-parse', 'HEAD^{tree}'),
     dirty: Boolean(git('status', '--porcelain')),
@@ -27,14 +34,23 @@ test('real workflow navigation at 2400 cards and 2400 edges', async ({
   };
   mkdirSync(dirname(output), { recursive: true });
   const results: unknown[] = [];
+  let completed = false;
   const save = () =>
     writeFileSync(
       output,
-      JSON.stringify({ ...provenance, results }, null, 2) + '\n',
+      JSON.stringify({ ...provenance, completed, results }, null, 2) + '\n',
     );
   // Optional focused runs retain the normal four-case default.
   const modes = (value: string | undefined) =>
-    value === undefined ? [false, true] : value === '1' ? [true] : value === '0' ? [false] : (() => { throw new Error('Use 0 or 1 for benchmark mode filters'); })();
+    value === undefined
+      ? [false, true]
+      : value === '1'
+      ? [true]
+      : value === '0'
+      ? [false]
+      : (() => {
+          throw new Error('Use 0 or 1 for benchmark mode filters');
+        })();
   for (const imageBatching of modes(process.env.WORKFLOW_BENCH_IMAGES))
     for (const profiled of modes(process.env.WORKFLOW_BENCH_PROFILE)) {
       const page = await browser.newPage({
@@ -80,8 +96,9 @@ test('real workflow navigation at 2400 cards and 2400 edges', async ({
         });
         save();
         await page.evaluate(
-          (enabled) => window.workflowBenchmark.profile(enabled),
-          profiled,
+          ({ enabled, detail }) =>
+            window.workflowBenchmark.profile(enabled, detail),
+          { enabled: profiled, detail: phaseDetail },
         );
         const start = await page.evaluate(() =>
           window.workflowBenchmark.state(),
@@ -93,7 +110,9 @@ test('real workflow navigation at 2400 cards and 2400 edges', async ({
           window.workflowBenchmark.collect(30, 5),
         );
         for (const frame of frames) {
-          expect(frame.native.drawcalls).toBe(idleDraws ? (imageBatching ? 22 : 2412) : 0);
+          expect(frame.native.drawcalls).toBe(
+            idleDraws ? (imageBatching ? 22 : 2412) : 0,
+          );
           expect(frame.native.indices).toBe(idleDraws ? 614406 : 0);
         }
         const scopes = new Map<string, number>();
@@ -307,4 +326,6 @@ test('real workflow navigation at 2400 cards and 2400 edges', async ({
         await page.close();
       }
     }
+  completed = true;
+  save();
 });

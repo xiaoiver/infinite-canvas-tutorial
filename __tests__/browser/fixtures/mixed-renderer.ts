@@ -869,7 +869,12 @@ async function solidBatching(enabled: boolean) {
 }
 // Installed only on explicit diagnostic request, after the renderer import graph
 // has initialized. Normal benchmark runs have no method wrappers or timing scopes.
-async function profile(enabled: boolean) {
+async function profile(
+  enabled: boolean,
+  detail: 'standard' | 'commit' = 'standard',
+) {
+  if (detail !== 'standard' && detail !== 'commit')
+    throw new Error('Unknown edit phase detail');
   phases?.dispose();
   phases = undefined;
   if (!enabled) return;
@@ -920,6 +925,13 @@ async function profile(enabled: boolean) {
         collector.wrap(ctor.prototype, 'execute', label);
         names.push(label);
       }
+      if (detail === 'commit') {
+        const { ecsCommitStages } = await import('./ecs-commit-phases');
+        for (const [target, key, label, within] of ecsCommitStages(true)) {
+          collector.wrap(target, key, label, within);
+          names.push(label);
+        }
+      }
       collector.wrap(
         systems.MeshPipeline.prototype,
         'renderCamera',
@@ -944,7 +956,7 @@ async function profile(enabled: boolean) {
       );
     }
     phases = collector;
-    return { phases: names, skippedAsyncSystems };
+    return { phases: names, skippedAsyncSystems, phaseDetail: detail };
   } catch (error) {
     collector.dispose();
     throw error;

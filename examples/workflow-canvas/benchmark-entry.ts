@@ -16,7 +16,7 @@ import {
 } from '../../__tests__/browser/fixtures/camera-replay';
 /** Diagnostic entry only; the shipped index.html continues to import main.ts. */
 import * as ECS from '@infinite-canvas-tutorial/ecs';
-import { Store } from '../../packages/ecs/src/history/Store';
+import { ecsCommitStages } from '../../__tests__/browser/fixtures/ecs-commit-phases';
 import { Snapshot } from '../../packages/ecs/src/history/Snapshot';
 import { SmoothPolyline } from '../../packages/ecs/src/drawcalls/SmoothPolyline';
 import { PathDrawcall } from '../../packages/ecs/src/drawcalls/PathDrawcall';
@@ -265,7 +265,9 @@ ECS.App.prototype.run = async function () {
   };
   return result;
 };
-function profile(enabled: boolean) {
+function profile(enabled: boolean, detail: 'standard' | 'commit' = 'standard') {
+  if (detail !== 'standard' && detail !== 'commit')
+    throw new Error('Unknown edit phase detail');
   if (detailedWheelPhases)
     throw new Error('Detailed wheel phases require a dedicated capture');
   if (active || inFlight || replay.busy || wheelInput.busy || continuous.busy)
@@ -275,34 +277,40 @@ function profile(enabled: boolean) {
   Drawcall.prototype.submit = originalSubmit;
   if (!enabled) return;
   const collector = framePhaseProbe();
-  for (const [ctor, key, label] of [
-    [ECS.ApplyEdits, 'execute', 'edit.apply'],
-    [ECS.API, 'updateNodes', 'edit.nodes'],
-    [ECS.API, 'record', 'edit.record'],
-    [Store, 'commit', 'history.commit'],
-    [Snapshot, 'maybeClone', 'history.snapshot'],
-    [Snapshot, 'maybeCreateElementsSnapshot', 'history.elements'],
-    [ECS.ComputeCamera, 'execute', 'camera.derive'],
-    [ECS.ComputeBounds, 'execute', 'bounds.derive'],
-    [ECS.ViewportCulling, 'execute', 'visibility.cull'],
-    [ECS.ComputeZIndex, 'execute', 'order.reconcile'],
-    [ECS.Sort, 'execute', 'order.rank'],
-    [ECS.MeshPipeline, 'renderCamera', 'render.camera'],
-    [ECS.BatchManager, 'plan', 'batch.plan'],
-    [ECS.BatchManager, 'flushDrawcalls', 'batch.submit'],
-    [PathDrawcall, 'prepareGeometry', 'path.precision'],
-    [StrokeBatch, 'prepareGeometry', 'stroke.prepare'],
-    [SmoothPolyline, 'createGeometry', 'stroke.geometry'],
-  ] as const)
-    collector.wrap(ctor.prototype, key, label);
-  Drawcall.prototype.submit = function (
-    ...args: Parameters<typeof originalSubmit>
-  ) {
-    return collector.run(`drawcall.${this.constructor.name}`, () =>
-      originalSubmit.apply(this, args),
-    );
-  };
-  phases = collector;
+  try {
+    for (const [ctor, key, label] of [
+      [ECS.ApplyEdits, 'execute', 'edit.apply'],
+      [ECS.API, 'updateNodes', 'edit.nodes'],
+      [ECS.ComputeCamera, 'execute', 'camera.derive'],
+      [ECS.ComputeBounds, 'execute', 'bounds.derive'],
+      [ECS.ViewportCulling, 'execute', 'visibility.cull'],
+      [ECS.ComputeZIndex, 'execute', 'order.reconcile'],
+      [ECS.Sort, 'execute', 'order.rank'],
+      [ECS.MeshPipeline, 'renderCamera', 'render.camera'],
+      [ECS.BatchManager, 'plan', 'batch.plan'],
+      [ECS.BatchManager, 'flushDrawcalls', 'batch.submit'],
+      [PathDrawcall, 'prepareGeometry', 'path.precision'],
+      [StrokeBatch, 'prepareGeometry', 'stroke.prepare'],
+      [SmoothPolyline, 'createGeometry', 'stroke.geometry'],
+    ] as const)
+      collector.wrap(ctor.prototype, key, label);
+    for (const [target, key, label, within] of ecsCommitStages(
+      detail === 'commit',
+    ))
+      collector.wrap(target, key, label, within);
+    Drawcall.prototype.submit = function (
+      ...args: Parameters<typeof originalSubmit>
+    ) {
+      return collector.run(`drawcall.${this.constructor.name}`, () =>
+        originalSubmit.apply(this, args),
+      );
+    };
+    phases = collector;
+  } catch (error) {
+    collector.dispose();
+    Drawcall.prototype.submit = originalSubmit;
+    throw error;
+  }
 }
 function state(checkErrors = true) {
   const nodes = runtime.api?.getNodes() ?? [];
