@@ -57,7 +57,8 @@ function summarize(samples: FramePhases[], cpu: number[]) {
 test('Core/ECS edit phases with unprofiled controls and restored methods', async ({
   browser,
 }) => {
-  test.setTimeout(300000);
+  // Four backend/batching pairs include control, profiling and teardown on SwiftShader.
+  test.setTimeout(900000);
   const destination =
     process.env.EDIT_PHASES_BENCH_OUTPUT ??
     '.test-results/edit-phases-benchmark.json';
