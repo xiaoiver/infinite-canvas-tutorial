@@ -30,6 +30,23 @@ export interface Graph {
   width: number;
   height: number;
 }
+/** Rebuild on topology replacement; node references keep live UI positions. */
+export function indexGraph(graph: Graph) {
+  const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
+  const edgesByNode = new Map<string, Edge[]>();
+  const attach = (id: string, edge: Edge) => {
+    let edges = edgesByNode.get(id);
+    if (!edges) edgesByNode.set(id, (edges = []));
+    edges.push(edge);
+  };
+  for (const edge of graph.edges) {
+    attach(edge.from, edge);
+    // The old OR filter emits a self-loop once, preserving input edge order.
+    if (edge.to !== edge.from) attach(edge.to, edge);
+  }
+  return { nodesById, edgesByNode };
+}
+
 export const titles: Record<NodeKind, string> = {
   prompt: 'Creative direction',
   reference: 'Visual reference',
