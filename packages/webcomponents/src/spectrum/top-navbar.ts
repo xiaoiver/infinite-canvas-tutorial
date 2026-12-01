@@ -299,7 +299,10 @@ export class TopNavbar extends LitElement {
   }
 
   private handleCut() {
-    void executeCut(this.api, this.api.getAppState());
+    const api = this.api;
+    const binding = this.binding;
+    if (!binding || !this.isCurrentBinding(api, binding)) return;
+    void executeCut(api, api.getAppState(), undefined, binding.signal);
   }
 
   private handleCopy() {

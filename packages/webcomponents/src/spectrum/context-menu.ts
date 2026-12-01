@@ -61,18 +61,23 @@ export function executeCopy(
   );
 }
 
+/** Cancel pending deletion with its owner; clipboard writes cannot be undone. */
 export async function executeCut(
   api: ExtendedAPI,
   appState: AppState,
   event?: ClipboardEvent,
+  signal?: AbortSignal,
 ) {
+  if (signal?.aborted) return false;
   const ids = [...new Set(appState.layersSelected)].filter((id) => {
     const node = api.getNodeById(id);
     return node && !node.isDeleted && !node.locked && api.getEntity(node);
   });
   if (!ids.length) return false;
   const controller = new AbortController();
-  const dispose = api.onDestroy(() => controller.abort());
+  const cancel = () => controller.abort();
+  signal?.addEventListener('abort', cancel, { once: true });
+  const dispose = api.onDestroy(cancel);
   try {
     const snapshot = JSON.stringify(layerSubtree(api, ids));
     // ClipboardEvent data is writable only during dispatch. Populate it before
@@ -84,19 +89,24 @@ export async function executeCut(
     }
     if (!copied) await api.copyToClipboard(JSON.parse(snapshot));
     if (controller.signal.aborted) return false;
-    return await editLayerStructure(api, (editor) => {
-      // Do not delete newer edits or newly added descendants after a slow copy.
-      if (
-        controller.signal.aborted ||
-        JSON.stringify(layerSubtree(editor, ids)) !== snapshot
-      )
-        return;
-      return () => editor.deleteNodesById(ids);
-    });
+    return await editLayerStructure(
+      api,
+      (editor) => {
+        // Do not delete newer edits or newly added descendants after a slow copy.
+        if (
+          controller.signal.aborted ||
+          JSON.stringify(layerSubtree(editor, ids)) !== snapshot
+        )
+          return;
+        return () => editor.deleteNodesById(ids);
+      },
+      controller.signal,
+    );
   } catch (error) {
     if (!controller.signal.aborted) console.error(error);
     return false;
   } finally {
+    signal?.removeEventListener('abort', cancel);
     dispose();
   }
 }

@@ -60,6 +60,7 @@ export default defineConfig({
     'navbar-lifecycle.spec.ts',
     'navbar-export-lifetime.spec.ts',
     'navbar-import-lifetime.spec.ts',
+    'navbar-cut-lifetime.spec.ts',
     'vector-image-codegen.spec.ts',
     'svg-extrusion.spec.ts',
     'animation-state.spec.ts',
