@@ -36,6 +36,7 @@ import {
 import { settleECSFrames } from './ecs-frames';
 import { mixedFrameProbe } from './mixed-frame-probe';
 import { framePhaseProbe, type FramePhases } from './frame-phase-probe';
+import { installSnapshotCosts } from './snapshot-cost-probe';
 import { Sort } from '../../../packages/ecs/src/systems/Sort';
 import { MeshPipeline } from '../../../packages/ecs/src/systems/MeshPipeline';
 
@@ -871,9 +872,9 @@ async function solidBatching(enabled: boolean) {
 // has initialized. Normal benchmark runs have no method wrappers or timing scopes.
 async function profile(
   enabled: boolean,
-  detail: 'standard' | 'commit' = 'standard',
+  detail: 'standard' | 'commit' | 'snapshot' = 'standard',
 ) {
-  if (detail !== 'standard' && detail !== 'commit')
+  if (!['standard', 'commit', 'snapshot'].includes(detail))
     throw new Error('Unknown edit phase detail');
   phases?.dispose();
   phases = undefined;
@@ -925,12 +926,16 @@ async function profile(
         collector.wrap(ctor.prototype, 'execute', label);
         names.push(label);
       }
-      if (detail === 'commit') {
+      if (detail !== 'standard') {
         const { ecsCommitStages } = await import('./ecs-commit-phases');
         for (const [target, key, label, within] of ecsCommitStages(true)) {
           collector.wrap(target, key, label, within);
           names.push(label);
         }
+      }
+      if (detail === 'snapshot') {
+        installSnapshotCosts(collector);
+        names.push('history.mapCopy', 'history.clone');
       }
       collector.wrap(
         systems.MeshPipeline.prototype,
@@ -962,6 +967,7 @@ async function profile(
     throw error;
   }
 }
+
 const harness = {
   async startupFrame() {
     if (core) core.render();
