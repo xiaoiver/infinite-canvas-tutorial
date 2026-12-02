@@ -20,6 +20,7 @@ import * as ECS from '@infinite-canvas-tutorial/ecs';
 import { installSnapshotCosts } from '../../__tests__/browser/fixtures/snapshot-cost-probe';
 import { ecsCommitStages } from '../../__tests__/browser/fixtures/ecs-commit-phases';
 import { Snapshot } from '../../packages/ecs/src/history/Snapshot';
+import { observeSnapshotValues } from '../../__tests__/browser/fixtures/snapshot-value-capture';
 import { SmoothPolyline } from '../../packages/ecs/src/drawcalls/SmoothPolyline';
 import { PathDrawcall } from '../../packages/ecs/src/drawcalls/PathDrawcall';
 import { StrokeBatch } from '../../packages/ecs/src/drawcalls/StrokeBatch';
@@ -47,6 +48,12 @@ const drawingBufferProbe = installDrawingBufferProbe(
 );
 const runtime: { api?: ECS.API; app?: ECS.App } = {};
 let active = false;
+let acquiringSnapshot = false;
+let cancelValueAcquisition: (() => void) | undefined;
+let valueObserver:
+  | ReturnType<typeof observeSnapshotValues<string, ECS.SerializedNode>>
+  | undefined;
+const originalSnapshotMethod = Snapshot.prototype.maybeClone;
 let previous = 0;
 let phases: ReturnType<typeof framePhaseProbe> | undefined;
 const detailedWheelPhases =
@@ -408,6 +415,7 @@ function profile(
   enabled: boolean,
   detail: 'standard' | 'commit' | 'snapshot' = 'standard',
 ) {
+  if (acquiringSnapshot) throw new Error('Finish snapshot acquisition first');
   if (!['standard', 'commit', 'snapshot'].includes(detail))
     throw new Error('Unknown edit phase detail');
   if (detailedWheelPhases)
@@ -505,6 +513,7 @@ function state(checkErrors = true) {
   };
 }
 function begin() {
+  if (acquiringSnapshot) throw new Error('Finish snapshot acquisition first');
   if (completedDragMode) throw new Error('Use completed-drag capture methods');
   if (active || inFlight || replay.busy || wheelInput.busy || continuous.busy)
     throw new Error('Finish the previous capture first');
@@ -616,6 +625,7 @@ const harness = {
         'Wheel phase mode must match the explicit diagnostic page',
       );
     if (
+      acquiringSnapshot ||
       active ||
       continuous.busy ||
       inFlight ||
@@ -712,7 +722,7 @@ const harness = {
   replayDocument: () => runtime.api!.getNodes(),
   replayCamera(view: ReplayView) {
     if (completedDragMode) throw new Error('Use completed-drag methods');
-    if (active || inFlight || wheelInput.busy || disposed)
+    if (acquiringSnapshot || active || inFlight || wheelInput.busy || disposed)
       throw new Error('Stop other captures before camera replay');
     return replay.step(view, () =>
       runtime.api!.edit(
@@ -725,6 +735,80 @@ const harness = {
         { capture: 'NEVER' },
       ),
     );
+  },
+  snapshotAcquisitionStatus: () => ({
+    busy: acquiringSnapshot,
+    restored: Snapshot.prototype.maybeClone === originalSnapshotMethod,
+  }),
+  async acquireSnapshotValues(change = false) {
+    if (
+      disposed ||
+      completedDragMode ||
+      acquiringSnapshot ||
+      active ||
+      phases ||
+      wheelPhases ||
+      replay.busy ||
+      wheelInput.busy ||
+      continuous.busy
+    )
+      throw new Error('Use an idle ordinary page for snapshot acquisition');
+    acquiringSnapshot = true;
+    let cancel: () => void;
+    const cancelled = new Promise<never>((_, reject) => {
+      cancel = () => reject(new Error('Snapshot acquisition was retired'));
+    });
+    cancelValueAcquisition = cancel;
+    const wait = <T>(pending: Promise<T>) => Promise.race([pending, cancelled]);
+    let observer:
+      | ReturnType<typeof observeSnapshotValues<string, ECS.SerializedNode>>
+      | undefined;
+    let observerRestored = false;
+    try {
+      // Settle prior UI work before observing exactly one real edit/record boundary.
+      await wait(runtime.api!.edit(() => {}, { capture: 'NEVER' }));
+      if (disposed) throw new Error('Snapshot acquisition was retired');
+      const before = state();
+      const target = harness.dragTarget(true);
+      observer = observeSnapshotValues(Snapshot.prototype);
+      valueObserver = observer;
+      try {
+        await wait(
+          runtime.api!.edit(
+            (editor) => {
+              if (change) {
+                const node = editor.getNodeById(
+                  target.id,
+                ) as ECS.RectSerializedNode;
+                editor.updateNode(node, { x: node.x + 6 });
+              }
+            },
+            { capture: 'NEVER' },
+          ),
+        );
+      } finally {
+        observerRestored = observer.dispose();
+      }
+      if (observer.captures.length !== 1 || !observerRestored)
+        throw new Error(
+          'Snapshot acquisition did not isolate one restored boundary',
+        );
+      return {
+        mode: 'snapshot-value-acquisition',
+        timingEligible: false,
+        change,
+        before,
+        after: state(),
+        target,
+        capture: observer.captures[0],
+        observerRestored,
+      };
+    } finally {
+      observer?.dispose();
+      if (valueObserver === observer) valueObserver = undefined;
+      if (cancelValueAcquisition === cancel) cancelValueAcquisition = undefined;
+      acquiringSnapshot = false;
+    }
   },
   async recordUnchanged(count = 30, warmup = 5) {
     if (
@@ -784,6 +868,8 @@ const harness = {
   async dispose() {
     if (disposed) return;
     disposed = true;
+    cancelValueAcquisition?.();
+    valueObserver?.dispose();
     disposeDrag();
     continuous.dispose();
     drawingBufferProbe?.dispose();

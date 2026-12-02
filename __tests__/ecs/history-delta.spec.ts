@@ -1,4 +1,8 @@
 import {
+  observeSnapshotValues,
+  decodeSnapshotValues,
+} from '../browser/fixtures/snapshot-value-capture';
+import {
   type SerializedNode,
   type RectSerializedNode,
   getDefaultAppState,
@@ -384,4 +388,40 @@ it('uses Map keys rather than record ids and owns nested unversioned edits', () 
   expect(
     (next.elements.get('map-key') as RectSerializedNode).fills[0],
   ).toMatchObject({ value: 'blue' });
+});
+
+it('acquires exact ECS nested input values before snapshot comparison', () => {
+  const live = rect({ fills: [{ type: 'solid', value: 'red' }] });
+  const previous = Snapshot.empty().maybeClone(map(live), undefined);
+  (live.fills[0] as { value: string }).value = 'blue';
+  const observer = observeSnapshotValues(Snapshot.prototype);
+  try {
+    previous.maybeClone(map(live), undefined);
+  } finally {
+    expect(observer.dispose()).toBe(true);
+  }
+  const capture = observer.captures[0];
+  const [old, incoming] = decodeSnapshotValues(capture.graph) as [
+    Array<[string, RectSerializedNode]>,
+    Array<[string, RectSerializedNode]>,
+  ];
+  (live.fills[0] as { value: string }).value = 'green';
+  expect(old[0][1].fills[0]).toMatchObject({ value: 'red' });
+  expect(incoming[0][1].fills[0]).toMatchObject({ value: 'blue' });
+  expect(capture.changedIds).toEqual(['a']);
+});
+it('acquires unchanged ECS snapshot aliases without inventing a clone', () => {
+  const previous = Snapshot.empty().maybeClone(map(rect()), undefined);
+  const observer = observeSnapshotValues(Snapshot.prototype);
+  try {
+    expect(previous.maybeClone(previous.elements, undefined)).toBe(previous);
+  } finally {
+    expect(observer.dispose()).toBe(true);
+  }
+  const [old, incoming] = decodeSnapshotValues(observer.captures[0].graph) as [
+    Array<[string, RectSerializedNode]>,
+    Array<[string, RectSerializedNode]>,
+  ];
+  expect(old[0][1]).toBe(incoming[0][1]);
+  expect(observer.captures[0].changedIds).toEqual([]);
 });
