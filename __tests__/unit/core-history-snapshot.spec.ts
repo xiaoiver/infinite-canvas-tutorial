@@ -87,3 +87,22 @@ it('keeps an omitted tombstone stable and retains the existing snapshot-change s
   );
   expect(revived.elements.get(2).isDeleted).toBe(false);
 });
+
+it('reuses reordered equivalent app state and preserves element ownership when zoom changes', () => {
+  const previous = Snapshot.empty().maybeClone(map(node(1)), undefined);
+  const equivalent = {
+    zoom: previous.appState.zoom,
+    mode: previous.appState.mode,
+  };
+  expect(previous.maybeClone(undefined, equivalent)).toBe(previous);
+  const state = { ...equivalent, zoom: 2 };
+  const next = previous.maybeClone(undefined, state);
+  expect(next).not.toBe(previous);
+  expect(next.elements).toBe(previous.elements);
+  expect(next.appState).toBe(state);
+  expect(previous.appState.zoom).toBe(1);
+  expect(next.meta).toMatchObject({
+    didElementsChange: false,
+    didAppStateChange: true,
+  });
+});

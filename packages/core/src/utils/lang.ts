@@ -110,7 +110,8 @@ export const isShallowEqual = <
     return true;
   }
 
-  return aKeys.every((key) => {
+  for (let i = 0; i < aKeys.length; i++) {
+    const key = aKeys[i];
     const comparator = (
       comparators as { [key in keyof T]?: (a: T[key], b: T[key]) => boolean }
     )?.[key as keyof T];
@@ -118,8 +119,9 @@ export const isShallowEqual = <
       ? comparator(objA[key], objB[key])
       : objA[key] === objB[key] ||
         _defaultIsShallowComparatorFallback(objA[key], objB[key]);
-    return ret;
-  });
+    if (!ret) return false;
+  }
+  return true;
 };
 
 /**
