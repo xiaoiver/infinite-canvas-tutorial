@@ -71,19 +71,22 @@ export interface CompletedStateReplayFrame<S, T> {
 export type CompletedReplayFrame<T> = CompletedStateReplayFrame<ReplayView, T>;
 
 /** Wrap complete executions; matching rules describe the observed state. */
-export function completedStateReplay<S extends object, T>(options: {
-  view: () => S;
-  snapshot: () => T;
-  before?: () => void;
-  after?: () => void;
-  now?: () => number;
-  maxFrames?: number;
-  maxArmedFrames?: number;
-}, rules: {
-  validate: (state: S) => void;
-  same: (a: S, b: S) => boolean;
-  budgetError: string;
-}) {
+export function completedStateReplay<S extends object, T>(
+  options: {
+    view: () => S;
+    snapshot: () => T;
+    before?: () => void;
+    after?: () => void;
+    now?: () => number;
+    maxFrames?: number;
+    maxArmedFrames?: number;
+  },
+  rules: {
+    validate: (state: S) => void;
+    same: (a: S, b: S) => boolean;
+    budgetError: string;
+  },
+) {
   const now = options.now ?? (() => performance.now());
   const maxFrames = options.maxFrames ?? 8;
   if (!Number.isInteger(maxFrames) || maxFrames < 1)
@@ -107,7 +110,13 @@ export function completedStateReplay<S extends object, T>(options: {
         reject: (e: unknown) => void;
       }
     | undefined;
-  async function step(target: () => S | undefined, apply: () => Promise<unknown>, ready?: () => void, token: object = {}, allowEmpty = false) {
+  async function step(
+    target: () => S | undefined,
+    apply: () => Promise<unknown>,
+    ready?: () => void,
+    token: object = {},
+    allowEmpty = false,
+  ) {
     if (busy || disposed) throw new Error('Replay is busy or disposed');
     busy = true;
     owner = token;
@@ -122,7 +131,14 @@ export function completedStateReplay<S extends object, T>(options: {
       const requestedAt = now();
       const frames: CompletedStateReplayFrame<S, T>[] = [];
       const complete = new Promise<void>((resolve, reject) => {
-        request = { target, frames, resolve, reject, allowEmpty, matchingFrames: 0 };
+        request = {
+          target,
+          frames,
+          resolve,
+          reject,
+          allowEmpty,
+          matchingFrames: 0,
+        };
         pending = request;
         ready?.();
       });
@@ -138,7 +154,11 @@ export function completedStateReplay<S extends object, T>(options: {
       };
     } finally {
       if (pending === request) pending = undefined;
-      if (owner === token) { busy = false; cancel = undefined; owner = undefined; }
+      if (owner === token) {
+        busy = false;
+        cancel = undefined;
+        owner = undefined;
+      }
     }
   }
   return {
@@ -165,7 +185,8 @@ export function completedStateReplay<S extends object, T>(options: {
           if (request && pending === request && !disposed) {
             const view = { ...options.view() };
             const target = request.target();
-            if (target !== undefined || !request.allowEmpty) rules.validate(target as S);
+            if (target !== undefined || !request.allowEmpty)
+              rules.validate(target as S);
             const data = options.snapshot();
             const observedAt = now();
             request.frames.push({
@@ -181,13 +202,13 @@ export function completedStateReplay<S extends object, T>(options: {
               request.matched = { ...target };
               pending = undefined;
               request.resolve();
-            } else if (target !== undefined ? ++request.matchingFrames >= maxFrames : request.frames.length >= maxArmedFrames) {
+            } else if (
+              target !== undefined
+                ? ++request.matchingFrames >= maxFrames
+                : request.frames.length >= maxArmedFrames
+            ) {
               pending = undefined;
-              request.reject(
-                new Error(
-                  rules.budgetError,
-                ),
-              );
+              request.reject(new Error(rules.budgetError));
             }
           }
         } catch (error) {
@@ -214,10 +235,19 @@ export function completedStateReplay<S extends object, T>(options: {
     armFromInput(target: () => S | undefined) {
       const token = {};
       let resolve!: () => void, reject!: (e: unknown) => void;
-      const ready = new Promise<void>((a, b) => { resolve = a; reject = b; });
+      const ready = new Promise<void>((a, b) => {
+        resolve = a;
+        reject = b;
+      });
       const result = step(target, async () => {}, resolve, token, true);
       void result.catch(reject);
-      return { ready, result, cancel(error: Error) { if (owner === token) cancel?.(error); } };
+      return {
+        ready,
+        result,
+        cancel(error: Error) {
+          if (owner === token) cancel?.(error);
+        },
+      };
     },
     async step(target: S, apply: () => Promise<unknown>) {
       rules.validate(target);
@@ -240,7 +270,9 @@ export function completedStateReplay<S extends object, T>(options: {
 }
 
 /** Camera adapter keeps its original target checks, frame shape and errors. */
-export function completedCameraReplay<T>(options: Parameters<typeof completedStateReplay<ReplayView, T>>[0]) {
+export function completedCameraReplay<T>(
+  options: Parameters<typeof completedStateReplay<ReplayView, T>>[0],
+) {
   return completedStateReplay(options, {
     validate: validateReplayView,
     same: sameReplayView,

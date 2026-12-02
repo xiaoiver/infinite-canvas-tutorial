@@ -30,8 +30,12 @@ import {
 } from '../../__tests__/browser/fixtures/frame-phase-probe';
 import { mixedFrameProbe } from '../../__tests__/browser/fixtures/mixed-frame-probe';
 import {
-  completedDragTarget, sameDragPose, validateDragPose,
-  type DragInput, type DragOrigin, type DragPose,
+  completedDragTarget,
+  sameDragPose,
+  validateDragPose,
+  type DragInput,
+  type DragOrigin,
+  type DragPose,
 } from '../../__tests__/browser/fixtures/completed-drag-target';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#canvas')!;
@@ -153,7 +157,8 @@ const wheelInput = inputReplay<ReturnType<typeof wheelSnapshot>, WheelSample>(
   () => float32ReplayTarget(window.workflowDemo.snapshot().view),
 );
 // Explicit diagnostic mode; ordinary camera/Workflow captures stay on their old path.
-const completedDragMode = new URLSearchParams(location.search).get('completedDrag') === '1';
+const completedDragMode =
+  new URLSearchParams(location.search).get('completedDrag') === '1';
 let dragNodeId: string | undefined;
 let dragStart: Omit<DragOrigin, 'input'> | undefined;
 let dragOrigin: DragOrigin | undefined;
@@ -165,31 +170,61 @@ function dragView(): DragPose {
   const node = runtime.api!.getNodeById(dragNodeId!);
   if (!node) throw new Error('Observed drag node is missing');
   const matrix = runtime.api!.getEntity(node).read(ECS.GlobalTransform).matrix;
-  const x = matrix.m20, y = matrix.m21;
+  const x = matrix.m20,
+    y = matrix.m21;
   const camera = runtime.api!.getCamera().read(ECS.ComputedCamera);
   return { x, y, cameraX: camera.x, cameraY: camera.y, zoom: camera.zoom };
 }
 function requestedDragView(): DragPose {
   const node = runtime.api!.getNodeById(dragNodeId!) as ECS.RectSerializedNode;
   const camera = window.workflowDemo.snapshot().view;
-  return { x: Math.fround(node.x), y: Math.fround(node.y), cameraX: Math.fround(camera.x), cameraY: Math.fround(camera.y), zoom: camera.zoom };
+  return {
+    x: Math.fround(node.x),
+    y: Math.fround(node.y),
+    cameraX: Math.fround(camera.x),
+    cameraY: Math.fround(camera.y),
+    zoom: camera.zoom,
+  };
 }
 const dragSnapshot = () => ({
-  native: native.snapshot(), phases: dragPhases,
-  state: state(false), connections: window.workflowDemo.connections(),
+  native: native.snapshot(),
+  phases: dragPhases,
+  state: state(false),
+  connections: window.workflowDemo.connections(),
 });
-const dragReplay = completedStateReplay({
-  view: dragView, snapshot: dragSnapshot,
-  before: () => { native.reset(); phases?.begin(); },
-  after: () => { dragPhases = phases?.end(); },
-}, { validate: validateDragPose, same: sameDragPose, budgetError: 'Drag did not reach its completed state budget' });
-const dragInput = inputReplay<ReturnType<typeof dragSnapshot>, DragInput, DragPose>(dragReplay, () => {
-  if (!dragOrigin || !lastDragInput) throw new Error('Missing trusted drag origin');
+const dragReplay = completedStateReplay(
+  {
+    view: dragView,
+    snapshot: dragSnapshot,
+    before: () => {
+      native.reset();
+      phases?.begin();
+    },
+    after: () => {
+      dragPhases = phases?.end();
+    },
+  },
+  {
+    validate: validateDragPose,
+    same: sameDragPose,
+    budgetError: 'Drag did not reach its completed state budget',
+  },
+);
+const dragInput = inputReplay<
+  ReturnType<typeof dragSnapshot>,
+  DragInput,
+  DragPose
+>(dragReplay, () => {
+  if (!dragOrigin || !lastDragInput)
+    throw new Error('Missing trusted drag origin');
   return completedDragTarget(dragOrigin, lastDragInput);
 });
 const pointerSample = (event: PointerEvent): DragInput => ({
-  isTrusted: event.isTrusted, pointerId: event.pointerId,
-  clientX: event.clientX, clientY: event.clientY, buttons: event.buttons,
+  isTrusted: event.isTrusted,
+  pointerId: event.pointerId,
+  clientX: event.clientX,
+  clientY: event.clientY,
+  buttons: event.buttons,
 });
 function observeDragDown(event: PointerEvent) {
   if (dragStart) dragOrigin = { ...dragStart, input: pointerSample(event) };
@@ -200,7 +235,10 @@ function observeDragMove(event: PointerEvent) {
     dragInput.observe(lastDragInput);
   }
 }
-function observeDragUp() { dragStart = undefined; dragOrigin = undefined; }
+function observeDragUp() {
+  dragStart = undefined;
+  dragOrigin = undefined;
+}
 function disposeDrag() {
   dragRetired = true;
   dragInput.dispose();
@@ -211,16 +249,31 @@ function disposeDrag() {
     canvas.removeEventListener('pointercancel', observeDragUp, true);
   }
   dragListeners = false;
-  dragStart = undefined; dragOrigin = undefined; lastDragInput = undefined;
+  dragStart = undefined;
+  dragOrigin = undefined;
+  lastDragInput = undefined;
 }
 if (completedDragMode) {
-  canvas.addEventListener('pointerdown', observeDragDown, { capture: true, passive: true });
-  canvas.addEventListener('pointermove', observeDragMove, { capture: true, passive: true });
-  canvas.addEventListener('pointerup', observeDragUp, { capture: true, passive: true });
-  canvas.addEventListener('pointercancel', observeDragUp, { capture: true, passive: true });
+  canvas.addEventListener('pointerdown', observeDragDown, {
+    capture: true,
+    passive: true,
+  });
+  canvas.addEventListener('pointermove', observeDragMove, {
+    capture: true,
+    passive: true,
+  });
+  canvas.addEventListener('pointerup', observeDragUp, {
+    capture: true,
+    passive: true,
+  });
+  canvas.addEventListener('pointercancel', observeDragUp, {
+    capture: true,
+    passive: true,
+  });
 }
 function requireDragMode() {
-  if (!completedDragMode || disposed || dragRetired) throw new Error('Use a live completed-drag diagnostic page');
+  if (!completedDragMode || disposed || dragRetired)
+    throw new Error('Use a live completed-drag diagnostic page');
 }
 const continuousTrace =
   new URLSearchParams(location.search).get('continuousTrace') === '1';
@@ -293,7 +346,9 @@ ECS.App.prototype.run = async function () {
     if (completedDragMode) {
       const pending = dragReplay.run(() => execute(...args));
       inFlight = pending;
-      const clear = () => { if (inFlight === pending) inFlight = undefined; };
+      const clear = () => {
+        if (inFlight === pending) inFlight = undefined;
+      };
       void pending.then(clear, clear);
       return pending;
     }
@@ -357,7 +412,15 @@ function profile(
     throw new Error('Unknown edit phase detail');
   if (detailedWheelPhases)
     throw new Error('Detailed wheel phases require a dedicated capture');
-  if (active || inFlight || replay.busy || wheelInput.busy || continuous.busy || dragInput.busy || dragReplay.busy)
+  if (
+    active ||
+    inFlight ||
+    replay.busy ||
+    wheelInput.busy ||
+    continuous.busy ||
+    dragInput.busy ||
+    dragReplay.busy
+  )
     throw new Error('Stop measurement before changing instrumentation');
   phases?.dispose();
   phases = undefined;
@@ -460,11 +523,17 @@ async function end() {
   }
 }
 const harness = {
-  completedDragStatus: () => ({ mode: completedDragMode, busy: dragInput.busy || dragReplay.busy, listeners: dragListeners }),
+  completedDragStatus: () => ({
+    mode: completedDragMode,
+    busy: dragInput.busy || dragReplay.busy,
+    listeners: dragListeners,
+  }),
   async settleCompletedDrag() {
     requireDragMode();
     if (dragInput.busy) throw new Error('Finish the pending drag input');
-    dragNodeId ??= runtime.api!.getNodes().find((n) => n.id.startsWith('node-'))!.id;
+    dragNodeId ??= runtime
+      .api!.getNodes()
+      .find((n) => n.id.startsWith('node-'))!.id;
     return dragReplay.stepFromInput(requestedDragView);
   },
   async profileCompletedDrag(enabled: boolean) {
@@ -474,17 +543,23 @@ const harness = {
   },
   startCompletedDrag(id: string) {
     requireDragMode();
-    if (dragStart || dragInput.busy || dragReplay.busy) throw new Error('Finish the previous drag');
+    if (dragStart || dragInput.busy || dragReplay.busy)
+      throw new Error('Finish the previous drag');
     const node = runtime.api!.getNodeById(id) as ECS.RectSerializedNode;
     if (!node) throw new Error('Missing drag target');
     dragNodeId = id;
-    dragStart = { position: { x: node.x, y: node.y }, camera: { ...window.workflowDemo.snapshot().view } };
+    dragStart = {
+      position: { x: node.x, y: node.y },
+      camera: { ...window.workflowDemo.snapshot().view },
+    };
     return dragStart;
   },
   async armCompletedDrag(trustControl = false) {
     requireDragMode();
-    if (!trustControl && !dragOrigin) throw new Error('Trusted pointerdown is required');
-    if (trustControl && dragStart) throw new Error('Trust control requires an idle pointer');
+    if (!trustControl && !dragOrigin)
+      throw new Error('Trusted pointerdown is required');
+    if (trustControl && dragStart)
+      throw new Error('Trust control requires an idle pointer');
     await dragInput.armBeforeInput();
   },
   completedDragResult: () => dragInput.take(),
@@ -562,7 +637,13 @@ const harness = {
   },
   wheelResult: () => wheelInput.take(),
   checkInputErrors() {
-    if (wheelInput.busy || wheelReplay.busy || continuous.busy || dragInput.busy || dragReplay.busy)
+    if (
+      wheelInput.busy ||
+      wheelReplay.busy ||
+      continuous.busy ||
+      dragInput.busy ||
+      dragReplay.busy
+    )
       throw new Error('Finish wheel capture before GPU validation');
     const startedAt = performance.now();
     const errors: number[] = [];
@@ -576,7 +657,11 @@ const harness = {
     throw new Error('WebGL error queue did not clear');
   },
   dragTarget(connectedOnly = false) {
-    const connected = connectedOnly ? new Set(window.workflowDemo.connections().flatMap((e) => [e.fromId, e.toId])) : undefined;
+    const connected = connectedOnly
+      ? new Set(
+          window.workflowDemo.connections().flatMap((e) => [e.fromId, e.toId]),
+        )
+      : undefined;
     const candidates = runtime
       .api!.getNodes()
       .filter(
