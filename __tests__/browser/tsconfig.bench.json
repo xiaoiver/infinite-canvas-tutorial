@@ -17,6 +17,8 @@
     "../../scripts/camera-replay.bench.spec.ts",
     "../../playwright.camera-replay-bench.config.ts",
     "../../scripts/sdf-quad-probe.bench.spec.ts",
-    "../../playwright.sdf-quad-probe.config.ts"
+    "../../playwright.sdf-quad-probe.config.ts",
+    "../../scripts/workflow-completed-drag.bench.spec.ts",
+    "../../playwright.workflow-completed-drag-bench.config.ts"
   ]
 }

@@ -59,8 +59,8 @@ export function fixedCameraTrace(
     zoom: zoom as number,
   }));
 }
-export interface CompletedReplayFrame<T> {
-  view: ReplayView;
+export interface CompletedStateReplayFrame<S, T> {
+  view: S;
   startedAt: number;
   elapsed: number;
   completedAt: number;
@@ -68,35 +68,58 @@ export interface CompletedReplayFrame<T> {
   observationMs: number;
   data: T;
 }
-/** Wrap complete engine executions; never label a frame from app state alone. */
-export function completedCameraReplay<T>(options: {
-  view: () => ReplayView;
-  snapshot: () => T;
-  before?: () => void;
-  after?: () => void;
-  now?: () => number;
-  maxFrames?: number;
-}) {
+export type CompletedReplayFrame<T> = CompletedStateReplayFrame<ReplayView, T>;
+
+/** Wrap complete executions; matching rules describe the observed state. */
+export function completedStateReplay<S extends object, T>(
+  options: {
+    view: () => S;
+    snapshot: () => T;
+    before?: () => void;
+    after?: () => void;
+    now?: () => number;
+    maxFrames?: number;
+    maxArmedFrames?: number;
+  },
+  rules: {
+    validate: (state: S) => void;
+    same: (a: S, b: S) => boolean;
+    budgetError: string;
+  },
+) {
   const now = options.now ?? (() => performance.now());
   const maxFrames = options.maxFrames ?? 8;
   if (!Number.isInteger(maxFrames) || maxFrames < 1)
     throw new Error('Invalid replay frame budget');
+  const maxArmedFrames = options.maxArmedFrames ?? 300;
+  if (!Number.isInteger(maxArmedFrames) || maxArmedFrames < 1)
+    throw new Error('Invalid armed replay frame budget');
   let inFlight: Promise<unknown> | undefined;
   let busy = false,
     disposed = false;
   let cancel: ((error: Error) => void) | undefined;
+  let owner: object | undefined;
   let pending:
     | {
-        target: () => ReplayView;
-        matched?: ReplayView;
-        frames: CompletedReplayFrame<T>[];
+        target: () => S | undefined;
+        allowEmpty: boolean;
+        matchingFrames: number;
+        matched?: S;
+        frames: CompletedStateReplayFrame<S, T>[];
         resolve: () => void;
         reject: (e: unknown) => void;
       }
     | undefined;
-  async function step(target: () => ReplayView, apply: () => Promise<unknown>) {
+  async function step(
+    target: () => S | undefined,
+    apply: () => Promise<unknown>,
+    ready?: () => void,
+    token: object = {},
+    allowEmpty = false,
+  ) {
     if (busy || disposed) throw new Error('Replay is busy or disposed');
     busy = true;
+    owner = token;
     let request: typeof pending;
     const cancelled = new Promise<never>((_resolve, reject) => {
       cancel = reject;
@@ -106,10 +129,18 @@ export function completedCameraReplay<T>(options: {
       await Promise.race([inFlight, cancelled]);
       if (disposed) throw new Error('Replay is disposed');
       const requestedAt = now();
-      const frames: CompletedReplayFrame<T>[] = [];
+      const frames: CompletedStateReplayFrame<S, T>[] = [];
       const complete = new Promise<void>((resolve, reject) => {
-        request = { target, frames, resolve, reject };
+        request = {
+          target,
+          frames,
+          resolve,
+          reject,
+          allowEmpty,
+          matchingFrames: 0,
+        };
         pending = request;
+        ready?.();
       });
       await Promise.race([
         Promise.all([complete, Promise.resolve().then(apply)]),
@@ -123,8 +154,11 @@ export function completedCameraReplay<T>(options: {
       };
     } finally {
       if (pending === request) pending = undefined;
-      busy = false;
-      cancel = undefined;
+      if (owner === token) {
+        busy = false;
+        cancel = undefined;
+        owner = undefined;
+      }
     }
   }
   return {
@@ -151,7 +185,8 @@ export function completedCameraReplay<T>(options: {
           if (request && pending === request && !disposed) {
             const view = { ...options.view() };
             const target = request.target();
-            validateReplayView(target);
+            if (target !== undefined || !request.allowEmpty)
+              rules.validate(target as S);
             const data = options.snapshot();
             const observedAt = now();
             request.frames.push({
@@ -163,17 +198,17 @@ export function completedCameraReplay<T>(options: {
               observationMs: observedAt - completedAt,
               data,
             });
-            if (sameReplayView(view, target)) {
+            if (target !== undefined && rules.same(view, target)) {
               request.matched = { ...target };
               pending = undefined;
               request.resolve();
-            } else if (request.frames.length >= maxFrames) {
+            } else if (
+              target !== undefined
+                ? ++request.matchingFrames >= maxFrames
+                : request.frames.length >= maxArmedFrames
+            ) {
               pending = undefined;
-              request.reject(
-                new Error(
-                  'Target camera did not reach the replay frame budget',
-                ),
-              );
+              request.reject(new Error(rules.budgetError));
             }
           }
         } catch (error) {
@@ -197,14 +232,31 @@ export function completedCameraReplay<T>(options: {
       );
       return execution;
     },
-    async step(target: ReplayView, apply: () => Promise<unknown>) {
-      validateReplayView(target);
+    armFromInput(target: () => S | undefined) {
+      const token = {};
+      let resolve!: () => void, reject!: (e: unknown) => void;
+      const ready = new Promise<void>((a, b) => {
+        resolve = a;
+        reject = b;
+      });
+      const result = step(target, async () => {}, resolve, token, true);
+      void result.catch(reject);
+      return {
+        ready,
+        result,
+        cancel(error: Error) {
+          if (owner === token) cancel?.(error);
+        },
+      };
+    },
+    async step(target: S, apply: () => Promise<unknown>) {
+      rules.validate(target);
       const fixed = { ...target };
       return step(() => fixed, apply);
     },
     // UI event handlers may run after microtasks from earlier listeners. Resolve
     // their requested target only after a complete engine execution.
-    stepFromInput(target: () => ReplayView) {
+    stepFromInput(target: () => S) {
       return step(target, async () => {});
     },
     dispose() {
@@ -215,6 +267,17 @@ export function completedCameraReplay<T>(options: {
       request?.reject(new Error('Replay is disposed'));
     },
   };
+}
+
+/** Camera adapter keeps its original target checks, frame shape and errors. */
+export function completedCameraReplay<T>(
+  options: Parameters<typeof completedStateReplay<ReplayView, T>>[0],
+) {
+  return completedStateReplay(options, {
+    validate: validateReplayView,
+    same: sameReplayView,
+    budgetError: 'Target camera did not reach the replay frame budget',
+  });
 }
 
 /** The same translated cubic-stroke document is used by both real renderers. */

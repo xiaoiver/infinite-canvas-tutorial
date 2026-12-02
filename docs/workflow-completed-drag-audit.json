@@ -1,0 +1,680 @@
+{
+  "schema": 1,
+  "sourceLocal": "c587229854e30ef8120628a39a704d99bc867054",
+  "sourcePublic": "102d49352003deccd3f97843563356f688425b92",
+  "tree": "5960f9b3bce6f5243a628cfa95173edbc2ea9d96",
+  "rawSha256": {
+    ".test-results/completed2400-1/workflow-completed-drag-ordinary.json": "b872769ef0bb9f41eb10fd2ed66d924b285b947267c98afac0ec648c75857016",
+    ".test-results/completed2400-1/workflow-completed-drag-profiled.json": "a6993895c8467c65ad15b0cece08c99d8701ea7a4cab7358c574d27ef9cbcbeb",
+    ".test-results/completed2400-2/workflow-completed-drag-ordinary.json": "e71fb22881d15d504df0d025c427e32c3e0e332fd327ef90a3d498216076fbfc",
+    ".test-results/completed2400-2/workflow-completed-drag-profiled.json": "fabfa06a8ca93ed7038ade064f63b4cdf1fc37166defcf3c169a194d92c031d3",
+    ".test-results/completed2400-3/workflow-completed-drag-ordinary.json": "b729627e4ab00d5053db20e4d993881c2f542357a7dc90fa25187334f7174ae9",
+    ".test-results/completed2400-3/workflow-completed-drag-profiled.json": "1f8c987fe95d6591c53a0a3d443ff3a15b169fb733010e12cda73385ab60f43e",
+    ".test-results/legacy-default-workflow.json": "03d69a1d8949eb081fa6bcd399ed52842505ef5b2127bbe88e889f7f72bd8aca"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "measurementMode": "ordinary",
+      "boundary": "Whole engine executions completing after receipt; straddled executions include pre-input work",
+      "mode": "completed-workflow-drag",
+      "count": 2400,
+      "profiled": false,
+      "commands": 20,
+      "actualVisible": {
+        "cards": 6,
+        "edges": 6,
+        "other": 1
+      },
+      "allocatedBufferBytesBefore": 25172,
+      "allocatedBufferBytesAfter": 25172,
+      "resourcesBefore": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 14,
+            "Texture": 14,
+            "Program": 4,
+            "Shader": 8,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 4
+          }
+        }
+      ],
+      "resourcesAfter": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 14,
+            "Texture": 14,
+            "Program": 4,
+            "Shader": 8,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 4
+          }
+        }
+      ],
+      "frames": 28,
+      "preInputFrames": 8,
+      "straddledFrames": 0,
+      "postReceiptEngineMs": {
+        "count": 20,
+        "p50": 10,
+        "p95": 24.799999999813735,
+        "total": 251.29999999981374
+      },
+      "matchedEngineMs": {
+        "count": 20,
+        "p50": 10,
+        "p95": 24.799999999813735,
+        "total": 251.29999999981374
+      },
+      "inputToFrameMs": {
+        "count": 20,
+        "p50": 10.399999999441206,
+        "p95": 25.200000000186265,
+        "total": 261.2000000011176
+      },
+      "observationMs": {
+        "count": 20,
+        "p50": 1,
+        "p95": 6.400000001303852,
+        "total": 39.59999999869615
+      },
+      "nativeTotals": {
+        "bufferCreates": 0,
+        "bufferDeletes": 0,
+        "bufferAllocations": 0,
+        "drawcalls": 80,
+        "indices": 79230,
+        "arrayVertices": 80,
+        "bufferUploads": 100,
+        "bufferBytes": 385552,
+        "uniformUploads": 40,
+        "uniformBytes": 7680
+      }
+    },
+    {
+      "run": 1,
+      "measurementMode": "profiled",
+      "boundary": "Whole engine executions completing after receipt; straddled executions include pre-input work",
+      "mode": "completed-workflow-drag",
+      "count": 2400,
+      "profiled": true,
+      "commands": 20,
+      "actualVisible": {
+        "cards": 6,
+        "edges": 6,
+        "other": 1
+      },
+      "allocatedBufferBytesBefore": 25172,
+      "allocatedBufferBytesAfter": 25172,
+      "resourcesBefore": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 14,
+            "Texture": 14,
+            "Program": 4,
+            "Shader": 8,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 4
+          }
+        }
+      ],
+      "resourcesAfter": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 14,
+            "Texture": 14,
+            "Program": 4,
+            "Shader": 8,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 4
+          }
+        }
+      ],
+      "frames": 26,
+      "preInputFrames": 6,
+      "straddledFrames": 0,
+      "postReceiptEngineMs": {
+        "count": 20,
+        "p50": 8.899999999441206,
+        "p95": 21.40000000037253,
+        "total": 237.49999999906868
+      },
+      "matchedEngineMs": {
+        "count": 20,
+        "p50": 8.899999999441206,
+        "p95": 21.40000000037253,
+        "total": 237.49999999906868
+      },
+      "inputToFrameMs": {
+        "count": 20,
+        "p50": 11.700000000186265,
+        "p95": 22.100000000558794,
+        "total": 255.49999999906868
+      },
+      "observationMs": {
+        "count": 20,
+        "p50": 0.8999999994412065,
+        "p95": 2.800000000745058,
+        "total": 25.300000000745058
+      },
+      "snapshotMs": {
+        "count": 20,
+        "p50": 3.7000000001862645,
+        "p95": 9.099999999627471,
+        "total": 105.10000000335276
+      },
+      "nativeTotals": {
+        "bufferCreates": 0,
+        "bufferDeletes": 0,
+        "bufferAllocations": 0,
+        "drawcalls": 80,
+        "indices": 79230,
+        "arrayVertices": 80,
+        "bufferUploads": 100,
+        "bufferBytes": 385552,
+        "uniformUploads": 40,
+        "uniformBytes": 7680
+      }
+    },
+    {
+      "run": 2,
+      "measurementMode": "ordinary",
+      "boundary": "Whole engine executions completing after receipt; straddled executions include pre-input work",
+      "mode": "completed-workflow-drag",
+      "count": 2400,
+      "profiled": false,
+      "commands": 20,
+      "actualVisible": {
+        "cards": 6,
+        "edges": 6,
+        "other": 1
+      },
+      "allocatedBufferBytesBefore": 25172,
+      "allocatedBufferBytesAfter": 25172,
+      "resourcesBefore": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 14,
+            "Texture": 14,
+            "Program": 4,
+            "Shader": 8,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 4
+          }
+        }
+      ],
+      "resourcesAfter": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 14,
+            "Texture": 14,
+            "Program": 4,
+            "Shader": 8,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 4
+          }
+        }
+      ],
+      "frames": 28,
+      "preInputFrames": 8,
+      "straddledFrames": 0,
+      "postReceiptEngineMs": {
+        "count": 20,
+        "p50": 12,
+        "p95": 16.700000000186265,
+        "total": 251.40000000130385
+      },
+      "matchedEngineMs": {
+        "count": 20,
+        "p50": 12,
+        "p95": 16.700000000186265,
+        "total": 251.40000000130385
+      },
+      "inputToFrameMs": {
+        "count": 20,
+        "p50": 12.399999999441206,
+        "p95": 17.40000000037253,
+        "total": 262.50000000186265
+      },
+      "observationMs": {
+        "count": 20,
+        "p50": 1.300000000745058,
+        "p95": 2,
+        "total": 25.70000000204891
+      },
+      "nativeTotals": {
+        "bufferCreates": 0,
+        "bufferDeletes": 0,
+        "bufferAllocations": 0,
+        "drawcalls": 80,
+        "indices": 79230,
+        "arrayVertices": 80,
+        "bufferUploads": 100,
+        "bufferBytes": 385552,
+        "uniformUploads": 40,
+        "uniformBytes": 7680
+      }
+    },
+    {
+      "run": 2,
+      "measurementMode": "profiled",
+      "boundary": "Whole engine executions completing after receipt; straddled executions include pre-input work",
+      "mode": "completed-workflow-drag",
+      "count": 2400,
+      "profiled": true,
+      "commands": 20,
+      "actualVisible": {
+        "cards": 6,
+        "edges": 6,
+        "other": 1
+      },
+      "allocatedBufferBytesBefore": 25172,
+      "allocatedBufferBytesAfter": 25172,
+      "resourcesBefore": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 14,
+            "Texture": 14,
+            "Program": 4,
+            "Shader": 8,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 4
+          }
+        }
+      ],
+      "resourcesAfter": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 14,
+            "Texture": 14,
+            "Program": 4,
+            "Shader": 8,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 4
+          }
+        }
+      ],
+      "frames": 26,
+      "preInputFrames": 6,
+      "straddledFrames": 0,
+      "postReceiptEngineMs": {
+        "count": 20,
+        "p50": 11.200000000186265,
+        "p95": 18.5,
+        "total": 234.2999999988824
+      },
+      "matchedEngineMs": {
+        "count": 20,
+        "p50": 11.200000000186265,
+        "p95": 18.5,
+        "total": 234.2999999988824
+      },
+      "inputToFrameMs": {
+        "count": 20,
+        "p50": 11.600000000558794,
+        "p95": 19,
+        "total": 247.40000000130385
+      },
+      "observationMs": {
+        "count": 20,
+        "p50": 0.900000000372529,
+        "p95": 1.699999999254942,
+        "total": 21.39999999757856
+      },
+      "snapshotMs": {
+        "count": 20,
+        "p50": 3.8999999994412065,
+        "p95": 8.200000000186265,
+        "total": 96.70000000018626
+      },
+      "nativeTotals": {
+        "bufferCreates": 0,
+        "bufferDeletes": 0,
+        "bufferAllocations": 0,
+        "drawcalls": 80,
+        "indices": 79230,
+        "arrayVertices": 80,
+        "bufferUploads": 100,
+        "bufferBytes": 385552,
+        "uniformUploads": 40,
+        "uniformBytes": 7680
+      }
+    },
+    {
+      "run": 3,
+      "measurementMode": "ordinary",
+      "boundary": "Whole engine executions completing after receipt; straddled executions include pre-input work",
+      "mode": "completed-workflow-drag",
+      "count": 2400,
+      "profiled": false,
+      "commands": 20,
+      "actualVisible": {
+        "cards": 6,
+        "edges": 6,
+        "other": 1
+      },
+      "allocatedBufferBytesBefore": 25172,
+      "allocatedBufferBytesAfter": 25172,
+      "resourcesBefore": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 14,
+            "Texture": 14,
+            "Program": 4,
+            "Shader": 8,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 4
+          }
+        }
+      ],
+      "resourcesAfter": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 14,
+            "Texture": 14,
+            "Program": 4,
+            "Shader": 8,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 4
+          }
+        }
+      ],
+      "frames": 27,
+      "preInputFrames": 7,
+      "straddledFrames": 0,
+      "postReceiptEngineMs": {
+        "count": 20,
+        "p50": 7.7000000001862645,
+        "p95": 20,
+        "total": 210.2999999988824
+      },
+      "matchedEngineMs": {
+        "count": 20,
+        "p50": 7.7000000001862645,
+        "p95": 20,
+        "total": 210.2999999988824
+      },
+      "inputToFrameMs": {
+        "count": 20,
+        "p50": 8,
+        "p95": 20.59999999962747,
+        "total": 221.20000000018626
+      },
+      "observationMs": {
+        "count": 20,
+        "p50": 0.900000000372529,
+        "p95": 2.5,
+        "total": 23.500000000931323
+      },
+      "nativeTotals": {
+        "bufferCreates": 0,
+        "bufferDeletes": 0,
+        "bufferAllocations": 0,
+        "drawcalls": 80,
+        "indices": 79230,
+        "arrayVertices": 80,
+        "bufferUploads": 100,
+        "bufferBytes": 385552,
+        "uniformUploads": 40,
+        "uniformBytes": 7680
+      }
+    },
+    {
+      "run": 3,
+      "measurementMode": "profiled",
+      "boundary": "Whole engine executions completing after receipt; straddled executions include pre-input work",
+      "mode": "completed-workflow-drag",
+      "count": 2400,
+      "profiled": true,
+      "commands": 20,
+      "actualVisible": {
+        "cards": 6,
+        "edges": 6,
+        "other": 1
+      },
+      "allocatedBufferBytesBefore": 25172,
+      "allocatedBufferBytesAfter": 25172,
+      "resourcesBefore": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 14,
+            "Texture": 14,
+            "Program": 4,
+            "Shader": 8,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 4
+          }
+        }
+      ],
+      "resourcesAfter": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 14,
+            "Texture": 14,
+            "Program": 4,
+            "Shader": 8,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 4
+          }
+        }
+      ],
+      "frames": 24,
+      "preInputFrames": 4,
+      "straddledFrames": 0,
+      "postReceiptEngineMs": {
+        "count": 20,
+        "p50": 10.200000000186265,
+        "p95": 15.399999999441206,
+        "total": 213.50000000093132
+      },
+      "matchedEngineMs": {
+        "count": 20,
+        "p50": 10.200000000186265,
+        "p95": 15.399999999441206,
+        "total": 213.50000000093132
+      },
+      "inputToFrameMs": {
+        "count": 20,
+        "p50": 10.799999999813735,
+        "p95": 16.700000000186265,
+        "total": 229.39999999757856
+      },
+      "observationMs": {
+        "count": 20,
+        "p50": 1,
+        "p95": 2.400000000372529,
+        "total": 23.40000000130385
+      },
+      "snapshotMs": {
+        "count": 20,
+        "p50": 4.2999999998137355,
+        "p95": 7.7000000001862645,
+        "total": 99.00000000093132
+      },
+      "nativeTotals": {
+        "bufferCreates": 0,
+        "bufferDeletes": 0,
+        "bufferAllocations": 0,
+        "drawcalls": 80,
+        "indices": 79230,
+        "arrayVertices": 80,
+        "bufferUploads": 100,
+        "bufferBytes": 385552,
+        "uniformUploads": 40,
+        "uniformBytes": 7680
+      }
+    }
+  ],
+  "controlledFailures": 0,
+  "legacyControlCompleted": true,
+  "archiveSha256": "e271b15e2e1cfc72a78dd6e6d1eac8f7d6b513317ac6ea7413b4e7c73624e664"
+}
