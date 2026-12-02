@@ -67,6 +67,36 @@ Workflow engine elapsed p50/p95, ms, using its existing nearest-rank percentile 
 
 ECS mixed/text-on and navigation were slower in these captures. One run cannot establish stable improvement or rule out a timing regression; allocation reduction must not be presented as smoother zooming. Pointer coalescing and the time-driven tour also change frame counts/visible work. Repeated, interleaved matched-source captures would be needed for a timing conclusion. Hardware rendering and long-session memory remain unmeasured.
 
+## Final ownership follow-up and exact-source recheck
+
+Reviewing the unconditional ECS base cleanup exposed an interaction introduced by this PR: ImageBatch and StrokeBatch still had pre-program fallback cleanup, so a partially initialized owned index could be destroyed twice. The new shared Core/ECS batch ownership contract reproduced both ECS failures before the fix (log retained). Remove those redundant ECS branches; Core already delegates to its unconditional base owner and passes the same contract. No batching eligibility, active-frame update or draw path changes in this follow-up.
+
+Final renderer source is clean local `9a1034e69e1549ed0e96e11ade10d330b28414a8`, tree `e8d94f273349b37fcd2ae98b17e3a2abfd4bbdf1`; published source commit `b1a0919780333169638dfdf55c544ee70ab4d73c` has that identical tree. After final unit, browser and type checks, another complete mixed capture, complete Workflow capture and count-only probe ran serially on this clean source with the same frozen dependencies/browser. Raw `final-candidate-*` captures retain all data. The preceding source comparison and its worse cases are preserved above; this extra candidate run has no newly paired baseline and does not support a causal timing conclusion.
+
+Resource results repeated: both backends' 20 full SDF resizes created zero buffers; warmed Core edits allocated zero and ECS text-on edits allocated 30 over three captured frames at SmoothPolyline/Mesh. Every rendered Workflow drag frame (20 ordinary and 20 profiled) created/deleted zero buffers and submitted four drawcalls. Visible counts, allocated bytes, resource lifetimes, final position and zero connection error retained their previous results.
+
+Final mixed unprofiled p50/p95, ms (same stored fixture convention as above):
+
+| Backend / text batching | Final candidate |
+| ----------------------- | --------------: |
+| Core / off              |      5.3 / 20.0 |
+| Core / on               |      6.6 / 10.9 |
+| ECS / off               |     24.9 / 34.8 |
+| ECS / on                |     21.0 / 30.5 |
+
+Final Workflow p50/p95, ms (nearest-rank; drag includes drawn frames only):
+
+| Operation / profiling | Final candidate |
+| --------------------- | --------------: |
+| Overview / off        |       0.7 / 1.1 |
+| Navigation / off      |      4.4 / 48.8 |
+| Rendered drag / off   |     12.0 / 18.6 |
+| Overview / on         |       0.7 / 1.4 |
+| Navigation / on       |      7.1 / 65.5 |
+| Rendered drag / on    |     11.8 / 21.1 |
+
+The final drag and profiled-navigation observations are slower than the original baseline. Together with the first candidate's mixed results, these do not establish an overall timing improvement or rule out regression. The demonstrated benefit remains reduced allocation churn in the specified operations and correct resource ownership.
+
 ## Validation and merge blocker
 
 -   Core SDF unit tests: 20/20; ECS SDF: 13/13, including shared plain/instanced ownership, wireframe transitions, pair/barycentric allocation failures, program/pipeline failure cleanup, repeated destroy and queued work after retirement.
