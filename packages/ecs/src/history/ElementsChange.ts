@@ -1324,6 +1324,10 @@ export const mutateElement = <TElement extends Mutable<SerializedNode>>(
       entity.read(Children).parent !== previousParent;
   }
 
+  // Parent changes need propagation and camera reassignment even when the
+  // serialized local transform has the same stored values.
+  if (parentChanged && entity.has(Transform)) entity.write(Transform);
+
   if ('name' in updates) {
     entity.write(Name).value = name;
   }

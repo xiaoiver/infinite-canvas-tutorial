@@ -1,5 +1,6 @@
 import {
   FillLayers,
+  GlobalTransform,
   Line,
   Polyline,
   Transform,
@@ -820,4 +821,31 @@ describe('full-node geometry synchronization', () => {
       write.mockRestore();
     }
   });
+});
+
+it('propagates full-node reparenting with unchanged local transforms through history', async () => {
+  await world.reset(api, [
+    group({ id: 'left', x: 10 }),
+    group({ id: 'right', x: 80 }),
+    {
+      id: 'child',
+      type: 'rect',
+      parentId: 'left',
+      zIndex: 2,
+      x: 5,
+      y: 0,
+      width: 20,
+      height: 20,
+    },
+  ]);
+  const position = () => entity('child').read(GlobalTransform).matrix.m20;
+  expect(position()).toBe(15);
+  await world.edit(api, (editor) =>
+    editor.updateNodes([{ ...editor.getNodeById('child'), parentId: 'right' }]),
+  );
+  expect(position()).toBe(85);
+  await world.history(api, 'undo');
+  expect(position()).toBe(15);
+  await world.history(api, 'redo');
+  expect(position()).toBe(85);
 });
