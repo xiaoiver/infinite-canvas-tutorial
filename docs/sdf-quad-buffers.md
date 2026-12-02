@@ -45,7 +45,7 @@ Typical rendered-drag buffer uploads changed from seven to five; uploaded bytes 
 
 ## CPU observations, including worse cases
 
-Mixed unprofiled engine/render elapsed p50/p95, ms:
+Mixed unprofiled engine/render elapsed p50/p95, ms, using the stored fixture percentiles (sorted index floor(n × p), capped at n − 1):
 
 | Backend / text batching |    Baseline |   Candidate |
 | ----------------------- | ----------: | ----------: |
@@ -54,16 +54,16 @@ Mixed unprofiled engine/render elapsed p50/p95, ms:
 | ECS / off               | 22.4 / 30.5 | 20.9 / 28.8 |
 | ECS / on                | 20.2 / 32.5 | 23.6 / 40.9 |
 
-Workflow engine elapsed p50/p95, ms. Drag rows here include only frames that submitted drawing; all-frame data, cold transitions, camera settlement and phase timings remain in raw captures.
+Workflow engine elapsed p50/p95, ms, using its existing nearest-rank percentile helper (sorted index ceil(n × p) − 1). Drag rows here include only frames that submitted drawing; all-frame data, cold transitions, camera settlement and phase timings remain in raw captures.
 
-| Operation / profiling |    Baseline |   Candidate |
-| --------------------- | ----------: | ----------: |
-| Overview / off        |   0.7 / 4.7 |   0.8 / 1.4 |
-| Navigation / off      |  5.5 / 49.1 |  6.3 / 57.0 |
-| Rendered drag / off   | 11.8 / 59.3 |  9.9 / 14.4 |
-| Overview / on         |   0.7 / 0.9 |   0.7 / 0.9 |
-| Navigation / on       |  4.7 / 59.1 |  5.9 / 60.4 |
-| Rendered drag / on    | 11.0 / 33.3 | 10.5 / 18.6 |
+| Operation / profiling |    Baseline |  Candidate |
+| --------------------- | ----------: | ---------: |
+| Overview / off        |   0.7 / 4.7 |  0.8 / 1.4 |
+| Navigation / off      |  5.5 / 49.1 | 6.1 / 57.0 |
+| Rendered drag / off   | 11.7 / 17.2 | 9.9 / 14.4 |
+| Overview / on         |   0.7 / 0.9 |  0.6 / 0.9 |
+| Navigation / on       |  4.7 / 59.1 | 5.9 / 60.4 |
+| Rendered drag / on    | 10.5 / 17.8 | 9.3 / 17.6 |
 
 ECS mixed/text-on and navigation were slower in these captures. One run cannot establish stable improvement or rule out a timing regression; allocation reduction must not be presented as smoother zooming. Pointer coalescing and the time-driven tour also change frame counts/visible work. Repeated, interleaved matched-source captures would be needed for a timing conclusion. Hardware rendering and long-session memory remain unmeasured.
 
