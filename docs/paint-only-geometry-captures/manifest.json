@@ -1,0 +1,47 @@
+{
+  "baselineHead": "ef9670b94621cc168e5c6863f7457119faec253f",
+  "baselineTree": "9bc58817d43b48fb961a9686eafca1e31892610a",
+  "candidateLocalHead": "dff2cc135c4003867dd5c5a2910ffe0ee2285144",
+  "candidatePublishedSourceHead": "7a05eeb499d5abb2e3c48c7fd694b8f25f8e51bc",
+  "candidateTree": "525ce9aa954afb7731a6ca04c8d86417397e75fe",
+  "lockSha256": "133a00d18580e4acdd9599ca1f2e0117691d00c8e96d9186b479f9a852f422cd",
+  "ordinaryOrder": [
+    "baseline-1",
+    "candidate-1",
+    "baseline-2",
+    "candidate-2",
+    "final-baseline",
+    "final-candidate"
+  ],
+  "ordinaryRows": 72,
+  "ordinarySamplesPerRow": 30,
+  "warmupPerRow": 15,
+  "cpuPercentiles": "sorted[floor(n*p)]",
+  "diagnosticFiles": [
+    "paint-profile-baseline.json",
+    "paint-profile-candidate.json"
+  ],
+  "excludedPilot": {
+    "file": "paint-baseline-dirty-excluded.json",
+    "completedRows": 0,
+    "reason": "Stopped before first completed row: untracked install log and a Vite dependency-optimizer 404. No timing row used."
+  },
+  "formatting": "JSON whitespace formatted with repository Prettier; all original JSON values and samples preserved.",
+  "sha256": {
+    "diagnostic-config.ts.txt": "ea51648cef70189a00a71608433c483977328ad252de14ff329914288940093e",
+    "diagnostic-runner.spec.ts.txt": "2770239a567f511f34dd7d577c548b40a691d29ec9e18d092d020f3e45564b21",
+    "paint-baseline-1.json": "d86ab678a3536bdd7062e75ef47080b3d03fd580bf04e61b3b8f352599e4fa60",
+    "paint-baseline-2.json": "7bbbc1f46cbdc8cb1b8dc70923ae92f33435a37d776ae20fbf0ad94be31161ec",
+    "paint-baseline-dirty-excluded.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "paint-baseline-dirty-excluded.log": "72c6011aa3808487202443c4e6683a94fdc4cb1b78301f6bd44d61f800d0447b",
+    "paint-candidate-1.json": "9db8fae9fbe4dc2052d3472b4a3fa94749eeee321175dc325742f3c0b10a8efc",
+    "paint-candidate-2.json": "f9c4c8febc0697cda93be17b683a5c098e2cb4ba2bd7cd615faad0ffe69e1a8e",
+    "paint-final-baseline.json": "0f243579d26a51755fe66e917e9b7738fdc0dc410464852b1293b15ece950b40",
+    "paint-final-candidate.json": "ca0319d4e5785d38b4ddc1256c815683b4223bf97e72f8b022ae358693812085",
+    "paint-profile-baseline.json": "6c3c11b52a0da430ad4714ac9daf58e2517f65095b6dcd3b7395b3b6da2d803c",
+    "paint-profile-candidate.json": "8acd1078da099b638c2bb233ea9e563ef87d719a14eef95993412ed398a951c7"
+  },
+  "prototypeLocalHead": "98a1ac5cd14b98f650e454177df13e3ea4117210",
+  "prototypePublishedSourceHead": "7508b050a876e1aa27e9150dce3355be0757ceb6",
+  "prototypeTree": "cc59219169b0eeea3ffda41b64dd4bff03d6994c"
+}

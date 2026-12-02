@@ -1,5 +1,9 @@
 import {
   FillLayers,
+  GlobalTransform,
+  Line,
+  Polyline,
+  Transform,
   Group,
   Opacity,
   Path,
@@ -546,7 +550,6 @@ describe('design variable component synchronization', () => {
   });
 });
 
-
 it('does not resolve unrelated paint during a one-node batch edit', async () => {
   await world.reset(api, [
     group({ fills: solid('red') }),
@@ -586,4 +589,263 @@ it('does not resolve unrelated paint during a one-node batch edit', async () => 
   await world.history(api, 'redo');
   expect(api.getNodeById('shape').x).toBe(18);
   expect(presentation().fills).toEqual(solid('red'));
+});
+
+describe('paint-only stroke synchronization', () => {
+  const authored = {
+    strokes: solid('red'),
+    strokeWidth: 2.3,
+    strokeMiterlimit: 4.6,
+    strokeDasharray: '5.1, 3.7',
+    strokeDashoffset: 0.2,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    strokeDashCap: 'round' as const,
+  };
+  const strokeWrites = async (run: () => Promise<unknown>) => {
+    const write = jest.spyOn(Object.getPrototypeOf(entity()), 'write');
+    try {
+      await run();
+      return write.mock.calls.filter(([component]) => component === Stroke)
+        .length;
+    } finally {
+      write.mockRestore();
+    }
+  };
+
+  it.each(['line', 'polyline', 'path'] as const)(
+    'keeps %s stroke geometry untouched during paint and opacity edits',
+    async (type) => {
+      await world.reset(api, [
+        group(),
+        shape({
+          type,
+          ...authored,
+          ...(type === 'line'
+            ? { d: undefined, x1: 0, y1: 0, x2: 40, y2: 40 }
+            : type === 'polyline'
+            ? { d: undefined, points: '0,0 40,0 40,40' }
+            : {}),
+        } as Partial<SerializedNode>),
+      ]);
+      for (const patch of [
+        { fills: solid('blue') },
+        { strokes: solid('blue') },
+        { opacity: 0.5 },
+      ]) {
+        expect(
+          await strokeWrites(() =>
+            world.edit(api, (editor) =>
+              editor.updateNodes([
+                { ...editor.getNodeById('shape'), ...patch },
+              ]),
+            ),
+          ),
+        ).toBe(0);
+      }
+      expect(entity().read(Stroke).width).toBe(Math.fround(2.3));
+      expect([...entity().read(Stroke).dasharray]).toEqual([
+        Math.fround(5.1),
+        Math.fround(3.7),
+      ]);
+      expect(presentation().strokes).toEqual(solid('blue'));
+      expect(presentation().fills).toEqual(solid('blue'));
+      expect(presentation().opacity).toBe(0.5);
+      await world.history(api, 'undo');
+      expect(presentation().opacity).toBe(1);
+      await world.history(api, 'redo');
+      expect(presentation().opacity).toBe(0.5);
+    },
+  );
+
+  it('keeps inherited color edits out of child stroke geometry and authored wire', async () => {
+    await world.reset(api, [group(authored), shape()]);
+    const child = structuredClone(api.getNodeById('shape'));
+    expect(
+      await strokeWrites(() => update('group', { strokes: solid('blue') })),
+    ).toBe(0);
+    expect(presentation().strokes).toEqual(solid('blue'));
+    expect(api.getNodeById('shape')).toEqual(child);
+    await world.history(api, 'undo');
+    expect(presentation().strokes).toEqual(solid('red'));
+    await world.history(api, 'redo');
+    expect(presentation().strokes).toEqual(solid('blue'));
+  });
+
+  it.each([
+    ['strokeWidth', 3.1, 'width', Math.fround(3.1)],
+    ['strokeMiterlimit', 6.7, 'miterlimit', Math.fround(6.7)],
+    ['strokeDashoffset', 1.4, 'dashoffset', Math.fround(1.4)],
+    ['strokeLinecap', 'square', 'linecap', 'square'],
+    ['strokeLinejoin', 'bevel', 'linejoin', 'bevel'],
+    ['strokeDashCap', 'square', 'dashcap', 'square'],
+    ['strokeAlignment', 'outer', 'alignment', 'outer'],
+  ] as const)(
+    'preserves real %s updates',
+    async (wire, value, field, expected) => {
+      await world.reset(api, [group(), shape(authored)]);
+      expect(
+        await strokeWrites(() =>
+          world.edit(api, (editor) =>
+            editor.updateNodes([
+              { ...editor.getNodeById('shape'), [wire]: value },
+            ]),
+          ),
+        ),
+      ).toBeGreaterThan(0);
+      expect(entity().read(Stroke)[field]).toBe(expected);
+    },
+  );
+
+  it('preserves dash-vector changes and stroke removal/restoration', async () => {
+    await world.reset(api, [group(), shape(authored)]);
+    expect(
+      await strokeWrites(() =>
+        update('shape', { strokeDasharray: '6.4, 2.1' }),
+      ),
+    ).toBeGreaterThan(0);
+    expect([...entity().read(Stroke).dasharray]).toEqual([
+      Math.fround(6.4),
+      Math.fround(2.1),
+    ]);
+    await update('shape', {
+      strokes: [],
+      strokeWidth: undefined,
+      strokeLinecap: undefined,
+      strokeLinejoin: undefined,
+    });
+    expect(entity().has(Stroke)).toBe(false);
+    await world.history(api, 'undo');
+    expect([...entity().read(Stroke).dasharray]).toEqual([
+      Math.fround(6.4),
+      Math.fround(2.1),
+    ]);
+  });
+
+  it('retains changed variable bindings while resolving later color-only changes', async () => {
+    await world.edit(
+      api,
+      (editor) =>
+        editor.setAppState({
+          variables: {
+            first: { type: 'color', value: 'red' },
+            second: { type: 'color', value: 'red' },
+          },
+        }),
+      'NEVER',
+    );
+    await world.reset(api, [
+      group({ ...authored, strokes: solid('$first') }),
+      shape(),
+    ]);
+    expect(
+      await strokeWrites(() => update('group', { strokes: solid('$second') })),
+    ).toBeGreaterThan(0);
+    expect(entity().read(Stroke).colorVariableRef).toBe('second');
+    expect(
+      await strokeWrites(() =>
+        world.edit(api, (editor) =>
+          editor.setAppState({
+            variables: {
+              second: { type: 'color', value: 'blue' },
+            },
+          }),
+        ),
+      ),
+    ).toBe(0);
+    expect(presentation().strokes).toEqual(solid('blue'));
+    expect(api.getNodeById('shape')).not.toHaveProperty('strokes');
+  });
+});
+
+describe('full-node geometry synchronization', () => {
+  it.each([
+    ['path', { d: 'M0 0L40 0L40 40Z' }, { d: 'M0 0L80 0L40 40Z' }],
+    [
+      'polyline',
+      { d: undefined, points: '0,0 40,0 40,40' },
+      { points: '0,0 80,0 40,40' },
+    ],
+    ['line', { d: undefined, x1: 0, y1: 0, x2: 40, y2: 40 }, { x2: 80 }],
+  ] as const)(
+    'preserves actual %s coordinate changes and history',
+    async (type, initial, patch) => {
+      await world.reset(api, [
+        group(),
+        shape({ type, ...initial } as Partial<SerializedNode>),
+      ]);
+      const coordinate = () =>
+        type === 'path'
+          ? entity().read(Path).d
+          : type === 'polyline'
+          ? entity().read(Polyline).points[1][0]
+          : entity().read(Line).x2;
+      const before = coordinate();
+      await world.edit(api, (editor) =>
+        editor.updateNodes([{ ...editor.getNodeById('shape'), ...patch }]),
+      );
+      expect(coordinate()).not.toEqual(before);
+      const after = coordinate();
+      await world.history(api, 'undo');
+      expect(coordinate()).toEqual(before);
+      await world.history(api, 'redo');
+      expect(coordinate()).toEqual(after);
+    },
+  );
+
+  it('skips stored float32 transform values but retains real motion', async () => {
+    await world.reset(api, [
+      group(),
+      shape({ x: 0.1, y: 0.2, rotation: 0.3, scaleX: 1.1, scaleY: 1.2 }),
+    ]);
+    const write = jest.spyOn(Object.getPrototypeOf(entity()), 'write');
+    try {
+      await world.edit(api, (editor) =>
+        editor.updateNodes([
+          { ...editor.getNodeById('shape'), fills: solid('blue') },
+        ]),
+      );
+      expect(
+        write.mock.calls.filter(
+          ([component]) => component === Transform || component === Path,
+        ),
+      ).toHaveLength(0);
+      await update('shape', { x: 0.4, scaleX: 1.3 });
+      expect(
+        write.mock.calls.filter(([component]) => component === Transform)
+          .length,
+      ).toBeGreaterThan(0);
+      expect(entity().read(Transform).translation.x).toBe(Math.fround(0.4));
+      expect(entity().read(Transform).scale.x).toBe(Math.fround(1.3));
+    } finally {
+      write.mockRestore();
+    }
+  });
+});
+
+it('propagates full-node reparenting with unchanged local transforms through history', async () => {
+  await world.reset(api, [
+    group({ id: 'left', x: 10 }),
+    group({ id: 'right', x: 80 }),
+    {
+      id: 'child',
+      type: 'rect',
+      parentId: 'left',
+      zIndex: 2,
+      x: 5,
+      y: 0,
+      width: 20,
+      height: 20,
+    },
+  ]);
+  const position = () => entity('child').read(GlobalTransform).matrix.m20;
+  expect(position()).toBe(15);
+  await world.edit(api, (editor) =>
+    editor.updateNodes([{ ...editor.getNodeById('child'), parentId: 'right' }]),
+  );
+  expect(position()).toBe(85);
+  await world.history(api, 'undo');
+  expect(position()).toBe(15);
+  await world.history(api, 'redo');
+  expect(position()).toBe(85);
 });

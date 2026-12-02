@@ -1,0 +1,3 @@
+import {defineConfig} from '@playwright/test';
+import base from '../playwright.polyline-lod.config';
+export default defineConfig({...base,testDir:'.',testMatch:'paint-phase-probe.spec.ts',webServer:{...base.webServer,cwd:'..'}});

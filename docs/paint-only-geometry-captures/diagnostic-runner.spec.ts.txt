@@ -1,0 +1,30 @@
+import { test, expect } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { installProbes } from '../__tests__/browser/fixtures/probes';
+import type {} from '../__tests__/browser/fixtures/mixed-renderer';
+test('diagnose full-paint CPU phases and remaining allocations', async ({page, browser}) => {
+ test.setTimeout(180000);
+ await page.addInitScript(installProbes);
+ await page.goto('/mixed-renderer.html?backend=ecs');
+ await expect(page.locator('output')).toHaveText('Ready');
+ await page.evaluate(()=>window.mixedRenderer.configure(1000,'grouped',false));
+ const profile=await page.evaluate(()=>window.mixedRenderer.profile(true));
+ const measured=await page.evaluate(()=>window.mixedRenderer.measure('edit',30,15));
+ expect(measured.visible).toBe(1000);
+ expect(measured.nonemptyFrames).toBe(30);
+ expect(measured.webglError).toBe(0);
+ await page.evaluate(()=>window.mixedRenderer.profile(false));
+ const allocation=await page.evaluate(async()=>{
+  const gl=document.querySelector('canvas')!.getContext('webgl2')!;
+  const original=gl.createBuffer;
+  const stacks:string[]=[];
+  gl.createBuffer=function(){stacks.push(new Error().stack??'');return original.call(this);};
+  try{return {stacks,result:await window.mixedRenderer.measure('edit',2,2)};}
+  finally {gl.createBuffer=original;}
+ });
+ const baseline=await page.evaluate(()=>window.mixedRenderer.destroy());
+ expect((await page.evaluate(()=>window.lifecycleProbes.resources())).every(c=>Object.values(c.live).every(n=>n===0))).toBe(true);
+ const git=(...args:string[])=>execFileSync('git',args,{encoding:'utf8'}).trim();
+ writeFileSync(process.env.PAINT_PHASE_OUTPUT!, JSON.stringify({diagnostic:true,ordinaryTiming:false,head:git('rev-parse','HEAD'),tree:git('rev-parse','HEAD^{tree}'),dirty:!!git('status','--porcelain'),browser:browser.version(),node:process.version,profile,measured,allocation,baseline},null,2));
+});
