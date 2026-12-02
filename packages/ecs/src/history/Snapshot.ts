@@ -124,14 +124,14 @@ export class Snapshot {
 
     // Compare each incoming node once. Copy the map lazily and keep unchanged
     // owned nodes, while deep-cloning only changes (including in-place edits).
-    elements.forEach((next, id) => {
+    for (const [id, next] of elements) {
       const previous = this.elements.get(id);
       if (previous) previousIdsSeen++;
       if (!previous || !documentValueEqual(previous, next)) {
         cloned ??= new Map(this.elements);
         cloned.set(id, structuredClone(next));
       }
-    });
+    }
     // Seeing every previous ID proves there are no omissions. Equal Map sizes
     // alone cannot prove this when a new ID replaces an old one.
     if (previousIdsSeen < this.elements.size) {
