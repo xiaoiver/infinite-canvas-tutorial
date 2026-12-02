@@ -990,6 +990,27 @@ function applyFillsWireMutation(
   return true;
 }
 
+/** Avoid waking geometry systems when resolved stroke properties are unchanged. */
+function syncStrokeIfChanged(entity: Entity, values: Partial<Stroke>) {
+  if (entity.has(Stroke)) {
+    const previous = entity.read(Stroke);
+    const unchanged = (Object.keys(values) as (keyof Stroke)[]).every((key) => {
+      if (key === 'dasharray') {
+        const next = values.dasharray;
+        return next != null &&
+          previous.dasharray[0] === Math.fround(next[0]) &&
+          previous.dasharray[1] === Math.fround(next[1]);
+      }
+      const next = values[key];
+      // Becsy stores stroke numbers as float32. Compare their stored values so
+      // authored decimals do not become geometry writes on every paint edit.
+      return previous[key] === (typeof next === 'number' ? Math.fround(next) : next);
+    });
+    if (unchanged) return;
+  }
+  safeAddComponent(entity, Stroke, values);
+}
+
 /**
  * 将 wire `strokes` 同步到 ECS（与反序列化一致）。
  */
@@ -1041,21 +1062,12 @@ function applyStrokesWireMutation(
       : undefined,
   );
   if (entity.has(Stroke)) {
-    const s = entity.read(Stroke);
-    safeAddComponent(entity, Stroke, {
+    syncStrokeIfChanged(entity, {
       colorVariableRef: paint != null && paint.trim() !== '' ? strokeRef : '',
-      width: s.width,
-      linecap: s.linecap,
-      linejoin: s.linejoin,
-      miterlimit: s.miterlimit,
-      dasharray: s.dasharray,
-      dashoffset: s.dashoffset,
       dashcap,
-      alignment: s.alignment,
-      widthVariableRef: s.widthVariableRef,
     });
   } else if (paint != null && paint.trim() !== '') {
-    safeAddComponent(entity, Stroke, {
+    syncStrokeIfChanged(entity, {
       colorVariableRef: strokeRef,
       dashcap,
     });
@@ -1102,7 +1114,7 @@ export function syncInheritedPresentation(
       attrs.strokeLinecap != null ||
       attrs.strokeLinejoin != null;
     if (hasStrokeGeometry) {
-      safeAddComponent(entity, Stroke, {
+      syncStrokeIfChanged(entity, {
         width: resolveDesignVariableNumber(
           attrs.strokeWidth, variables, themeMode, 1,
         ),
@@ -1276,10 +1288,6 @@ export const mutateElement = <TElement extends Mutable<SerializedNode>>(
     markerStart,
     markerEnd,
     markerFactor,
-    x1,
-    y1,
-    x2,
-    y2,
     lockAspectRatio,
     editable,
     isEditing,
@@ -1358,23 +1366,23 @@ export const mutateElement = <TElement extends Mutable<SerializedNode>>(
     });
   }
   if ('strokeAlignment' in updates && !isIconFontWireNode) {
-    safeAddComponent(entity, Stroke, { alignment: strokeAlignment ?? 'center' });
+    syncStrokeIfChanged(entity, { alignment: strokeAlignment ?? 'center' });
   }
   if ('strokeDasharray' in updates && !isIconFontWireNode) {
-    safeAddComponent(entity, Stroke, {
+    syncStrokeIfChanged(entity, {
       dasharray: strokeDashPair((element as StrokeAttributes).strokeDasharray),
     });
   }
   if ('strokeDashoffset' in updates && !isIconFontWireNode) {
     const raw = (element as StrokeAttributes).strokeDashoffset;
     const n = typeof raw === 'number' ? raw : parseFloat(String(raw ?? '0'));
-    safeAddComponent(entity, Stroke, {
+    syncStrokeIfChanged(entity, {
       dashoffset: Number.isFinite(n) ? n : 0,
     });
   }
   if ('strokeDashCap' in updates && !isIconFontWireNode) {
     const raw = (element as StrokeAttributes).strokeDashCap;
-    safeAddComponent(entity, Stroke, {
+    syncStrokeIfChanged(entity, {
       dashcap: normalizeStrokeDashCap(raw) ?? 'none',
     });
   }
@@ -1694,27 +1702,32 @@ export const mutateElement = <TElement extends Mutable<SerializedNode>>(
 
   if ('x' in updates) {
     if (x !== undefined && !isString(x)) {
-      entity.write(Transform).translation.x = x;
+      if (entity.read(Transform).translation.x !== Math.fround(x))
+        entity.write(Transform).translation.x = x;
     }
   }
   if ('y' in updates) {
     if (y !== undefined && !isString(y)) {
-      entity.write(Transform).translation.y = y;
+      if (entity.read(Transform).translation.y !== Math.fround(y))
+        entity.write(Transform).translation.y = y;
     }
   }
   if ('rotation' in updates) {
     if (rotation !== undefined) {
-      entity.write(Transform).rotation = rotation;
+      if (entity.read(Transform).rotation !== Math.fround(rotation))
+        entity.write(Transform).rotation = rotation;
     }
   }
   if ('scaleX' in updates) {
     if (scaleX !== undefined) {
-      entity.write(Transform).scale.x = scaleX;
+      if (entity.read(Transform).scale.x !== Math.fround(scaleX))
+        entity.write(Transform).scale.x = scaleX;
     }
   }
   if ('scaleY' in updates) {
     if (scaleY !== undefined) {
-      entity.write(Transform).scale.y = scaleY;
+      if (entity.read(Transform).scale.y !== Math.fround(scaleY))
+        entity.write(Transform).scale.y = scaleY;
     }
   }
   if ('width' in updates) {
@@ -1772,20 +1785,29 @@ export const mutateElement = <TElement extends Mutable<SerializedNode>>(
   }
   if ('points' in updates) {
     if (entity.has(Polyline)) {
-      entity.write(Polyline).points = deserializePoints(points);
+      const next = deserializePoints(points);
+      const previous = entity.read(Polyline).points;
+      // Compare live coordinates, not object identity or a document version.
+      // Non-string inputs retain the conservative write path.
+      if (typeof points !== 'string' || previous.length !== next.length ||
+        next.some(([x, y], i) => x !== previous[i][0] || y !== previous[i][1])) {
+        entity.write(Polyline).points = next;
+      }
     } else if (entity.has(Brush)) {
       entity.write(Brush).points = deserializeBrushPoints(points);
     }
   }
   if ('d' in updates) {
-    if (entity.has(Path)) {
+    if (entity.has(Path) && entity.read(Path).d !== d) {
       entity.write(Path).d = d;
     }
   }
   if ('tessellationMethod' in updates && entity.has(Path)) {
-    entity.write(Path).tessellationMethod =
-      tessellationMethod ?? TesselationMethod.EARCUT;
-    safeAddComponent(entity, GeometryDirty);
+    const next = tessellationMethod ?? TesselationMethod.EARCUT;
+    if (entity.read(Path).tessellationMethod !== next) {
+      entity.write(Path).tessellationMethod = next;
+      safeAddComponent(entity, GeometryDirty);
+    }
   }
   if ('vertices' in updates || 'segments' in updates || 'regions' in updates) {
     if (entity.has(VectorNetwork)) {
@@ -1808,30 +1830,16 @@ export const mutateElement = <TElement extends Mutable<SerializedNode>>(
       safeAddComponent(entity, MaterialDirty);
     }
   }
-  if ('x1' in updates) {
-    entity.write(Line).x1 = x1;
-  }
-  if ('y1' in updates) {
-    entity.write(Line).y1 = y1;
-  }
-  if ('x2' in updates) {
-    entity.write(Line).x2 = x2;
-  }
-  if ('y2' in updates) {
-    entity.write(Line).y2 = y2;
-  }
-  if (
-    'x1' in updates ||
-    'y1' in updates ||
-    'x2' in updates ||
-    'y2' in updates
-  ) {
-    if (entity.has(Line)) {
-      safeAddComponent(entity, GeometryDirty);
-      if (entity.has(Rough)) {
-        refreshComputedRoughForEntity(entity);
-      }
+  let lineGeometryChanged = false;
+  for (const key of ['x1', 'y1', 'x2', 'y2'] as const) {
+    if (key in updates && entity.read(Line)[key] !== Math.fround(updates[key])) {
+      entity.write(Line)[key] = updates[key];
+      lineGeometryChanged = true;
     }
+  }
+  if (lineGeometryChanged) {
+    safeAddComponent(entity, GeometryDirty);
+    if (entity.has(Rough)) refreshComputedRoughForEntity(entity);
   }
 
   if ('hitStrokeWidth' in updates) {

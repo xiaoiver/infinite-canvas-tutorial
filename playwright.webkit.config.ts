@@ -35,6 +35,7 @@ export default defineConfig({
     'sdf-packing.spec.ts',
     'path-instancing-demo.spec.ts',
     'mixed-renderer.spec.ts',
+    'paint-only-geometry.spec.ts',
     'ecs-path-fill.spec.ts',
     'ecs-filter-chain.spec.ts',
     'filter-alpha.spec.ts',
