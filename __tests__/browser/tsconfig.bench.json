@@ -15,6 +15,8 @@
     "../../scripts/idle-rendering.bench.spec.ts",
     "../../playwright.idle-rendering-bench.config.ts",
     "../../scripts/camera-replay.bench.spec.ts",
-    "../../playwright.camera-replay-bench.config.ts"
+    "../../playwright.camera-replay-bench.config.ts",
+    "../../scripts/sdf-quad-probe.bench.spec.ts",
+    "../../playwright.sdf-quad-probe.config.ts"
   ]
 }

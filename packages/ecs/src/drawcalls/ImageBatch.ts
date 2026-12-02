@@ -291,11 +291,6 @@ export class ImageBatch extends Drawcall {
     this.bindings = undefined;
     this.#images.dispose();
     this.#instances?.dispose();
-    if (!this.program) {
-      this.indexBuffer?.destroy();
-      this.vertexBuffers.forEach((buffer) => buffer.destroy());
-      this.vertexBuffers = [];
-    }
     super.destroy();
     this.#instances = undefined;
     this.indexBuffer = undefined;

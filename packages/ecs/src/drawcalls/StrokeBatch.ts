@@ -195,12 +195,6 @@ export class StrokeBatch extends SmoothPolyline {
     if (this.destroyed) return;
     this.releaseBatchConstants();
     this.vertexBuffers = [...new Set(this.vertexBuffers)];
-    // Empty/degenerate pages may retire before a material/program was created.
-    if (!this.program) {
-      this.indexBuffer?.destroy();
-      this.vertexBuffers.forEach((buffer) => buffer.destroy());
-      this.vertexBuffers = [];
-    }
     super.destroy();
     this.#placements = [];
     this.shapes = [];

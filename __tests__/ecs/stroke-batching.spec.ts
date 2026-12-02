@@ -372,3 +372,8 @@ strokePageCapacityContract(
   },
   (device) => new StrokeBatch(device, null, null, null, false, 0, null),
 );
+
+import { ownedBatchGeometryContract } from '../contracts/owned-batch-geometry';
+ownedBatchGeometryContract(
+  () => new StrokeBatch(null, null, null, null, false, 0, null),
+);

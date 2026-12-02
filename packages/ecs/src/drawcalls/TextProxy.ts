@@ -274,12 +274,6 @@ export class TextProxy extends Mesh {
       this.bindings?.destroy();
       this.bindings = undefined;
     }
-    // Geometry may have been allocated before program creation failed.
-    if (!this.program) {
-      this.indexBuffer?.destroy();
-      this.vertexBuffers.forEach((buffer) => buffer.destroy());
-      this.vertexBuffers = [];
-    }
     super.destroy();
     this.#rows = new WeakMap();
   }

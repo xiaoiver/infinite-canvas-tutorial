@@ -387,3 +387,6 @@ it('rejects fill/stroke mismatches before remaining flags and observes later pai
     imageFlag.mockRestore();
   }
 });
+
+import { ownedBatchGeometryContract } from '../contracts/owned-batch-geometry';
+ownedBatchGeometryContract(() => new PathInstances(null, null, null, true, 0));

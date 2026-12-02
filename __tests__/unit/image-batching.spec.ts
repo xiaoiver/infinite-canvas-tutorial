@@ -183,3 +183,6 @@ orderedBatchPagesContract<Shape>('Core image', () => {
     },
   };
 });
+
+import { ownedBatchGeometryContract } from '../contracts/owned-batch-geometry';
+ownedBatchGeometryContract(() => new ImageBatch(null, null, null, false, 0));

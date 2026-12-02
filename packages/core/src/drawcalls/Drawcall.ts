@@ -264,12 +264,13 @@ export abstract class Drawcall {
       }
     }
 
-    this.barycentricBuffer?.destroy();
+    const previousBarycentric = this.barycentricBuffer;
     this.barycentricBuffer = this.device.createBuffer({
       viewOrSize: barycentricBufferData,
       usage: BufferUsage.VERTEX,
       hint: BufferFrequencyHint.DYNAMIC,
     });
+    previousBarycentric?.destroy();
 
     if (this.indexBuffer) {
       this.indexBuffer.destroy();

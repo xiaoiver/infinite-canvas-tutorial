@@ -70,6 +70,10 @@ jobs:
           __tests__/unit/core-image-texture-pool.spec.ts
           __tests__/unit/core-glyph-atlas-pool.spec.ts
           __tests__/unit/core-glyph-manager.lifecycle.spec.ts
+          __tests__/unit/core-sdf-packing.spec.ts
+          __tests__/unit/core-sdf-updates.spec.ts
+          __tests__/unit/core-sdf-quad.spec.ts
+          __tests__/unit/image-batching.spec.ts
           __tests__/unit/core-text-batching.spec.ts
           __tests__/unit/core-batch-lifecycle.spec.ts
           __tests__/unit/core-path-instances.spec.ts
