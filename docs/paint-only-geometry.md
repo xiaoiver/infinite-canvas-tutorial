@@ -74,7 +74,7 @@ Both worktrees use the same frozen dependency lock SHA-256:
     explicit reparent invalidation. Its final pair is listed separately below.
 -   All ordinary captures report a clean working tree. No source edits or other
     local tests ran during timing. After the corrected source capture, later
-    commits only update reports and captures.
+    commits only update reports, captures and exact browser byte expectations.
 
 Node 24.22.3, Chromium 149 with SwiftShader, DPR 1 and a 960 × 640 canvas were used.
 The raw files record CPU/environment details, setup time, all CPU/native samples
@@ -109,6 +109,15 @@ each cohort. There is **no reduction in resident buffer storage**:
 Texture storage and driver memory are not inferred from these object counts.
 Every successful run verifies teardown: Core returns to its exact startup
 fallback baseline; ECS releases every native resource, including the export device.
+
+The existing text-batching correctness cohort uses different controls: text
+batching enabled, experimental switches off, and 407 drawcalls. Its ECS subdata
+budget changes from 8,008 to 1,312 bytes; Core remains 1,456 bytes. Both exact
+assertions are updated, with the SDF packed-row count (12), text-key checks (600),
+layout checks (204), pixels, export and resource checks unchanged. The first
+completed failed Chromium/WebKit shards exposed these stale byte expectations.
+After correction, all 16 cases in those two files pass on each browser. This is
+separate correctness validation, with no timing added to the ordinary table.
 
 ## Ordinary CPU observations
 

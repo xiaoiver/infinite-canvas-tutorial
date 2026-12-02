@@ -112,8 +112,9 @@ for (const backend of ['core', 'ecs'])
     expect(edits.counts).toEqual({ geometryBuilds: 0, packedRows: 12 });
     expect(edits.result.visible).toBe(1000);
     expect(edits.result.native.drawcalls).toBe(407);
+    // ECS paint keeps unchanged Path/Polyline geometry out of these uploads.
     expect(edits.result.native.bufferBytes).toBe(
-      backend === 'core' ? 1456 : 8008,
+      backend === 'core' ? 1456 : 1312,
     );
     const before = await page.evaluate(() =>
       window.lifecycleProbes.resources(),
