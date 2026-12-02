@@ -9,12 +9,11 @@ export function documentValueEqual(a: unknown, b: unknown): boolean {
   if (keys.length !== Object.keys(b).length) return false;
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
-    if (!Object.prototype.hasOwnProperty.call(b, key)) return false;
-    // Most snapshot fields are unchanged primitives. Read once and recurse only
-    // when strict equality cannot decide; nested unversioned edits still compare.
-    const aValue = a[key];
-    const bValue = b[key];
-    if (aValue !== bValue && !documentValueEqual(aValue, bValue)) return false;
+    if (
+      !Object.prototype.hasOwnProperty.call(b, key) ||
+      !documentValueEqual(a[key], b[key])
+    )
+      return false;
   }
   return true;
 }
