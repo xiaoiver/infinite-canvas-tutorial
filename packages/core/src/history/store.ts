@@ -109,7 +109,7 @@ export class Snapshot {
     const clonedElements = new Map(this.elements);
     let previousIdsSeen = 0;
 
-    for (const [id, nextElement] of nextElements) {
+    nextElements.forEach((nextElement, id) => {
       const prevElement = this.elements.get(id);
       if (prevElement) previousIdsSeen++;
       // Keep Core's existing version-based eligibility and JSON cloning.
@@ -119,7 +119,7 @@ export class Snapshot {
       ) {
         clonedElements.set(id, deepClone(nextElement));
       }
-    }
+    });
     // Equal sizes do not prove equal keys. Scan omissions only if a previous
     // ID was not seen, keeping old order and the existing tombstone behavior.
     if (previousIdsSeen < this.elements.size) {

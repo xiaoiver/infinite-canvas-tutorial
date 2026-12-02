@@ -106,3 +106,22 @@ it('reuses reordered equivalent app state and preserves element ownership when z
     didAppStateChange: true,
   });
 });
+
+it('uses the incoming Map key while retaining clone ownership when a record uid differs', () => {
+  const live = node(7);
+  const previous = Snapshot.empty().maybeClone(
+    new Map([[99, live]]),
+    undefined,
+  );
+  live.versionNonce = 2;
+  live.attributes!.x = 55;
+  const next = previous.maybeClone(new Map([[99, live]]), undefined);
+  expect([...next.elements.keys()]).toEqual([99]);
+  expect(next.elements.get(99)).toMatchObject({
+    uid: 7,
+    attributes: { x: 55 },
+  });
+  expect(previous.elements.get(99).attributes.x).toBe(10);
+  live.attributes!.x = 90;
+  expect(next.elements.get(99).attributes.x).toBe(55);
+});

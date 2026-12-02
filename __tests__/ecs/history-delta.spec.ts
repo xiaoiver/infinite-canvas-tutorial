@@ -363,3 +363,25 @@ it('preserves old order and tombstone identity when reordered inputs also add an
   expect(next.elements.get('deleted')).toBe(previous.elements.get('deleted'));
   expect(next.meta.didElementsChange).toBe(true);
 });
+
+it('uses Map keys rather than record ids and owns nested unversioned edits', () => {
+  const live = rect({
+    id: 'record-id',
+    fills: [{ type: 'solid', value: 'red' }],
+  });
+  const previous = Snapshot.empty().maybeClone(
+    new Map([['map-key', live]]),
+    undefined,
+  );
+  (live.fills[0] as { value: string }).value = 'blue';
+  const next = previous.maybeClone(new Map([['map-key', live]]), undefined);
+  expect([...next.elements.keys()]).toEqual(['map-key']);
+  expect(next.elements.get('map-key').id).toBe('record-id');
+  expect(
+    (previous.elements.get('map-key') as RectSerializedNode).fills[0],
+  ).toMatchObject({ value: 'red' });
+  (live.fills[0] as { value: string }).value = 'green';
+  expect(
+    (next.elements.get('map-key') as RectSerializedNode).fills[0],
+  ).toMatchObject({ value: 'blue' });
+});
