@@ -26,6 +26,7 @@ export function summarizeCompletedDrag(capture) {
   assert.equal(c.retirement.ready, false);
   assert.equal(c.trustControlDocumentSame, true); assert.equal(c.legacyRejected, true);
   assert.equal(c.validation.length, 2); assert(c.validation.every((v) => v.errors.length === 0));
+  assert.equal(c.initial.webglError, 0); assert.equal(c.final.webglError, 0);
   assert.equal(c.initial.count, c.count * 2 + 1); assert.equal(c.final.count, c.initial.count);
   assert.deepEqual(c.initial.view, c.final.view);
   assert.equal(typeof c.target.id, 'string');

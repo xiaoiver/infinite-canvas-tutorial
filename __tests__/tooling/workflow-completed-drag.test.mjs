@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { summarizeCompletedDrag } from '../../scripts/workflow-completed-drag-tools.mjs';
 function sample(profiled = false) {
   const native = { bufferCreates: 0, bufferDeletes: 0, bufferAllocations: 0, drawcalls: 4, indices: 60, arrayVertices: 4, bufferUploads: 2, bufferBytes: 384, uniformUploads: 2, uniformBytes: 384 };
-  const initial = { count: 49, visible: { cards: 24, edges: 24 }, view: { x: 0, y: 0, zoom: 1 }, allocatedBufferBytes: 1000, resources: [] };
+  const initial = { webglError: 0, count: 49, visible: { cards: 24, edges: 24 }, view: { x: 0, y: 0, zoom: 1 }, allocatedBufferBytes: 1000, resources: [] };
   const origin = { position: { x: 0, y: 0 }, camera: initial.view, input: { isTrusted: true, pointerId: 1, clientX: 100, clientY: 100, buttons: 1 } };
   const progress = [...Array.from({ length: 10 }, (_, i) => i + 1), ...Array.from({ length: 10 }, (_, i) => 9 - i)];
   const steps = progress.map((p, i) => {

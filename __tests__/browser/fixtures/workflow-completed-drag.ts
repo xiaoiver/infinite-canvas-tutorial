@@ -70,6 +70,7 @@ export async function runCompletedWorkflowDrag(page: Page, options: {
     capture.origin = await page.evaluate(() => window.workflowBenchmark.completedDragOrigin());
     expect(capture.origin?.input.isTrusted).toBe(true);
     capture.initial = await page.evaluate(() => window.workflowBenchmark.state());
+    expect(capture.initial!.webglError).toBe(0);
     expect(capture.initial!.count).toBe(options.count * 2 + 1);
     expect(capture.initial!.visible.cards).toBeGreaterThan(0);
     expect(capture.initial!.visible.edges).toBeGreaterThan(0);
@@ -112,6 +113,7 @@ export async function runCompletedWorkflowDrag(page: Page, options: {
     await page.evaluate(() => window.workflowBenchmark.settleCompletedDrag());
     await page.evaluate(() => window.workflowBenchmark.profileCompletedDrag(false));
     capture.final = await page.evaluate(() => window.workflowBenchmark.state());
+    expect(capture.final!.webglError).toBe(0);
     expect(capture.final!.count).toBe(capture.initial!.count);
     expect(capture.final!.view).toEqual(capture.initial!.view);
     capture.validation.push(await page.evaluate(() => window.workflowBenchmark.checkInputErrors()));
