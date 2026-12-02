@@ -1,0 +1,82 @@
+ts-jest[config] (WARN) 
+    The "ts-jest" config option "isolatedModules" is deprecated and will be removed in v30.0.0. Please use "isolatedModules: true" in /workspace/scratch/4ac374cddc05/retain-sdf-buffers/tsconfig.json instead, see https://www.typescriptlang.org/tsconfig/#isolatedModules
+  
+FAIL __tests__/ecs/path-instances.spec.ts
+  ● releases each owned buffer once with program=false
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      15 |       draw.destroy();
+      16 |       draw.destroy();
+    > 17 |       expect(index.destroy).toHaveBeenCalledTimes(1);
+         |                             ^
+      18 |       expect(vertex.destroy).toHaveBeenCalledTimes(1);
+      19 |       expect(draw.indexBuffer).toBeUndefined();
+      20 |       expect(draw.vertexBuffers).toEqual([]);
+
+      at __tests__/contracts/owned-batch-geometry.ts:17:29
+
+FAIL __tests__/ecs/text-proxy.instances.spec.ts
+  ● releases geometry even if program creation never completes (instanced=true)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      123 |     draw.destroy();
+      124 |     gpu.buffers.forEach((buffer) =>
+    > 125 |       expect(buffer.destroy).toHaveBeenCalledTimes(1),
+          |                              ^
+      126 |     );
+      127 |     gpu.scope.dispose();
+      128 |   },
+
+      at __tests__/ecs/text-proxy.instances.spec.ts:125:30
+          at Array.forEach (<anonymous>)
+      at __tests__/ecs/text-proxy.instances.spec.ts:124:17
+
+  ● releases geometry even if program creation never completes (instanced=false)
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      123 |     draw.destroy();
+      124 |     gpu.buffers.forEach((buffer) =>
+    > 125 |       expect(buffer.destroy).toHaveBeenCalledTimes(1),
+          |                              ^
+      126 |     );
+      127 |     gpu.scope.dispose();
+      128 |   },
+
+      at __tests__/ecs/text-proxy.instances.spec.ts:125:30
+          at Array.forEach (<anonymous>)
+      at __tests__/ecs/text-proxy.instances.spec.ts:124:17
+
+  ● releases each owned buffer once with program=false
+
+    expect(jest.fn()).toHaveBeenCalledTimes(expected)
+
+    Expected number of calls: 1
+    Received number of calls: 2
+
+      15 |       draw.destroy();
+      16 |       draw.destroy();
+    > 17 |       expect(index.destroy).toHaveBeenCalledTimes(1);
+         |                             ^
+      18 |       expect(vertex.destroy).toHaveBeenCalledTimes(1);
+      19 |       expect(draw.indexBuffer).toBeUndefined();
+      20 |       expect(draw.vertexBuffers).toEqual([]);
+
+      at __tests__/contracts/owned-batch-geometry.ts:17:29
+
+Test Suites: 2 failed, 2 total
+Tests:       4 failed, 26 passed, 30 total
+Snapshots:   0 total
+Time:        2.02 s
+Ran all test suites within paths "__tests__/ecs/path-instances.spec.ts", "__tests__/ecs/text-proxy.instances.spec.ts".

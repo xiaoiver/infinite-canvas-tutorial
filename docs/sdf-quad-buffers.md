@@ -67,11 +67,11 @@ Workflow engine elapsed p50/p95, ms, using its existing nearest-rank percentile 
 
 ECS mixed/text-on and navigation were slower in these captures. One run cannot establish stable improvement or rule out a timing regression; allocation reduction must not be presented as smoother zooming. Pointer coalescing and the time-driven tour also change frame counts/visible work. Repeated, interleaved matched-source captures would be needed for a timing conclusion. Hardware rendering and long-session memory remain unmeasured.
 
-## Final ownership follow-up and exact-source recheck
+## First ownership follow-up and exact-source recheck
 
 Reviewing the unconditional ECS base cleanup exposed an interaction introduced by this PR: ImageBatch and StrokeBatch still had pre-program fallback cleanup, so a partially initialized owned index could be destroyed twice. The new shared Core/ECS batch ownership contract reproduced both ECS failures before the fix (log retained). Remove those redundant ECS branches; Core already delegates to its unconditional base owner and passes the same contract. No batching eligibility, active-frame update or draw path changes in this follow-up.
 
-Final renderer source is clean local `9a1034e69e1549ed0e96e11ade10d330b28414a8`, tree `e8d94f273349b37fcd2ae98b17e3a2abfd4bbdf1`; published source commit `b1a0919780333169638dfdf55c544ee70ab4d73c` has that identical tree. After final unit, browser and type checks, another complete mixed capture, complete Workflow capture and count-only probe ran serially on this clean source with the same frozen dependencies/browser. Raw `final-candidate-*` captures retain all data. The preceding source comparison and its worse cases are preserved above; this extra candidate run has no newly paired baseline and does not support a causal timing conclusion.
+That ownership-stage renderer source is clean local `9a1034e69e1549ed0e96e11ade10d330b28414a8`, tree `e8d94f273349b37fcd2ae98b17e3a2abfd4bbdf1`; published source commit `b1a0919780333169638dfdf55c544ee70ab4d73c` has that identical tree. After final unit, browser and type checks, another complete mixed capture, complete Workflow capture and count-only probe ran serially on this clean source with the same frozen dependencies/browser. Raw `final-candidate-*` captures retain all data. The preceding source comparison and its worse cases are preserved above; this extra candidate run has no newly paired baseline and does not support a causal timing conclusion.
 
 Resource results repeated: both backends' 20 full SDF resizes created zero buffers; warmed Core edits allocated zero and ECS text-on edits allocated 30 over three captured frames at SmoothPolyline/Mesh. Every rendered Workflow drag frame (20 ordinary and 20 profiled) created/deleted zero buffers and submitted four drawcalls. Visible counts, allocated bytes, resource lifetimes, final position and zero connection error retained their previous results.
 
@@ -96,6 +96,27 @@ Final Workflow p50/p95, ms (nearest-rank; drag includes drawn frames only):
 | Rendered drag / on    |     11.8 / 21.1 |
 
 The final drag and profiled-navigation observations are slower than the original baseline. Together with the first candidate's mixed results, these do not establish an overall timing improvement or rule out regression. The demonstrated benefit remains reduced allocation churn in the specified operations and correct resource ownership.
+
+## Complete subclass audit and final-source recheck
+
+A full audit of the drawcall inheritance tree found the same obsolete pre-program geometry cleanup in ECS PathInstances and TextProxy. Remove both remaining branches. The expanded contract reproduces these failures before fixing them; the existing TextProxy/PathInstances tests also detect duplicate releases. Their failing development log is retained. Core PathInstances already has a single owner and passes the shared contract; TextProxy is an existing ECS-only feature. Four ECS subclasses now delegate owned geometry retirement to the unconditional base, with no duplicated pre-program cleanup branches remaining.
+
+Final source is clean local `d4ae21cf57b64ff71da5cbfa352569d1a5f3f164`, tree `955f591ee283c4a4a91cb02596e5bf6bfa237eb6`; published source commit `9083bc5b5abf7f9795e96a176bf1bff00e0ae206` has that identical tree. Final focused units passed Core 101/101 and ECS 135/135, including 14 ownership cases across Core image/stroke/path pages and ECS image/stroke/path/proxy pages. Chromium 8/8 and WebKit 8/8 path/LOD cases passed, covering hysteresis, native picking/marquee, full/partial export, failed-export recovery, culling/reentry, empty paths and same-frame deletion. Lint and browser types passed.
+
+A further complete Workflow capture and public count-only probe ran serially on this clean final source. Raw `complete-candidate-*` captures preserve every frame and provenance field. Both backends again created zero buffers over 20 full SDF size updates; warmed Core edits created zero, and ECS text-on edits created 30 over three captured frames at SmoothPolyline/Mesh. Every rendered drag frame (20 ordinary/20 profiled) again created/deleted zero buffers and submitted four drawcalls. Endpoints, connection error and live resources matched earlier results. The last full mixed timing capture is the preceding ownership-stage source: this final follow-up changes only pre-program retirement branches and tests, with no active-frame geometry/render code changes. Its steady mixed allocation attribution was rechecked by the final count-only probe.
+
+Final-source Workflow p50/p95, ms (nearest-rank; drag includes drawn frames only):
+
+| Operation / profiling | Complete candidate |
+| --------------------- | -----------------: |
+| Overview / off        |         0.8 / 11.2 |
+| Navigation / off      |         5.2 / 40.9 |
+| Rendered drag / off   |         9.7 / 14.8 |
+| Overview / on         |          0.9 / 1.5 |
+| Navigation / on       |         4.3 / 55.3 |
+| Rendered drag / on    |         9.0 / 19.2 |
+
+All preceding results, including slower cases, remain available. This is not an interleaved timing study and no overall timing improvement is claimed. Across source stages, the reproducible result is elimination of the specified quad allocations and successful resource retirement.
 
 ## Validation and merge blocker
 
