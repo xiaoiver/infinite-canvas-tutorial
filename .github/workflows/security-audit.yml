@@ -18,7 +18,7 @@ jobs:
           version: 9.15.9
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Verify patched and upgraded dependencies
         run: node --test __tests__/tooling/security-patches.test.mjs __tests__/tooling/dependency-compat.test.mjs
