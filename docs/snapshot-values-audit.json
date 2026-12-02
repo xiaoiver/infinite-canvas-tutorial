@@ -1,0 +1,1359 @@
+{
+  "schema": 1,
+  "sourceLocal": "4d58081c4f8354a7fef0843414d158bb8b796980",
+  "sourcePublic": "9acfee0f247be39488d898ae93bf7ada858961df",
+  "tree": "f2556ab7d004e76e80b61e21bd03b9b291451b6e",
+  "captures": 2,
+  "replayProcesses": 6,
+  "measuredDurations": 3600,
+  "controlledReplayFailures": 0,
+  "inputFilesSha256": {
+    ".test-results/acquisition2400/snapshot-values-unchanged.json": "66615ded061b7a94742e4919f037fe3254b9850b5ab5ec8fefe51f0c5052c0fc",
+    ".test-results/acquisition2400/snapshot-values-edit.json": "56572156959938baf62cecefc44e8072387ecee2c625f77d47bc15b463196906"
+  },
+  "archivesSha256": {
+    "snapshot-values-inputs.jsonl.gz": "3d31f5e9c20fae54a55f576af05a121dd0dfa5e79ac026346849ff7b1b22f7b9",
+    "snapshot-values-results.jsonl.gz": "b84e7fecec4fc869ea8f3bc43a5650ab295afac55b2c917d125a3f4b0312ba26"
+  },
+  "cpu": {
+    "samples": 1902,
+    "sampledUs": 2337553,
+    "spanUs": 2338200,
+    "selfUs": {
+      "(idle)": 1543170,
+      "(program)": 281351,
+      "maybeCreateElementsSnapshot": 187131,
+      "documentValueEqual": 145579,
+      "maybeClone": 62688,
+      "arrayToMap": 31871,
+      "execute": 14273,
+      "": 13882,
+      "(garbage collector)": 9756,
+      "tick": 7431,
+      "getError": 3778,
+      "clear": 3326,
+      "innerSerialize": 3257,
+      "search": 3193,
+      "state": 2679,
+      "recordUnchanged": 2183,
+      "runQueries": 2174,
+      "getDescendants": 2171,
+      "now": 2155,
+      "hideLineMaskAndEndpointAnchors": 1249,
+      "validateShapes": 1187,
+      "get": 1159,
+      "intersects": 1105,
+      "sort": 1092,
+      "isTypedArray": 1084,
+      "has": 1082,
+      "fillRect": 1081,
+      "getOrCreateTracker": 1080,
+      "write": 1079,
+      "observeAppState": 1078,
+      "checkPointer": 1077,
+      "accessRecentlyDeletedData": 1076,
+      "clearRect": 1076
+    },
+    "inclusiveUs": {
+      "documentValueEqual": 145579,
+      "maybeCreateElementsSnapshot": 331632,
+      "maybeClone": 395398,
+      "record": 427269,
+      "execute": 472330
+    },
+    "snapshotMs": {
+      "p50": 3.2000000001862645,
+      "p95": 4
+    },
+    "frameMs": {
+      "p50": 3.8999999994412065,
+      "p95": 4.7000000001862645
+    }
+  },
+  "summaries": [
+    {
+      "run": 1,
+      "kind": "unchanged",
+      "eligibility": {
+        "records": 4801,
+        "ownVersion": 49,
+        "finiteVersion": 49,
+        "ownVersionNonce": 49,
+        "finiteVersionNonce": 49,
+        "sameRootReference": 0,
+        "changedWithEqualNonce": 0
+      },
+      "inputSha256": "66615ded061b7a94742e4919f037fe3254b9850b5ab5ec8fefe51f0c5052c0fc",
+      "cases": [
+        {
+          "name": "captured-unchanged",
+          "expectedChangedIds": [],
+          "mutation": null,
+          "totals": {
+            "calls": 72162,
+            "identityHits": 55359,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 33606,
+            "enumeratedKeys": 134722,
+            "ownChecks": 67361,
+            "missingOwn": 0
+          },
+          "timings": [
+            {
+              "type": "all",
+              "records": 4801,
+              "mismatches": 0,
+              "p50": 23.432082999999693,
+              "p95": 29.39354000000003
+            },
+            {
+              "type": "path",
+              "records": 2400,
+              "mismatches": 0,
+              "p50": 13.518111000000317,
+              "p95": 15.948881999999685
+            },
+            {
+              "type": "rect",
+              "records": 2401,
+              "mismatches": 0,
+              "p50": 9.789968999999473,
+              "p95": 13.487335000000712
+            }
+          ]
+        },
+        {
+          "name": "constructed-unversioned-nested-edit",
+          "expectedChangedIds": ["edge-0-0"],
+          "mutation": {
+            "id": "edge-0-0",
+            "path": ["strokes", 0, "value"],
+            "sameLiveReference": true,
+            "versionUnchanged": true,
+            "nonceUnchanged": true
+          },
+          "totals": {
+            "calls": 72152,
+            "identityHits": 55348,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 33606,
+            "enumeratedKeys": 134722,
+            "ownChecks": 67351,
+            "missingOwn": 0
+          },
+          "timings": [
+            {
+              "type": "all",
+              "records": 4801,
+              "mismatches": 1,
+              "p50": 24.229362000000037,
+              "p95": 30.985521999999037
+            },
+            {
+              "type": "path",
+              "records": 2400,
+              "mismatches": 1,
+              "p50": 12.852649999998903,
+              "p95": 13.985931999999593
+            },
+            {
+              "type": "rect",
+              "records": 2401,
+              "mismatches": 0,
+              "p50": 9.85113900000033,
+              "p95": 11.007508000000598
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 1,
+      "kind": "edit",
+      "eligibility": {
+        "records": 4801,
+        "ownVersion": 49,
+        "finiteVersion": 49,
+        "ownVersionNonce": 49,
+        "finiteVersionNonce": 49,
+        "sameRootReference": 0,
+        "changedWithEqualNonce": 0
+      },
+      "inputSha256": "56572156959938baf62cecefc44e8072387ecee2c625f77d47bc15b463196906",
+      "cases": [
+        {
+          "name": "captured-programmatic-edit",
+          "expectedChangedIds": ["node-0-2"],
+          "mutation": null,
+          "totals": {
+            "calls": 72150,
+            "identityHits": 55348,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 33602,
+            "enumeratedKeys": 134716,
+            "ownChecks": 67349,
+            "missingOwn": 0
+          },
+          "timings": [
+            {
+              "type": "all",
+              "records": 4801,
+              "mismatches": 1,
+              "p50": 23.82283099999995,
+              "p95": 27.646826000000146
+            },
+            {
+              "type": "path",
+              "records": 2400,
+              "mismatches": 0,
+              "p50": 12.818497999999636,
+              "p95": 16.383694000000105
+            },
+            {
+              "type": "rect",
+              "records": 2401,
+              "mismatches": 1,
+              "p50": 9.850537999999688,
+              "p95": 10.944142000000284
+            }
+          ]
+        },
+        {
+          "name": "constructed-unversioned-nested-edit",
+          "expectedChangedIds": ["edge-0-0"],
+          "mutation": {
+            "id": "edge-0-0",
+            "path": ["strokes", 0, "value"],
+            "sameLiveReference": true,
+            "versionUnchanged": true,
+            "nonceUnchanged": true
+          },
+          "totals": {
+            "calls": 72152,
+            "identityHits": 55348,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 33606,
+            "enumeratedKeys": 134722,
+            "ownChecks": 67351,
+            "missingOwn": 0
+          },
+          "timings": [
+            {
+              "type": "all",
+              "records": 4801,
+              "mismatches": 1,
+              "p50": 23.92721800000072,
+              "p95": 27.425944000000527
+            },
+            {
+              "type": "path",
+              "records": 2400,
+              "mismatches": 1,
+              "p50": 12.84534800000074,
+              "p95": 14.985953999999765
+            },
+            {
+              "type": "rect",
+              "records": 2401,
+              "mismatches": 0,
+              "p50": 9.706351000000723,
+              "p95": 13.102584000000206
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "kind": "unchanged",
+      "eligibility": {
+        "records": 4801,
+        "ownVersion": 49,
+        "finiteVersion": 49,
+        "ownVersionNonce": 49,
+        "finiteVersionNonce": 49,
+        "sameRootReference": 0,
+        "changedWithEqualNonce": 0
+      },
+      "inputSha256": "66615ded061b7a94742e4919f037fe3254b9850b5ab5ec8fefe51f0c5052c0fc",
+      "cases": [
+        {
+          "name": "captured-unchanged",
+          "expectedChangedIds": [],
+          "mutation": null,
+          "totals": {
+            "calls": 72162,
+            "identityHits": 55359,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 33606,
+            "enumeratedKeys": 134722,
+            "ownChecks": 67361,
+            "missingOwn": 0
+          },
+          "timings": [
+            {
+              "type": "all",
+              "records": 4801,
+              "mismatches": 0,
+              "p50": 24.116793000000143,
+              "p95": 27.300866999999926
+            },
+            {
+              "type": "path",
+              "records": 2400,
+              "mismatches": 0,
+              "p50": 13.215343999999277,
+              "p95": 15.199816000000283
+            },
+            {
+              "type": "rect",
+              "records": 2401,
+              "mismatches": 0,
+              "p50": 8.962172999999893,
+              "p95": 11.018992999999682
+            }
+          ]
+        },
+        {
+          "name": "constructed-unversioned-nested-edit",
+          "expectedChangedIds": ["edge-0-0"],
+          "mutation": {
+            "id": "edge-0-0",
+            "path": ["strokes", 0, "value"],
+            "sameLiveReference": true,
+            "versionUnchanged": true,
+            "nonceUnchanged": true
+          },
+          "totals": {
+            "calls": 72152,
+            "identityHits": 55348,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 33606,
+            "enumeratedKeys": 134722,
+            "ownChecks": 67351,
+            "missingOwn": 0
+          },
+          "timings": [
+            {
+              "type": "all",
+              "records": 4801,
+              "mismatches": 1,
+              "p50": 21.533481000000393,
+              "p95": 25.5110339999992
+            },
+            {
+              "type": "path",
+              "records": 2400,
+              "mismatches": 1,
+              "p50": 12.449753999999302,
+              "p95": 13.898659999998927
+            },
+            {
+              "type": "rect",
+              "records": 2401,
+              "mismatches": 0,
+              "p50": 9.062626000000819,
+              "p95": 9.840323000000353
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "kind": "edit",
+      "eligibility": {
+        "records": 4801,
+        "ownVersion": 49,
+        "finiteVersion": 49,
+        "ownVersionNonce": 49,
+        "finiteVersionNonce": 49,
+        "sameRootReference": 0,
+        "changedWithEqualNonce": 0
+      },
+      "inputSha256": "56572156959938baf62cecefc44e8072387ecee2c625f77d47bc15b463196906",
+      "cases": [
+        {
+          "name": "captured-programmatic-edit",
+          "expectedChangedIds": ["node-0-2"],
+          "mutation": null,
+          "totals": {
+            "calls": 72150,
+            "identityHits": 55348,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 33602,
+            "enumeratedKeys": 134716,
+            "ownChecks": 67349,
+            "missingOwn": 0
+          },
+          "timings": [
+            {
+              "type": "all",
+              "records": 4801,
+              "mismatches": 1,
+              "p50": 23.020062000000053,
+              "p95": 26.42483799999991
+            },
+            {
+              "type": "path",
+              "records": 2400,
+              "mismatches": 0,
+              "p50": 14.872062999999798,
+              "p95": 20.839006999999583
+            },
+            {
+              "type": "rect",
+              "records": 2401,
+              "mismatches": 1,
+              "p50": 9.453000999999858,
+              "p95": 11.115779000000657
+            }
+          ]
+        },
+        {
+          "name": "constructed-unversioned-nested-edit",
+          "expectedChangedIds": ["edge-0-0"],
+          "mutation": {
+            "id": "edge-0-0",
+            "path": ["strokes", 0, "value"],
+            "sameLiveReference": true,
+            "versionUnchanged": true,
+            "nonceUnchanged": true
+          },
+          "totals": {
+            "calls": 72152,
+            "identityHits": 55348,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 33606,
+            "enumeratedKeys": 134722,
+            "ownChecks": 67351,
+            "missingOwn": 0
+          },
+          "timings": [
+            {
+              "type": "all",
+              "records": 4801,
+              "mismatches": 1,
+              "p50": 23.188216000000466,
+              "p95": 27.175326000000496
+            },
+            {
+              "type": "path",
+              "records": 2400,
+              "mismatches": 1,
+              "p50": 12.664795999999114,
+              "p95": 14.894776999999522
+            },
+            {
+              "type": "rect",
+              "records": 2401,
+              "mismatches": 0,
+              "p50": 10.07533599999988,
+              "p95": 12.861141999999745
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "kind": "unchanged",
+      "eligibility": {
+        "records": 4801,
+        "ownVersion": 49,
+        "finiteVersion": 49,
+        "ownVersionNonce": 49,
+        "finiteVersionNonce": 49,
+        "sameRootReference": 0,
+        "changedWithEqualNonce": 0
+      },
+      "inputSha256": "66615ded061b7a94742e4919f037fe3254b9850b5ab5ec8fefe51f0c5052c0fc",
+      "cases": [
+        {
+          "name": "captured-unchanged",
+          "expectedChangedIds": [],
+          "mutation": null,
+          "totals": {
+            "calls": 72162,
+            "identityHits": 55359,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 33606,
+            "enumeratedKeys": 134722,
+            "ownChecks": 67361,
+            "missingOwn": 0
+          },
+          "timings": [
+            {
+              "type": "all",
+              "records": 4801,
+              "mismatches": 0,
+              "p50": 24.127868000000035,
+              "p95": 33.086487000000034
+            },
+            {
+              "type": "path",
+              "records": 2400,
+              "mismatches": 0,
+              "p50": 13.273501000000579,
+              "p95": 15.20692599999984
+            },
+            {
+              "type": "rect",
+              "records": 2401,
+              "mismatches": 0,
+              "p50": 9.726442000000134,
+              "p95": 11.530252999999902
+            }
+          ]
+        },
+        {
+          "name": "constructed-unversioned-nested-edit",
+          "expectedChangedIds": ["edge-0-0"],
+          "mutation": {
+            "id": "edge-0-0",
+            "path": ["strokes", 0, "value"],
+            "sameLiveReference": true,
+            "versionUnchanged": true,
+            "nonceUnchanged": true
+          },
+          "totals": {
+            "calls": 72152,
+            "identityHits": 55348,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 33606,
+            "enumeratedKeys": 134722,
+            "ownChecks": 67351,
+            "missingOwn": 0
+          },
+          "timings": [
+            {
+              "type": "all",
+              "records": 4801,
+              "mismatches": 1,
+              "p50": 23.074625000001106,
+              "p95": 24.3252739999989
+            },
+            {
+              "type": "path",
+              "records": 2400,
+              "mismatches": 1,
+              "p50": 12.674321000000418,
+              "p95": 13.882386000001134
+            },
+            {
+              "type": "rect",
+              "records": 2401,
+              "mismatches": 0,
+              "p50": 9.576086999999461,
+              "p95": 10.553610000000845
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "kind": "edit",
+      "eligibility": {
+        "records": 4801,
+        "ownVersion": 49,
+        "finiteVersion": 49,
+        "ownVersionNonce": 49,
+        "finiteVersionNonce": 49,
+        "sameRootReference": 0,
+        "changedWithEqualNonce": 0
+      },
+      "inputSha256": "56572156959938baf62cecefc44e8072387ecee2c625f77d47bc15b463196906",
+      "cases": [
+        {
+          "name": "captured-programmatic-edit",
+          "expectedChangedIds": ["node-0-2"],
+          "mutation": null,
+          "totals": {
+            "calls": 72150,
+            "identityHits": 55348,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 33602,
+            "enumeratedKeys": 134716,
+            "ownChecks": 67349,
+            "missingOwn": 0
+          },
+          "timings": [
+            {
+              "type": "all",
+              "records": 4801,
+              "mismatches": 1,
+              "p50": 24.59539100000029,
+              "p95": 27.841235999999753
+            },
+            {
+              "type": "path",
+              "records": 2400,
+              "mismatches": 0,
+              "p50": 13.71940099999938,
+              "p95": 15.651735000000372
+            },
+            {
+              "type": "rect",
+              "records": 2401,
+              "mismatches": 1,
+              "p50": 9.81404400000065,
+              "p95": 11.216991999999664
+            }
+          ]
+        },
+        {
+          "name": "constructed-unversioned-nested-edit",
+          "expectedChangedIds": ["edge-0-0"],
+          "mutation": {
+            "id": "edge-0-0",
+            "path": ["strokes", 0, "value"],
+            "sameLiveReference": true,
+            "versionUnchanged": true,
+            "nonceUnchanged": true
+          },
+          "totals": {
+            "calls": 72152,
+            "identityHits": 55348,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 33606,
+            "enumeratedKeys": 134722,
+            "ownChecks": 67351,
+            "missingOwn": 0
+          },
+          "timings": [
+            {
+              "type": "all",
+              "records": 4801,
+              "mismatches": 1,
+              "p50": 23.612144000000626,
+              "p95": 27.7164300000004
+            },
+            {
+              "type": "path",
+              "records": 2400,
+              "mismatches": 1,
+              "p50": 13.122393999999986,
+              "p95": 16.829623999999967
+            },
+            {
+              "type": "rect",
+              "records": 2401,
+              "mismatches": 0,
+              "p50": 9.411809999999605,
+              "p95": 10.996100999998816
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "structural": [
+    {
+      "kind": "unchanged",
+      "types": [
+        {
+          "type": "path",
+          "totals": {
+            "calls": 40872,
+            "identityHits": 31272,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 19200,
+            "enumeratedKeys": 76944,
+            "ownChecks": 38472,
+            "missingOwn": 0
+          },
+          "fields": [
+            {
+              "field": "strokes",
+              "calls": 9600,
+              "identityHits": 4800,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 9600,
+              "enumeratedKeys": 14400,
+              "ownChecks": 7200,
+              "missingOwn": 0
+            },
+            {
+              "field": "$root",
+              "calls": 2400,
+              "identityHits": 0,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 4800,
+              "enumeratedKeys": 62544,
+              "ownChecks": 31272,
+              "missingOwn": 0
+            },
+            {
+              "field": "id",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "type",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "d",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "zIndex",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "fills",
+              "calls": 2400,
+              "identityHits": 0,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 4800,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "strokeWidth",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "strokeLinecap",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "editable",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "x",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "y",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "width",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "height",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "version",
+              "calls": 24,
+              "identityHits": 24,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "versionNonce",
+              "calls": 24,
+              "identityHits": 24,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "updated",
+              "calls": 24,
+              "identityHits": 24,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "totals": {
+            "calls": 31290,
+            "identityHits": 24087,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 14406,
+            "enumeratedKeys": 57778,
+            "ownChecks": 28889,
+            "missingOwn": 0
+          },
+          "fields": [
+            {
+              "field": "fills",
+              "calls": 9604,
+              "identityHits": 4802,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 9604,
+              "enumeratedKeys": 14406,
+              "ownChecks": 7203,
+              "missingOwn": 0
+            },
+            {
+              "field": "$root",
+              "calls": 2401,
+              "identityHits": 0,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 4802,
+              "enumeratedKeys": 43372,
+              "ownChecks": 21686,
+              "missingOwn": 0
+            },
+            {
+              "field": "id",
+              "calls": 2401,
+              "identityHits": 2401,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "type",
+              "calls": 2401,
+              "identityHits": 2401,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "x",
+              "calls": 2401,
+              "identityHits": 2401,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "y",
+              "calls": 2401,
+              "identityHits": 2401,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "width",
+              "calls": 2401,
+              "identityHits": 2401,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "height",
+              "calls": 2401,
+              "identityHits": 2401,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "zIndex",
+              "calls": 2401,
+              "identityHits": 2401,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "editable",
+              "calls": 2401,
+              "identityHits": 2401,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "version",
+              "calls": 25,
+              "identityHits": 25,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "versionNonce",
+              "calls": 25,
+              "identityHits": 25,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "updated",
+              "calls": 25,
+              "identityHits": 25,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "visibility",
+              "calls": 1,
+              "identityHits": 1,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "cornerRadius",
+              "calls": 1,
+              "identityHits": 1,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "edit",
+      "types": [
+        {
+          "type": "path",
+          "totals": {
+            "calls": 40872,
+            "identityHits": 31272,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 19200,
+            "enumeratedKeys": 76944,
+            "ownChecks": 38472,
+            "missingOwn": 0
+          },
+          "fields": [
+            {
+              "field": "strokes",
+              "calls": 9600,
+              "identityHits": 4800,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 9600,
+              "enumeratedKeys": 14400,
+              "ownChecks": 7200,
+              "missingOwn": 0
+            },
+            {
+              "field": "$root",
+              "calls": 2400,
+              "identityHits": 0,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 4800,
+              "enumeratedKeys": 62544,
+              "ownChecks": 31272,
+              "missingOwn": 0
+            },
+            {
+              "field": "id",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "type",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "d",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "zIndex",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "fills",
+              "calls": 2400,
+              "identityHits": 0,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 4800,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "strokeWidth",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "strokeLinecap",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "editable",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "x",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "y",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "width",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "height",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "version",
+              "calls": 24,
+              "identityHits": 24,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "versionNonce",
+              "calls": 24,
+              "identityHits": 24,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "updated",
+              "calls": 24,
+              "identityHits": 24,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "totals": {
+            "calls": 31278,
+            "identityHits": 24076,
+            "objectIdentityHits": 0,
+            "keyEnumerations": 14402,
+            "enumeratedKeys": 57772,
+            "ownChecks": 28877,
+            "missingOwn": 0
+          },
+          "fields": [
+            {
+              "field": "fills",
+              "calls": 9600,
+              "identityHits": 4800,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 9600,
+              "enumeratedKeys": 14400,
+              "ownChecks": 7200,
+              "missingOwn": 0
+            },
+            {
+              "field": "$root",
+              "calls": 2401,
+              "identityHits": 0,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 4802,
+              "enumeratedKeys": 43372,
+              "ownChecks": 21677,
+              "missingOwn": 0
+            },
+            {
+              "field": "id",
+              "calls": 2401,
+              "identityHits": 2401,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "type",
+              "calls": 2401,
+              "identityHits": 2401,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "x",
+              "calls": 2401,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "y",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "width",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "height",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "zIndex",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "editable",
+              "calls": 2400,
+              "identityHits": 2400,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "version",
+              "calls": 24,
+              "identityHits": 24,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "versionNonce",
+              "calls": 24,
+              "identityHits": 24,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "updated",
+              "calls": 24,
+              "identityHits": 24,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "visibility",
+              "calls": 1,
+              "identityHits": 1,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            },
+            {
+              "field": "cornerRadius",
+              "calls": 1,
+              "identityHits": 1,
+              "objectIdentityHits": 0,
+              "keyEnumerations": 0,
+              "enumeratedKeys": 0,
+              "ownChecks": 0,
+              "missingOwn": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

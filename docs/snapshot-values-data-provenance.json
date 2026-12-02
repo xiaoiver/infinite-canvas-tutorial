@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "classification": "Generated public repository demo fixtures; no private user canvas data",
+  "sourceCommit": "9acfee0f247be39488d898ae93bf7ada858961df",
+  "producer": "makeGraph(2400) in examples/workflow-canvas/graph.ts; card images painted by examples/workflow-canvas/cards.ts",
+  "isolation": "Fresh Playwright browser.newPage contexts, loopback-only Vite fixture, no storageState or personal browser profile, no document/image uploads or account sign-in",
+  "verifiedInputs": {
+    "files": 2,
+    "mapsPerFile": 2,
+    "recordsPerMap": 4801,
+    "stringLeavesPerFile": 48010,
+    "unexpectedStringValues": 0,
+    "allowedRecordIds": "node-<integer>-<integer>, edge-<integer>-<integer>, selection",
+    "allowedStringValues": [
+      "record IDs",
+      "rect/path/image/solid/round/hidden/visible",
+      "numeric SVG path data",
+      "CSS hexadecimal colors",
+      "blob:http://127.0.0.1:4181/<generated-UUID>"
+    ],
+    "rootFields": [
+      "id",
+      "type",
+      "d",
+      "zIndex",
+      "fills",
+      "strokes",
+      "strokeWidth",
+      "strokeLinecap",
+      "editable",
+      "x",
+      "y",
+      "width",
+      "height",
+      "version",
+      "versionNonce",
+      "updated",
+      "visibility",
+      "cornerRadius"
+    ]
+  },
+  "verifiedCpuProfile": {
+    "distinctSourceUrls": 25,
+    "nonLoopbackSourceUrls": 0
+  },
+  "sourceLinks": [
+    "https://github.com/xiaoiver/infinite-canvas-tutorial/blob/9acfee0f247be39488d898ae93bf7ada858961df/scripts/workflow-snapshot-values.bench.spec.ts",
+    "https://github.com/xiaoiver/infinite-canvas-tutorial/blob/9acfee0f247be39488d898ae93bf7ada858961df/examples/workflow-canvas/playwright.config.ts",
+    "https://github.com/xiaoiver/infinite-canvas-tutorial/blob/9acfee0f247be39488d898ae93bf7ada858961df/examples/workflow-canvas/graph.ts",
+    "https://github.com/xiaoiver/infinite-canvas-tutorial/blob/9acfee0f247be39488d898ae93bf7ada858961df/examples/workflow-canvas/cards.ts"
+  ],
+  "publicationScope": "The raw inputs consist of generated geometry/style values and ephemeral loopback blob URL strings. Results contain generated-workload timings, code stack samples, source hashes and local test logs. No user documents, imported images, messages, contacts, authentication headers, cookies or credentials are used by this acquisition.",
+  "supplementalCredentialPatternMatches": {
+    "githubToken": false,
+    "apiKey": false,
+    "authorizationHeader": false,
+    "privateKey": false
+  }
+}
