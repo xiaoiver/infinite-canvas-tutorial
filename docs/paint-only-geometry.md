@@ -1,0 +1,171 @@
+# Paint-only geometry update experiment
+
+**Keep this change in draft.** Buffer churn is reduced, but ordinary ECS full-path
+CPU p50 and p95 are worse in both paired captures. This is not an established
+frame-time improvement, and timing regression cannot be ruled out. The
+experimental-on results also move in both directions. Do not merge this as a
+proven CPU or zoom-smoothness optimization.
+
+## Behavior and scope
+
+Complete ECS node updates used to write unchanged Stroke, Transform, Path and
+Polyline values. Becsy tracks component writes, so those no-op writes wake
+geometry derivation and render preparation even when only a paint changed.
+
+The candidate compares live component values before writing. Stroke numbers,
+line endpoints and transforms are compared at their actual float32 storage
+precision, including authored decimals. Path data and tessellator changes remain
+explicit. String-form polyline coordinates are parsed and compared by value;
+non-string input keeps the conservative write path. No document-version cache or
+mutable-array identity shortcut is introduced.
+
+Stroke color synchronization changes only its variable binding and dash cap;
+it does not copy the current component's borrowed vectors back through another
+component binding. Inheritance still resolves from the final scene, and original
+wire data, empty overrides, variable bindings, undo/redo and real geometry changes
+retain their behavior. Rough geometry refresh, Brush and VectorNetwork paths keep
+their existing behavior. Material and batch-eligibility updates remain active.
+
+Core's ordinary paint setters already preserve these geometry buffers. Its
+production code is unchanged; the same new browser contract runs against both
+backends. Four cases per browser cover Core/ECS with switches off/on, zero screen
+Mesh/SmoothPolyline rebuilds, zero buffer replacement for solid paint edits,
+changed/restored pixels, real line-width changes, exact raster-export restoration
+and full teardown. Full-precision export drawcalls are measured outside the pure
+screen-paint counter window, because their asynchronous geometry is intentional.
+No LOD default or export precision changes.
+
+## Qualified workload
+
+[Raw captures and manifest](./paint-only-geometry-captures/manifest.json) retain
+all 48 ordinary operation rows from four serial runs: baseline 1, candidate 1,
+baseline 2, candidate 2. Every row has 15 warmups and 30 measured frames; none was
+selected or excluded based on its result. The initial aborted dirty-tree pilot
+contains zero completed rows and is retained separately.
+
+This is the stock [mixed-renderer benchmark](./mixed-renderer-benchmark.md):
+1,000 actually visible objects, 200 of each primitive, grouped order, 200 text
+labels, 10 proportional color edits per frame. Off preserves normal rendering;
+on enables Core Path instancing, or ECS Path instancing plus text/polyline LOD.
+It does not enable the additional text-batching control used by some earlier
+reports. Thus this table must not be compared directly with a text-only LOD or
+text-batching cohort. The 2,400-node Workflow example was not benchmarked here.
+
+Both worktrees use the same frozen dependency lock SHA-256:
+`133a00d18580e4acdd9599ca1f2e0117691d00c8e96d9186b479f9a852f422cd`.
+
+-   Baseline: `ef9670b94621cc168e5c6863f7457119faec253f`, tree
+    `9bc58817d43b48fb961a9686eafca1e31892610a` (security fix #773).
+-   Candidate local capture commit: `98a1ac5cd14b98f650e454177df13e3ea4117210`.
+    Its published source equivalent is
+    [`7508b050a876e1aa27e9150dce3355be0757ceb6`](https://github.com/xiaoiver/infinite-canvas-tutorial/commit/7508b050a876e1aa27e9150dce3355be0757ceb6),
+    with the identical tree `cc59219169b0eeea3ffda41b64dd4bff03d6994c`.
+-   All ordinary captures report a clean working tree. No source edits or other
+    local tests ran during timing. Later commits only add this report and captures.
+
+Node 24.22.3, Chromium 149 with SwiftShader, DPR 1 and a 960 × 640 canvas were used.
+The raw files record CPU/environment details, setup time, all CPU/native samples
+and resource counts. Core measures mutation plus `Canvas.render`; ECS measures
+`world.execute` with its queued edit and systems. Neither boundary includes an
+animation-frame wait or GPU completion. They cannot rank the two backends.
+Percentiles use sorted samples at `floor(n × p)`.
+
+## Measured native work
+
+Both repeats have the same native counts below. Creates and deletes are per
+edited frame. Submitted array vertices are 4 in every cohort.
+
+| Backend / mode | Creates/deletes before → after | Drawcalls | Indices | Subdata uploads before → after | Uploaded bytes before → after |
+| -------------- | ------------------------------ | --------: | ------: | ------------------------------ | ----------------------------- |
+| Core off       | 0/0 → 0/0                      |       603 | 395,280 | 11 → 11                        | 1,456 → 1,456                 |
+| Core on        | 0/0 → 0/0                      |       503 | 395,280 | 11 → 11                        | 1,392 → 1,392                 |
+| ECS off        | 18/18 → 8/8                    |       602 | 395,280 | 27 → 17                        | 9,208 → 2,512                 |
+| ECS on         | 6/6 → 0/0                      |       304 |  45,000 | 16 → 10                        | 14,576 → 13,856               |
+
+Visibility, primitive distribution, proxy counts, drawcalls, submitted geometry,
+all live resource counts and requested live buffer storage are unchanged within
+each cohort. There is **no reduction in resident buffer storage**:
+
+| Backend / mode | Live buffer bytes | Main buffers / textures | Auxiliary buffers / textures |
+| -------------- | ----------------: | ----------------------- | ---------------------------- |
+| Core off       |         1,931,220 | 2,411 / 62              | Included in startup baseline |
+| Core on        |         1,902,712 | 2,110 / 62              | Included in startup baseline |
+| ECS off        |         2,206,188 | 2,607 / 263             | 1 / 5                        |
+| ECS on         |           418,976 | 1,313 / 7               | 1 / 5                        |
+
+Texture storage and driver memory are not inferred from these object counts.
+Every successful run verifies teardown: Core returns to its exact startup
+fallback baseline; ECS releases every native resource, including the export device.
+
+## Ordinary CPU observations
+
+Each cell is p50 / p95 in milliseconds. The worse cases are retained.
+
+| Backend / mode | Baseline 1  | Candidate 1 | Baseline 2  | Candidate 2 |
+| -------------- | ----------- | ----------- | ----------- | ----------- |
+| Core off       | 6.4 / 11.8  | 5.8 / 11.5  | 6.7 / 14.4  | 5.8 / 11.2  |
+| Core on        | 6.4 / 10.7  | 7.9 / 12.9  | 7.7 / 14.2  | 5.6 / 10.8  |
+| ECS off        | 20.8 / 28.3 | 22.7 / 30.6 | 19.1 / 30.9 | 22.0 / 36.2 |
+| ECS on         | 19.8 / 24.8 | 13.0 / 15.9 | 16.2 / 22.4 | 18.2 / 25.7 |
+
+The allocation reduction is repeatable; an overall CPU improvement is not. The
+unchanged Core controls also vary. These results do not identify the cause of
+the ECS full-path regression and do not justify a speedup factor, hardware FPS
+claim or smoother zoom claim.
+
+## Separate diagnostics and next decision
+
+Two **instrumented diagnostic** captures are retained separately and never mixed
+with the ordinary timing table. Their mean exclusive phase times are:
+
+| ECS off phase | Baseline ms | Candidate ms |
+| ------------- | ----------: | -----------: |
+| batch.submit  |      13.330 |       11.793 |
+| batch.plan    |       4.157 |        4.163 |
+| edit.apply    |       2.543 |        2.693 |
+| derive.text   |       0.813 |        0.533 |
+| derive.bounds |       0.370 |        0.133 |
+
+Instrumented CPU p50/p95 was 22.6/34.9 → 20.4/31.2 ms. This different observation
+cannot override the two ordinary full-path regressions: wrappers add overhead
+and this is one diagnostic pair. It locates substantial work in batch submission
+and planning; it does not prove which change caused the ordinary difference.
+
+A subsequent count-only stack probe observes four edit frames (two warmups plus
+two samples): 72 baseline creates, versus 32 candidate creates. The baseline
+sources are SmoothPolyline (6/frame), Mesh (4/frame) and SDFText (8/frame); every
+remaining candidate allocation comes from `SDFText.createGeometry` (8/frame).
+Probe CPU times are invalid as performance evidence. Methods are restored before
+teardown.
+
+Keep this candidate draft while investigating the full-path CPU result. The
+next target should be qualified batch-plan/submission work and full-text buffer
+reuse, checking Core and ECS together, instead of assuming fewer allocations
+are sufficient evidence of faster interaction.
+
+## Reproduce and validation
+
+Use pnpm 9.15.9 with the frozen lockfile. Run captures serially from clean commits:
+
+```sh
+MIXED_BENCH_COUNTS=1000 MIXED_BENCH_LAYOUTS=grouped MIXED_BENCH_OUTPUT=.test-results/paint-run.json pnpm bench:mixed-renderers
+```
+
+For the independent diagnostic, copy the exact retained runner/config into the
+ignored result directory, then run it. Its output is explicitly marked diagnostic:
+
+```sh
+mkdir -p .test-results
+cp docs/paint-only-geometry-captures/diagnostic-runner.spec.ts.txt .test-results/paint-phase-probe.spec.ts
+cp docs/paint-only-geometry-captures/diagnostic-config.ts.txt .test-results/playwright.paint-phase-probe.config.ts
+PAINT_PHASE_OUTPUT=.test-results/paint-profile.json pnpm exec playwright test -c .test-results/playwright.paint-phase-probe.config.ts
+```
+
+Local validation: 160/160 related ECS history/property/rough/batch/point tests;
+242/242 tooling tests; Chromium 4/4 and WebKit 4/4 new shared cases; browser,
+benchmark and Workflow typechecks; full repository ESLint and normal commit hooks.
+The local unit run reused the matching cached canvas 3.1.0 binding. Browser
+runs used cached binaries and skipped host-requirement preflight only; no case
+or assertion was skipped. Full native Core/ECS and React 18/19 packed-package,
+browser and site checks remain for exact-head CI. Functional CI success alone
+must not remove the performance qualification above.

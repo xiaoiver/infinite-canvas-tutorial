@@ -1,0 +1,13 @@
+[WebServer] (node:29) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:54) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+{"event":"setup-start","backend":"core","count":1000,"layout":"grouped","enabled":false,"textCap":200}
+[WebServer] The file does not exist at "/workspace/scratch/4ac374cddc05/paint-only-stroke-sync/node_modules/.vite/text-lod/deps/chunk-AV2CF5LS.js?v=8a6ef1c2" which is in the optimize deps directory. The dependency might be incompatible with the dep optimizer. Try adding it to `optimizeDeps.exclude`.
+{"event":"browser-console-error","text":"Failed to load resource: the server responded with a status of 404 (Not Found)"}
+{"event":"setup-complete","backend":"core","count":1000,"layout":"grouped","enabled":false,"setupWallMs":368}
+{"event":"operation-start","backend":"core","count":1000,"layout":"grouped","enabled":false,"operation":"pan"}
