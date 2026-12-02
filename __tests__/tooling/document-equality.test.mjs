@@ -215,3 +215,33 @@ test('Core preserves fallback getter reads and propagates custom comparator erro
     (e) => e === failure,
   );
 });
+
+
+test('ECS reads matching primitive/shared values once and keeps later membership checks live', () => {
+  for (const value of [undefined, null, false, 0, -0, '', 'same', {}, [], NaN]) {
+    const calls = [];
+    const a = {
+      get value() {
+        calls.push('a');
+        return value;
+      },
+    };
+    const b = {
+      get value() {
+        calls.push('b');
+        return value;
+      },
+    };
+    assert.equal(equal(a, b), !Number.isNaN(value));
+    assert.deepEqual(calls, ['a', 'b']);
+  }
+  const b = { first: 1, later: undefined };
+  const a = {
+    get first() {
+      delete b.later;
+      return 1;
+    },
+    later: undefined,
+  };
+  assert.equal(equal(a, b), false);
+});

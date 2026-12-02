@@ -1,0 +1,642 @@
+{
+  "schema": 1,
+  "workflowStateParity": true,
+  "workflowPositions": [
+    {
+      "name": "01-baseline-workflow.json",
+      "profiled": false,
+      "position": {
+        "x": 17440,
+        "y": 9068
+      },
+      "visible": {
+        "cards": 36,
+        "edges": 30,
+        "other": 0
+      }
+    },
+    {
+      "name": "01-baseline-workflow.json",
+      "profiled": true,
+      "position": {
+        "x": 17440,
+        "y": 9068
+      },
+      "visible": {
+        "cards": 36,
+        "edges": 30,
+        "other": 0
+      }
+    },
+    {
+      "name": "02-candidate-workflow.json",
+      "profiled": false,
+      "position": {
+        "x": 17440,
+        "y": 9068
+      },
+      "visible": {
+        "cards": 36,
+        "edges": 30,
+        "other": 0
+      }
+    },
+    {
+      "name": "02-candidate-workflow.json",
+      "profiled": true,
+      "position": {
+        "x": 17440,
+        "y": 9068
+      },
+      "visible": {
+        "cards": 36,
+        "edges": 30,
+        "other": 0
+      }
+    },
+    {
+      "name": "03-candidate-workflow.json",
+      "profiled": false,
+      "position": {
+        "x": 17440,
+        "y": 9068
+      },
+      "visible": {
+        "cards": 36,
+        "edges": 30,
+        "other": 0
+      }
+    },
+    {
+      "name": "03-candidate-workflow.json",
+      "profiled": true,
+      "position": {
+        "x": 17440,
+        "y": 9068
+      },
+      "visible": {
+        "cards": 36,
+        "edges": 30,
+        "other": 0
+      }
+    },
+    {
+      "name": "04-baseline-workflow.json",
+      "profiled": false,
+      "position": {
+        "x": 17440,
+        "y": 9068
+      },
+      "visible": {
+        "cards": 36,
+        "edges": 30,
+        "other": 0
+      }
+    },
+    {
+      "name": "04-baseline-workflow.json",
+      "profiled": true,
+      "position": {
+        "x": 17440,
+        "y": 9068
+      },
+      "visible": {
+        "cards": 36,
+        "edges": 30,
+        "other": 0
+      }
+    },
+    {
+      "name": "05-baseline-workflow.json",
+      "profiled": false,
+      "position": {
+        "x": 17440,
+        "y": 9068
+      },
+      "visible": {
+        "cards": 36,
+        "edges": 30,
+        "other": 0
+      }
+    },
+    {
+      "name": "05-baseline-workflow.json",
+      "profiled": true,
+      "position": {
+        "x": 17440,
+        "y": 9068
+      },
+      "visible": {
+        "cards": 36,
+        "edges": 30,
+        "other": 0
+      }
+    },
+    {
+      "name": "06-candidate-workflow.json",
+      "profiled": false,
+      "position": {
+        "x": 17440,
+        "y": 9068
+      },
+      "visible": {
+        "cards": 36,
+        "edges": 30,
+        "other": 0
+      }
+    },
+    {
+      "name": "06-candidate-workflow.json",
+      "profiled": true,
+      "position": {
+        "x": 17440,
+        "y": 9068
+      },
+      "visible": {
+        "cards": 36,
+        "edges": 30,
+        "other": 0
+      }
+    }
+  ],
+  "workflowRenderedNativeRanges": {
+    "bufferCreates": [0],
+    "bufferDeletes": [0],
+    "bufferAllocations": [0],
+    "drawcalls": [4],
+    "indices": [12912, 12942],
+    "arrayVertices": [4],
+    "bufferUploads": [2, 5],
+    "bufferBytes": [384, 61376, 61520],
+    "uniformUploads": [2],
+    "uniformBytes": [384]
+  },
+  "mixedEveryFrameNativeResourceParity": true,
+  "mixed": [
+    {
+      "backend": "core",
+      "mode": "off",
+      "native": {
+        "bufferCreates": 0,
+        "bufferDeletes": 0,
+        "bufferAllocations": 0,
+        "drawcalls": 603,
+        "indices": 395280,
+        "arrayVertices": 4,
+        "bufferUploads": 11,
+        "bufferBytes": 1456,
+        "uniformUploads": 7,
+        "uniformBytes": 944
+      },
+      "allocatedBufferBytes": 1931220,
+      "resources": [
+        {
+          "side": "glyph-atlas",
+          "live": {
+            "Buffer": 2411,
+            "Texture": 62,
+            "Program": 5,
+            "Shader": 10,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 5
+          }
+        }
+      ]
+    },
+    {
+      "backend": "core",
+      "mode": "on",
+      "native": {
+        "bufferCreates": 0,
+        "bufferDeletes": 0,
+        "bufferAllocations": 0,
+        "drawcalls": 407,
+        "indices": 395280,
+        "arrayVertices": 4,
+        "bufferUploads": 11,
+        "bufferBytes": 1456,
+        "uniformUploads": 7,
+        "uniformBytes": 944
+      },
+      "allocatedBufferBytes": 1893724,
+      "resources": [
+        {
+          "side": "glyph-atlas",
+          "live": {
+            "Buffer": 1627,
+            "Texture": 9,
+            "Program": 5,
+            "Shader": 10,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 5
+          }
+        }
+      ]
+    },
+    {
+      "backend": "ecs",
+      "mode": "off",
+      "native": {
+        "bufferCreates": 8,
+        "bufferDeletes": 8,
+        "bufferAllocations": 8,
+        "drawcalls": 602,
+        "indices": 395280,
+        "arrayVertices": 4,
+        "bufferUploads": 17,
+        "bufferBytes": 2512,
+        "uniformUploads": 5,
+        "uniformBytes": 800
+      },
+      "allocatedBufferBytes": 2206188,
+      "resources": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "glyph-atlas",
+          "live": {
+            "Buffer": 2607,
+            "Texture": 263,
+            "Program": 5,
+            "Shader": 10,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 5
+          }
+        }
+      ]
+    },
+    {
+      "backend": "ecs",
+      "mode": "on",
+      "native": {
+        "bufferCreates": 0,
+        "bufferDeletes": 0,
+        "bufferAllocations": 0,
+        "drawcalls": 407,
+        "indices": 395280,
+        "arrayVertices": 4,
+        "bufferUploads": 9,
+        "bufferBytes": 1312,
+        "uniformUploads": 5,
+        "uniformBytes": 800
+      },
+      "allocatedBufferBytes": 2159388,
+      "resources": [
+        {
+          "side": "offscreen",
+          "live": {
+            "Buffer": 1,
+            "Texture": 5,
+            "Program": 0,
+            "Shader": 0,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 0
+          }
+        },
+        {
+          "side": "glyph-atlas",
+          "live": {
+            "Buffer": 1632,
+            "Texture": 209,
+            "Program": 5,
+            "Shader": 10,
+            "Framebuffer": 6,
+            "Renderbuffer": 0,
+            "VertexArray": 5
+          }
+        }
+      ]
+    }
+  ],
+  "syntheticWorkloadSha256": "13ebc4ee59ecc1967b3afdca2924a1fb689df2072cdd5280247b6f422d3c924b",
+  "summary": {
+    "workflow": [
+      {
+        "name": "01-baseline-workflow",
+        "ordinaryFrames": 34,
+        "ordinaryP50": 8.600000000093132,
+        "ordinaryP95": 16.09999999962747,
+        "profiledFrames": 35,
+        "profiledP50": 10.5,
+        "profiledP95": 26.09999999962747,
+        "snapshotExclusiveMsPerCall": 6.085714285794113,
+        "ordinaryRenderedFrames": 20,
+        "ordinaryRenderedP50": 10.600000000093132,
+        "ordinaryRenderedP95": 16.09999999962747,
+        "historyCounts": {
+          "history.elements": 21,
+          "history.mapCopy": 21,
+          "history.clone": 81
+        }
+      },
+      {
+        "name": "02-candidate-workflow",
+        "ordinaryFrames": 22,
+        "ordinaryP50": 10.5,
+        "ordinaryP95": 16.100000000093132,
+        "profiledFrames": 24,
+        "profiledP50": 9.200000000186265,
+        "profiledP95": 19.5,
+        "snapshotExclusiveMsPerCall": 4.890476190418537,
+        "ordinaryRenderedFrames": 20,
+        "ordinaryRenderedP50": 11.199999999720603,
+        "ordinaryRenderedP95": 16.100000000093132,
+        "historyCounts": {
+          "history.elements": 21,
+          "history.mapCopy": 21,
+          "history.clone": 81
+        }
+      },
+      {
+        "name": "03-candidate-workflow",
+        "ordinaryFrames": 22,
+        "ordinaryP50": 8.700000000186265,
+        "ordinaryP95": 17.899999999906868,
+        "profiledFrames": 37,
+        "profiledP50": 8.900000000372529,
+        "profiledP95": 20.199999999720603,
+        "snapshotExclusiveMsPerCall": 6.1142857143034535,
+        "ordinaryRenderedFrames": 20,
+        "ordinaryRenderedP50": 8.799999999813735,
+        "ordinaryRenderedP95": 17.899999999906868,
+        "historyCounts": {
+          "history.elements": 21,
+          "history.mapCopy": 21,
+          "history.clone": 81
+        }
+      },
+      {
+        "name": "04-baseline-workflow",
+        "ordinaryFrames": 33,
+        "ordinaryP50": 8.200000000186265,
+        "ordinaryP95": 17.800000000279397,
+        "profiledFrames": 22,
+        "profiledP50": 8.600000000093132,
+        "profiledP95": 17.40000000037253,
+        "snapshotExclusiveMsPerCall": 5.00476190492156,
+        "ordinaryRenderedFrames": 20,
+        "ordinaryRenderedP50": 10.799999999813735,
+        "ordinaryRenderedP95": 17.800000000279397,
+        "historyCounts": {
+          "history.elements": 21,
+          "history.mapCopy": 21,
+          "history.clone": 81
+        }
+      },
+      {
+        "name": "05-baseline-workflow",
+        "ordinaryFrames": 26,
+        "ordinaryP50": 11,
+        "ordinaryP95": 16.799999999813735,
+        "profiledFrames": 35,
+        "profiledP50": 8.5,
+        "profiledP95": 16.700000000186265,
+        "snapshotExclusiveMsPerCall": 4.738095238073064,
+        "ordinaryRenderedFrames": 20,
+        "ordinaryRenderedP50": 12.099999999627471,
+        "ordinaryRenderedP95": 16.799999999813735,
+        "historyCounts": {
+          "history.elements": 21,
+          "history.mapCopy": 21,
+          "history.clone": 81
+        }
+      },
+      {
+        "name": "06-candidate-workflow",
+        "ordinaryFrames": 26,
+        "ordinaryP50": 11.700000000186265,
+        "ordinaryP95": 17.399999999906868,
+        "profiledFrames": 23,
+        "profiledP50": 11.399999999906868,
+        "profiledP95": 20,
+        "snapshotExclusiveMsPerCall": 5.880952380885858,
+        "ordinaryRenderedFrames": 21,
+        "ordinaryRenderedP50": 12.100000000093132,
+        "ordinaryRenderedP95": 17.399999999906868,
+        "historyCounts": {
+          "history.elements": 21,
+          "history.mapCopy": 21,
+          "history.clone": 81
+        }
+      }
+    ],
+    "mixed": [
+      {
+        "name": "07-baseline-mixed",
+        "backend": "core",
+        "mode": "off",
+        "ordinaryP50": 6.5,
+        "ordinaryP95": 15,
+        "profiledP50": 6.899999999906868,
+        "profiledP95": 13.299999999813735,
+        "snapshotExclusiveMsPerCall": null
+      },
+      {
+        "name": "07-baseline-mixed",
+        "backend": "core",
+        "mode": "on",
+        "ordinaryP50": 6.7000000001862645,
+        "ordinaryP95": 10.100000000093132,
+        "profiledP50": 6.399999999906868,
+        "profiledP95": 12.600000000093132,
+        "snapshotExclusiveMsPerCall": null
+      },
+      {
+        "name": "07-baseline-mixed",
+        "backend": "ecs",
+        "mode": "off",
+        "ordinaryP50": 18.600000000093132,
+        "ordinaryP95": 30.700000000186265,
+        "profiledP50": 21.399999999906868,
+        "profiledP95": 28.299999999813735,
+        "snapshotExclusiveMsPerCall": 1.4066666667970518
+      },
+      {
+        "name": "07-baseline-mixed",
+        "backend": "ecs",
+        "mode": "on",
+        "ordinaryP50": 18.5,
+        "ordinaryP95": 24.700000000186265,
+        "profiledP50": 17.40000000037253,
+        "profiledP95": 31.59999999962747,
+        "snapshotExclusiveMsPerCall": 1.62333333332402
+      },
+      {
+        "name": "08-candidate-mixed",
+        "backend": "core",
+        "mode": "off",
+        "ordinaryP50": 5,
+        "ordinaryP95": 10,
+        "profiledP50": 5.800000000279397,
+        "profiledP95": 10.399999999906868,
+        "snapshotExclusiveMsPerCall": null
+      },
+      {
+        "name": "08-candidate-mixed",
+        "backend": "core",
+        "mode": "on",
+        "ordinaryP50": 6.899999999906868,
+        "ordinaryP95": 10.400000000372529,
+        "profiledP50": 7.600000000093132,
+        "profiledP95": 11.399999999906868,
+        "snapshotExclusiveMsPerCall": null
+      },
+      {
+        "name": "08-candidate-mixed",
+        "backend": "ecs",
+        "mode": "off",
+        "ordinaryP50": 20.5,
+        "ordinaryP95": 25.800000000279397,
+        "profiledP50": 20.59999999962747,
+        "profiledP95": 30.5,
+        "snapshotExclusiveMsPerCall": 1.3633333333302289
+      },
+      {
+        "name": "08-candidate-mixed",
+        "backend": "ecs",
+        "mode": "on",
+        "ordinaryP50": 21.200000000186265,
+        "ordinaryP95": 35.8000000002794,
+        "profiledP50": 19.100000000093132,
+        "profiledP95": 30.700000000186265,
+        "snapshotExclusiveMsPerCall": 1.393333333187426
+      }
+    ],
+    "micro": [
+      {
+        "name": "comparator-1",
+        "cases": [
+          {
+            "name": "unchanged",
+            "p50": 5.870049999999992,
+            "p95": 6.571623000000045
+          },
+          {
+            "name": "reordered-keys",
+            "p50": 5.934075000000121,
+            "p95": 6.506403999999748
+          },
+          {
+            "name": "unversioned-nested-edit",
+            "p50": 5.838550999999825,
+            "p95": 6.784482000000025
+          }
+        ]
+      },
+      {
+        "name": "comparator-2",
+        "cases": [
+          {
+            "name": "unchanged",
+            "p50": 5.60918700000002,
+            "p95": 6.091762000000017
+          },
+          {
+            "name": "reordered-keys",
+            "p50": 5.797218999999814,
+            "p95": 6.499323999999888
+          },
+          {
+            "name": "unversioned-nested-edit",
+            "p50": 5.872843000000103,
+            "p95": 6.795790000000125
+          }
+        ]
+      },
+      {
+        "name": "comparator-3",
+        "cases": [
+          {
+            "name": "unchanged",
+            "p50": 6.484952000000021,
+            "p95": 8.990054999999984
+          },
+          {
+            "name": "reordered-keys",
+            "p50": 6.175728000000163,
+            "p95": 8.470934999999827
+          },
+          {
+            "name": "unversioned-nested-edit",
+            "p50": 5.758090000000266,
+            "p95": 6.917351999999937
+          }
+        ]
+      },
+      {
+        "name": "comparator-4",
+        "cases": [
+          {
+            "name": "unchanged",
+            "p50": 6.347805999999991,
+            "p95": 7.602238999999827
+          },
+          {
+            "name": "reordered-keys",
+            "p50": 6.64966000000004,
+            "p95": 12.686928999999964
+          },
+          {
+            "name": "unversioned-nested-edit",
+            "p50": 6.357809999999972,
+            "p95": 7.544564000000264
+          }
+        ]
+      },
+      {
+        "name": "comparator-5",
+        "cases": [
+          {
+            "name": "unchanged",
+            "p50": 6.483658999999989,
+            "p95": 7.679094000000077
+          },
+          {
+            "name": "reordered-keys",
+            "p50": 6.985541999999896,
+            "p95": 8.13106300000004
+          },
+          {
+            "name": "unversioned-nested-edit",
+            "p50": 7.058070999999927,
+            "p95": 8.205555000000004
+          }
+        ]
+      },
+      {
+        "name": "comparator-6",
+        "cases": [
+          {
+            "name": "unchanged",
+            "p50": 5.576536999999917,
+            "p95": 7.123200999999995
+          },
+          {
+            "name": "reordered-keys",
+            "p50": 5.769807000000128,
+            "p95": 6.475278000000117
+          },
+          {
+            "name": "unversioned-nested-edit",
+            "p50": 5.891730999999709,
+            "p95": 7.873487999999725
+          }
+        ]
+      }
+    ]
+  }
+}
