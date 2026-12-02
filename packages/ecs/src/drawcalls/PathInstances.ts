@@ -310,11 +310,6 @@ export class PathInstances extends Mesh {
       this.bindings?.destroy();
       this.bindings = undefined;
     }
-    if (!this.program) {
-      this.indexBuffer?.destroy();
-      this.vertexBuffers.forEach((b) => b.destroy());
-      this.vertexBuffers = [];
-    }
     super.destroy();
     this.#rows = new WeakMap();
     this.#points = undefined;

@@ -167,3 +167,8 @@ it('creates complete device state and privately releases page bindings', () => {
   gpu.scope.dispose();
   expect(bindings.destroy).toHaveBeenCalledTimes(1);
 });
+
+import { ownedBatchGeometryContract } from '../contracts/owned-batch-geometry';
+ownedBatchGeometryContract(
+  () => new TextProxy(null, null, null, null, true, 0, null),
+);

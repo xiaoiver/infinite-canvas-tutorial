@@ -38,6 +38,8 @@ const strokeAlignmentMap = {
 } as const;
 
 export class SDF extends Drawcall {
+  // Wireframe expansion replaces the base vertex stream; only plain quads survive.
+  #quadIsReusable = false;
   override get canUpdateGeometryRows() {
     return (
       this.instanced &&
@@ -101,25 +103,47 @@ export class SDF extends Drawcall {
   }
 
   createGeometry(): void {
-    this.indexBufferData = new Uint32Array([0, 1, 2, 0, 2, 3]);
-    if (this.indexBuffer) {
-      this.indexBuffer.destroy();
+    if (this.destroyed) return;
+    if (
+      !this.#quadIsReusable ||
+      this.useWireframe ||
+      !this.indexBuffer ||
+      !this.vertexBuffers[0]
+    ) {
+      this.#quadIsReusable = false;
+      const indexData = new Uint32Array([0, 1, 2, 0, 2, 3]);
+      const vertexData = new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]);
+      // Publish the pair only after both allocations succeed. A failed rebuild
+      // leaves the previous geometry live and releases the temporary index.
+      const nextIndex = this.device.createBuffer({
+        viewOrSize: indexData,
+        usage: BufferUsage.INDEX,
+        hint: BufferFrequencyHint.STATIC,
+      });
+      let nextVertex: Buffer;
+      try {
+        nextVertex = this.device.createBuffer({
+          viewOrSize: vertexData,
+          usage: BufferUsage.VERTEX,
+          hint: BufferFrequencyHint.STATIC,
+        });
+      } catch (error) {
+        nextIndex.destroy();
+        throw error;
+      }
+      const previousIndex = this.indexBuffer;
+      const previousVertex = this.vertexBuffers[0];
+      this.indexBufferData = indexData;
+      this.vertexBufferDatas[0] = vertexData;
+      this.indexBuffer = nextIndex;
+      this.vertexBuffers[0] = nextVertex;
+      this.#quadIsReusable = !this.useWireframe;
+      try {
+        previousIndex?.destroy();
+      } finally {
+        previousVertex?.destroy();
+      }
     }
-    this.indexBuffer = this.device.createBuffer({
-      viewOrSize: this.indexBufferData,
-      usage: BufferUsage.INDEX,
-      hint: BufferFrequencyHint.STATIC,
-    });
-
-    this.vertexBufferDatas[0] = new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]);
-    if (this.vertexBuffers[0]) {
-      this.vertexBuffers[0].destroy();
-    }
-    this.vertexBuffers[0] = this.device.createBuffer({
-      viewOrSize: this.vertexBufferDatas[0],
-      usage: BufferUsage.VERTEX,
-      hint: BufferFrequencyHint.STATIC,
-    });
 
     if (this.instanced) {
       if (this.vertexBuffers[1]) {
@@ -490,14 +514,14 @@ export class SDF extends Drawcall {
   }
 
   destroy(): void {
+    if (this.destroyed) return;
     this.releaseFillTexture();
     this.#attributes?.dispose();
     this.#matrices?.dispose();
     this.#attributes = this.#matrices = undefined;
     super.destroy();
-    if (this.program) {
-      this.#uniformBuffer?.destroy();
-    }
+    this.#uniformBuffer?.destroy();
+    this.#uniformBuffer = undefined;
   }
 
   private instanceDepthChanged(shape: Shape, index: number) {

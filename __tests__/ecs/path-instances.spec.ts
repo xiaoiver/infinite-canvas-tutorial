@@ -207,3 +207,8 @@ it('observes live stroke, effect, fill and matrix edits without caching eligibil
   data.get(Stroke).width = 2;
   expect(PathInstances.batchKey(entity)).toBeNull();
 });
+
+import { ownedBatchGeometryContract } from '../contracts/owned-batch-geometry';
+ownedBatchGeometryContract(
+  () => new PathInstances(null, null, null, null, true, 0, null),
+);

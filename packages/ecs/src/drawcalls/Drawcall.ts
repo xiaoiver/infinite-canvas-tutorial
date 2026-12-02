@@ -236,16 +236,18 @@ export abstract class Drawcall {
   }
 
   destroy() {
+    if (this.destroyed) return;
     this.dirtyInstances.clear();
     this.objectUniforms.clear();
     this.uniformColors.clear();
-    if (this.program) {
-      this.indexBuffer?.destroy();
-      this.vertexBuffers.forEach((buffer) => buffer.destroy());
-      this.vertexBuffers = [];
-      this.vertexBufferDatas = [];
-      this.vertexBufferDescriptors = [];
-    }
+    this.indexBuffer?.destroy();
+    this.indexBuffer = undefined;
+    this.vertexBuffers.forEach((buffer) => buffer.destroy());
+    this.vertexBuffers = [];
+    this.vertexBufferDatas = [];
+    this.vertexBufferDescriptors = [];
+    this.barycentricBuffer?.destroy();
+    this.barycentricBuffer = undefined;
     this.#readback?.destroy();
     this.#readback = null;
     this.destroyFullPostProcessingChain();
@@ -573,11 +575,13 @@ export abstract class Drawcall {
       }
     }
 
+    const previousBarycentric = this.barycentricBuffer;
     this.barycentricBuffer = this.device.createBuffer({
       viewOrSize: barycentricBufferData,
       usage: BufferUsage.VERTEX,
       hint: BufferFrequencyHint.DYNAMIC,
     });
+    previousBarycentric?.destroy();
 
     if (this.indexBuffer) {
       this.indexBuffer.destroy();

@@ -355,3 +355,8 @@ orderedBatchPagesContract('ECS image', () => {
     dispose: () => batch.destroy(),
   };
 });
+
+import { ownedBatchGeometryContract } from '../contracts/owned-batch-geometry';
+ownedBatchGeometryContract(
+  () => new ImageBatch(null, null, null, null, false, 0, null),
+);

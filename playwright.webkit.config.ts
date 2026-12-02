@@ -33,6 +33,7 @@ export default defineConfig({
     'glyph-sharing.spec.ts',
     'text-batching.spec.ts',
     'sdf-packing.spec.ts',
+    'sdf-quad.spec.ts',
     'path-instancing-demo.spec.ts',
     'mixed-renderer.spec.ts',
     'paint-only-geometry.spec.ts',
