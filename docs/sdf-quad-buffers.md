@@ -1,0 +1,80 @@
+# Retain SDF quad buffers in Core and ECS
+
+SDF uses a fixed six-index/four-vertex unit quad. Core rebuilt both GPU buffers on every geometry rebuild; ECS retained them for instanced pages but rebuilt them for full drawcalls. Keep the plain quad CPU/GPU pair for the drawcall lifetime. Instance stream capacity, row packing, materials, ordering, document data and LOD eligibility remain unchanged.
+
+Wireframe expands the vertex stream, so entering, rebuilding and leaving wireframe still rebuild geometry. Allocate a new pair before publishing it; if vertex allocation fails, release the temporary index and retain the previous owned pair. Retired SDF drawcalls cannot recreate geometry. Both backends release uniforms idempotently; ECS now also releases owned geometry after program initialization fails and retires old barycentric buffers on replacement/destroy, matching Core. Both backends retain the previous barycentric buffer if its replacement allocation fails.
+
+## Reproduction and provenance
+
+Baseline is merged #771, `47a7710c66cdb9cf36c368c6b383662320893c36` (tree `d916d0b1064b4f337ac99bdb40e5324f7dce5de1`). Timed candidate is clean local `13ea271ff6555c93203de4a5c0ff234f2e69b996`, tree `8502cc9a5af30778e69d8c9f14e4d029721b0e70`; published source commit `e521500dbbabea6670b9e916081eb7f119c90a4e` has that identical tree. The report commit adds only the count-only harness, its typecheck entry, documentation and raw captures.
+
+Each checkout independently installed the identical frozen lockfile (SHA-256 `9f0fc1e8308a2c33892672d9121b72d335e1d32aa747f58769875fdeb3680de6`). Node 24.22.3, pnpm 9.15.9, Playwright 1.61.1 and Chromium 149.0.7827.55 on Linux SwiftShader were identical. Vite source aliases/dependency links remained rooted in each checkout. Existing mixed/Workflow benchmark scripts and fixtures were byte-identical. No other local test, install or edit ran during timed capture.
+
+One complete timed capture per source/workload ran serially: baseline mixed, candidate mixed, candidate Workflow, baseline Workflow. These are resource comparisons and single-run timing observations, not evidence of a stable overall timing gain. Keep profiled/unprofiled boundaries separate. Core synchronous render and ECS asynchronous engine elapsed differ; neither measures physical GPU completion, presentation, hardware FPS or end-to-end input latency.
+
+```bash
+BENCH_SNAPSHOT_PHASES=1 EDIT_PHASES_BENCH_OUTPUT=.test-results/mixed.json pnpm bench:edit-phases
+BENCH_SNAPSHOT_PHASES=1 WORKFLOW_BENCH_IMAGES=1 WORKFLOW_BENCH_OUTPUT=.test-results/workflow.json pnpm bench:workflow
+node scripts/commit-phase-report.mjs .test-results/mixed.json .test-results/mixed-report.json
+node scripts/commit-phase-report.mjs .test-results/workflow.json .test-results/workflow-report.json
+SDF_QUAD_EXPECT_REUSE=1 pnpm exec playwright test -c playwright.sdf-quad-probe.config.ts
+```
+
+The count-only probe records native allocation stacks, so all CPU fields in its returned fixture state must be ignored. It warms with `measure('edit', 2, 15)`, captures three additional edit frames (one warmup/two samples), disables solid batching, then performs 20 distinct first-rectangle size updates. Run the same probe against the baseline with `SDF_QUAD_EXPECT_REUSE=0`. For an old checkout, copy the script into its ignored `.test-results/` directory and use an ignored config extending `../playwright.edit-phases-bench.config`, with `testDir:'.'`, the script's testMatch, and `webServer.cwd:'..'`. This preserves baseline source and dependency resolution. Candidate count probes ran after timed capture with only harness/typecheck additions dirty; renderer files were unchanged.
+
+[All raw captures](./sdf-quad-captures/) preserve each parsed result with its role, kind and original input hash. Extract each JSONL record's `data` to recover the input structure. Timed inputs passed the existing report tool. Two diagnostic pilots are retained: 100 objects (only one edited rectangle, insufficient for allocation attribution), then 1,000 without a separate prewarm (includes first text-page construction). Final `probe` captures separate steady edits from those cold allocations. A wrong local config working directory and a rejected zero-warmup parameter failed before final diagnostic capture; both logs are retained. No timed capture failed or was discarded.
+
+## Actual resource results
+
+Twenty full SDF rectangle size updates at 1,000 visible primitives created **40 buffers in baseline and zero in candidate, in both Core and ECS**. Baseline stacks identify SDF.createGeometry. Live resource counts stayed constant across updates and teardown passed. This is a bounded resize result, not a claim that every edit benefits.
+
+The mixed workload edits ten of 1,000 visible primitives per frame, 200 of each type, LOD off, 15 warmups/30 samples. Native work stayed the same in both sources:
+
+| Backend / text batching | Drawcalls | Indices / array vertices | Buffer creates/deletes per edited frame | Allocated buffer bytes |
+| ----------------------- | --------: | -----------------------: | --------------------------------------: | ---------------------: |
+| Core / off              |       603 |              395,280 / 4 |                                   0 / 0 |              1,931,220 |
+| Core / on               |       407 |              395,280 / 4 |                                   0 / 0 |              1,893,724 |
+| ECS / off               |       602 |              395,280 / 4 |                                 18 / 18 |              2,206,188 |
+| ECS / on                |       407 |              395,280 / 4 |                                 10 / 10 |              2,159,388 |
+
+The final warmed count-only probe confirms the ten remaining ECS buffers/frame with text batching enabled: six allocations in SmoothPolyline.createGeometry and four in Mesh.createGeometry. Core recorded zero. This is separate from the SDF quad path; changing the quad does not reduce these mixed-paint allocations. No claim is made here about the text-batching-off difference's exact attribution.
+
+Workflow retained 2,400 cards/2,400 edges in a 4,801-record document, 1,525,468 buffer bytes, 68 main buffers/14 textures and an auxiliary buffer/five textures. Focused dragging retained 36 cards/30 edges, 82,388 buffer bytes, 14 main buffers/14 textures plus the same auxiliary resources. Each rendered drag frame retained four drawcalls, 12,912 or 12,942 indices and four array vertices. Buffer creates/deletes changed from **2/2 to 0/0** in both ordinary and profiled drags. Ordinary drag had 20 rendered baseline frames and 21 candidate frames; profiled drag had 20 in each. All ended at `{x:17440,y:9068}` with zero connection error.
+
+Typical rendered-drag buffer uploads changed from seven to five; uploaded bytes from 61,432/61,576 to 61,376/61,520, the 56-byte fixed quad. One candidate ordinary drag frame uploaded only 384 bytes; raw per-frame counters are retained rather than assuming identical upload payloads. Live buffer counts/bytes do not grow. Overview idle still submits zero drawcalls. Navigation still performs visibility-driven resource changes; no zero-allocation navigation claim is made.
+
+## CPU observations, including worse cases
+
+Mixed unprofiled engine/render elapsed p50/p95, ms:
+
+| Backend / text batching |    Baseline |   Candidate |
+| ----------------------- | ----------: | ----------: |
+| Core / off              |  6.1 / 17.8 |  6.2 / 12.6 |
+| Core / on               |  7.1 / 11.4 |  6.6 / 10.8 |
+| ECS / off               | 22.4 / 30.5 | 20.9 / 28.8 |
+| ECS / on                | 20.2 / 32.5 | 23.6 / 40.9 |
+
+Workflow engine elapsed p50/p95, ms. Drag rows here include only frames that submitted drawing; all-frame data, cold transitions, camera settlement and phase timings remain in raw captures.
+
+| Operation / profiling |    Baseline |   Candidate |
+| --------------------- | ----------: | ----------: |
+| Overview / off        |   0.7 / 4.7 |   0.8 / 1.4 |
+| Navigation / off      |  5.5 / 49.1 |  6.3 / 57.0 |
+| Rendered drag / off   | 11.8 / 59.3 |  9.9 / 14.4 |
+| Overview / on         |   0.7 / 0.9 |   0.7 / 0.9 |
+| Navigation / on       |  4.7 / 59.1 |  5.9 / 60.4 |
+| Rendered drag / on    | 11.0 / 33.3 | 10.5 / 18.6 |
+
+ECS mixed/text-on and navigation were slower in these captures. One run cannot establish stable improvement or rule out a timing regression; allocation reduction must not be presented as smoother zooming. Pointer coalescing and the time-driven tour also change frame counts/visible work. Repeated, interleaved matched-source captures would be needed for a timing conclusion. Hardware rendering and long-session memory remain unmeasured.
+
+## Validation and merge blocker
+
+-   Core SDF unit tests: 20/20; ECS SDF: 13/13, including shared plain/instanced ownership, wireframe transitions, pair/barycentric allocation failures, program/pipeline failure cleanup, repeated destroy and queued work after retirement.
+-   ECS renderer/3D/image-pool/cache lifecycle: 57/57. Local Jest used the cached matching canvas@3.1.0 native binding through a local mapper; assertions and candidate source imports remained enabled. Full native-GL suites are left to exact-head CI.
+-   Tooling: 233/233. Repository lint and browser, mixed benchmark and Workflow typechecks passed; final probe has its own included typecheck entry. Normal source commit hooks passed.
+-   Chromium: 14/14 and WebKit: 8/8 relevant pixel/export/row/depth/profile/lifecycle combinations. After the final barycentric failure fix, the two full-SDF pixel/export/retirement cases passed again on each browser. Local WebKit bypassed host preflight only, with no case/assertion skips.
+-   Four complete timed captures and both final count-only source probes passed. Pixels and full raster export also matched after returning through batched/full paths in browser regressions.
+-   #771's publish and Vercel production workflows succeeded. Published English/Chinese Workflow smoke passed 2/2: initialization, zoom, 120-node scale, theme/state preservation and standalone entry. The local managed proxy/certificate override was used for this live check.
+-   **Dependency audit fails on the unchanged base and current lockfile:** five high/three moderate findings across ws, tar and minimatch. This was confirmed in the [postmerge master audit](https://github.com/xiaoiver/infinite-canvas-tutorial/actions/runs/46791049381/job/143153283777) and local pnpm audit. No dependency, lockfile or audit exception is changed here. This needs a separate compatibility-checked security fix before merging; it is not suppressed by the rendering PR.
+
+After that blocker, the measured next rendering candidate is paint-only geometry rebuilding in ECS SmoothPolyline/Mesh, evaluated alongside Core's corresponding paths. This PR intentionally keeps that separate from SDF ownership.
