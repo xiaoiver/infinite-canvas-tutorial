@@ -86,3 +86,6 @@ qualified integration. Keep public mutable inputs on complete comparison. Core
 Canvas still does not call the Core history helper, so these controls do not imply
 a Core Canvas performance change. A browser integration must replace the Node-only
 proxy admission and repeat history, collaboration, export and lifecycle checks.
+
+The [real Workflow boundary audit](./workflow-snapshot-boundary-audit.md) traces
+those call paths and adds real API and serialization controls for Core and ECS.
