@@ -42,7 +42,10 @@ jobs:
           CXXFLAGS: -include cstdint
 
       - name: Verify headless-gl native binding
-        run: node -e "require('gl')"
+        run: node scripts/ensure-native-gl.mjs
+        env:
+          # A bounded rebuild must use the same ANGLE/GCC compatibility flag.
+          CXXFLAGS: -include cstdint
 
       - name: Run ECS unit tests with coverage
         run: |

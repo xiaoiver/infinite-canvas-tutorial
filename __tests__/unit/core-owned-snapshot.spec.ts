@@ -1,3 +1,10 @@
+import {
+  Circle,
+  Group,
+  serializeNode,
+  deepClone,
+} from '../../packages/core/src';
+import { OwnedSnapshotShadow } from '../helpers/owned-snapshot-shadow';
 import { Snapshot } from '../../packages/core/src/history/store';
 import {
   getDefaultAppState,
@@ -35,4 +42,61 @@ describe('Core owned snapshot shadow', () => {
       unversionedChanges: false,
     },
   );
+});
+
+it('does not qualify real Core serialization as a nonce-certified document producer', () => {
+  const circle = new Circle({ cx: 10, cy: 20, r: 5, fill: 'red' });
+  const first = serializeNode(circle) as OrderedSerializedNode;
+  expect(first).not.toHaveProperty('versionNonce');
+  const shadow = new OwnedSnapshotShadow<
+    number,
+    OrderedSerializedNode,
+    AppState,
+    Snapshot
+  >(
+    {
+      empty: () => Snapshot.empty(),
+      compare: (previous, nodes, state) => previous.maybeClone(nodes, state),
+      admits: (key, n) =>
+        Object.hasOwn(n, 'uid') &&
+        n.uid === key &&
+        Object.hasOwn(n, 'versionNonce') &&
+        Number.isFinite(n.versionNonce),
+    },
+    new Map([[first.uid, first]]),
+  );
+  try {
+    expect(shadow.commit().reason).toBe('unsupported-source');
+    circle.cx = 80;
+    const next = serializeNode(circle) as OrderedSerializedNode;
+    expect(next.attributes.cx).toBe(80);
+    shadow.set(next.uid, next);
+    // Existing history-helper eligibility is distinct from the live Shape model.
+    expect(shadow.commit()).toMatchObject({
+      mode: 'full-scan',
+      changedIds: [],
+    });
+    expect(shadow.inspect().elements.get(first.uid).attributes.cx).toBe(10);
+    expect(circle.cx).toBe(80);
+  } finally {
+    shadow.dispose();
+  }
+});
+
+it('owns nested Core serialization clones without freezing or mutating live Shapes', () => {
+  const root = new Group(),
+    circle = new Circle({ cx: 10, cy: 20, r: 5, fill: 'red' });
+  root.appendChild(circle);
+  const source = serializeNode(root);
+  const copy = deepClone(source);
+  copy.children[0].attributes.cx = 99;
+  copy.children[0].attributes.transform.position.x = 77;
+  expect(source.children[0].attributes.cx).toBe(10);
+  expect(source.children[0].attributes.transform.position.x).toBe(0);
+  expect(circle.cx).toBe(10);
+  expect(circle.position.x).toBe(0);
+  circle.cx = 35;
+  expect(serializeNode(root).children[0].attributes.cx).toBe(35);
+  expect(source.children[0].attributes.cx).toBe(10);
+  expect(copy.children[0].attributes.cx).toBe(99);
 });
