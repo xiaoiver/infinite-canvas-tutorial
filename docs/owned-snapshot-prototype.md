@@ -31,7 +31,10 @@ unversioned nested edit.
 Admission rejects accessors without invoking them. Node's built-in `isProxy`
 rejects proxies before their traps. Non-finite numbers, cycles, symbol keys,
 non-enumerable data and custom prototypes/Date/Map/typed arrays are not admitted.
-Unsupported records stay on the full baseline without being canonicalized; its
+Custom/proxy Map containers and overridden iterators also use the original
+container on fallback; admission must not inspect one iterator while cloning
+different internal slots. Unsupported records stay on the full baseline without
+being canonicalized; its
 return values and exceptions remain observable. This admission mechanism is a
 Node experiment, not a browser-ready ownership implementation.
 

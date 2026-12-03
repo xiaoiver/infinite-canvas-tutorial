@@ -247,6 +247,49 @@ export function ownedSnapshotContract<
     expect(shadow.inspect().elements.has(a)).toBe(true);
   });
 
+  it('does not run an overridden Map iterator during admission', () => {
+    const entries = new Map([[a, fixture.node(a)]]);
+    const iterate = jest.fn(Map.prototype[Symbol.iterator]);
+    Object.defineProperty(entries, Symbol.iterator, { value: iterate });
+    const shadow = make(entries);
+    expect(iterate).not.toHaveBeenCalled();
+    expect(shadow.commit().reason).toBe('unsupported-container');
+    expect(iterate).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects Map subclasses that could validate different values from their stored slots', () => {
+    const read = jest.fn(() => 'hidden');
+    const stored = fixture.node(a);
+    Object.defineProperty(stored, 'extra', { enumerable: true, get: read });
+    class DifferentEntries extends Map<K, N> {
+      [Symbol.iterator]() {
+        return new Map([[a, fixture.node(a)]])[Symbol.iterator]();
+      }
+    }
+    const shadow = make(new DifferentEntries([[a, stored]]));
+    expect(read).not.toHaveBeenCalled();
+    expect(shadow.commit().reason).toBe('unsupported-container');
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it('does not mistake a Map prototype for a real Map container', () => {
+    const shadow = make(Object.create(Map.prototype));
+    expect(() => shadow.commit()).toThrow(TypeError);
+    shadow.dispose();
+  });
+
+  it('rejects a Proxy Map before invoking container traps', () => {
+    const trap = jest.fn(Reflect.getPrototypeOf);
+    const entries = new Proxy<Map<K, N>>(new Map([[a, fixture.node(a)]]), {
+      getPrototypeOf: trap,
+    });
+    const shadow = make(entries);
+    expect(trap).not.toHaveBeenCalled();
+    // The legacy baseline rejects the incompatible Map receiver itself.
+    expect(() => shadow.commit()).toThrow(TypeError);
+    shadow.dispose();
+  });
+
   it('rejects proxies before invoking their traps', () => {
     const trap = jest.fn(Reflect.getOwnPropertyDescriptor);
     const n = new Proxy(fixture.node(a), { getOwnPropertyDescriptor: trap });

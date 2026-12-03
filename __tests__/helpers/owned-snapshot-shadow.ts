@@ -18,7 +18,7 @@ export interface ShadowAdapter<K, N, A, S extends ShadowSnapshot<K, N, A>> {
 
 function nativePrototype(
   proto: object | null,
-  ctor: ObjectConstructor | ArrayConstructor,
+  ctor: ObjectConstructor | ArrayConstructor | MapConstructor,
 ) {
   if (!proto || types.isProxy(proto)) return false;
   const value = Object.getOwnPropertyDescriptor(proto, 'constructor')?.value;
@@ -121,6 +121,17 @@ export class OwnedSnapshotShadow<
     this.#snapshot = adapter.empty();
   }
   private own(entries: Map<K, N>) {
+    // Validate the container before iterating: a subclass/own iterator must not
+    // validate different records from the Map slots structuredClone copies.
+    if (
+      types.isProxy(entries) ||
+      !types.isMap(entries) ||
+      !nativePrototype(Object.getPrototypeOf(entries), Map) ||
+      Reflect.ownKeys(entries).length
+    ) {
+      this.#taint ??= 'unsupported-container';
+      return entries;
+    }
     if (
       ![...entries].every(
         ([key, node]) => dataOnly(node) && this.#adapter!.admits(key, node),
