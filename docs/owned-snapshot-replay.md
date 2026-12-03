@@ -145,7 +145,9 @@ The runner refuses a dirty working tree. Outputs default to ignored
 separate runs. `IC_OWNED_REPLAY_SAMPLES`, `IC_OWNED_REPLAY_WARMUPS` and
 `IC_OWNED_REPLAY_IMPORT_SAMPLES` select bounded integer sample counts. The existing
 CI unit job performs a separate two-sample, zero-warmup, one-import smoke run;
-its durations are not evidence for the performance table.
+its durations are not evidence for the performance table. The replay typecheck
+resolves device-api directly to its workspace source, matching the Jest mapper;
+it does not require a prebuilt local device-api lib directory.
 
 Local validation passes Core 70/70, ECS 79/79, tooling 267/267, full ESLint,
 separate ECS-replay/Core test typechecks, standard browser-test typechecking,
