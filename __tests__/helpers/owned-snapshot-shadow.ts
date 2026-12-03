@@ -152,6 +152,11 @@ export class OwnedSnapshotShadow<
     this.#source.set(key, this.own(new Map([[key, node]])).get(key)!);
     this.#revision = {};
   }
+  delete(key: K) {
+    this.alive();
+    this.#source.delete(key);
+    this.#revision = {};
+  }
   replace(entries: Map<K, N>) {
     this.alive();
     this.#source = this.own(entries);
