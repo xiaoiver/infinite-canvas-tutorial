@@ -30,7 +30,9 @@ does not authorize a later clean proposal.
 
 Every report has `runtimeEligible: false`. Its explicit reasons include the
 legacy mutable source, a runtime previous snapshot not protected by this journal,
-and unmodelled app state. This is an enforced limit, not a measured 0% eligibility
+and, by default, unmodelled app state. The optional state-value extension below
+keeps runtime ownership and whole-snapshot flags unqualified. This is an enforced
+limit, not a measured 0% eligibility
 rate for the normal Workflow engine. Element-value agreement does not certify
 whole-snapshot app state, metadata flags, alias topology or runtime ownership.
 
@@ -127,3 +129,8 @@ snapshots and separately modelled app state. The real Workflow's texture-backed
 card/edge pipeline, queues, exports, observer reentrancy, remote updates and
 retirement still need qualification before an unchanged Snapshot reuse can run
 outside this diagnostic experiment.
+
+The [optional private app-state shadow](owned-app-state-shadow.md) adds explicit
+state declarations and independent state-value checks. Default observations stay
+element-only, and enabled observations still cannot certify runtime ownership or
+whole-snapshot flags. Generated deletion records remain on fallback.

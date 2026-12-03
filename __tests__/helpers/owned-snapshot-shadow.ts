@@ -106,6 +106,8 @@ export class OwnedSnapshotShadow<
   #adapter: ShadowAdapter<K, N, A, S> | undefined;
   #source: Map<K, N>;
   #snapshot: S | undefined;
+  #appState: A | undefined;
+  #appStateOwned = false;
   #proofs = new WeakMap<object, Proof>();
   #sourceIdentity = {};
   #snapshotIdentity = {};
@@ -150,6 +152,19 @@ export class OwnedSnapshotShadow<
   set(key: K, node: N) {
     this.alive();
     this.#source.set(key, this.own(new Map([[key, node]])).get(key)!);
+    this.#revision = {};
+  }
+  setOwnedAppState(state: A) {
+    this.alive();
+    if (dataOnly(state)) {
+      this.#appState = structuredClone(state);
+      protect(this.#appState);
+      this.#appStateOwned = true;
+    } else {
+      this.#taint ??= 'unsupported-app-state';
+      this.#appState = state;
+      this.#appStateOwned = false;
+    }
     this.#revision = {};
   }
   delete(key: K) {
@@ -202,7 +217,13 @@ export class OwnedSnapshotShadow<
       this.invalidate('reentrant-commit');
       throw new Error('Reentrant snapshot shadow commit');
     }
-    if (appState !== undefined) this.#taint ??= 'app-state';
+    if (appState !== undefined) {
+      this.#taint ??= 'app-state';
+      // A legacy input becomes the baseline's current state. Later undefined
+      // arguments must keep it, not restore an older privately owned input.
+      this.#appState = undefined;
+      this.#appStateOwned = false;
+    }
     const proof = this.#proofs.get(token);
     this.#proofs.delete(token);
     const previous = this.#snapshot!,
@@ -225,7 +246,15 @@ export class OwnedSnapshotShadow<
     this.#comparing = true;
     let actual: S;
     try {
-      actual = this.#adapter!.compare(previous, source, appState);
+      // Stored arrays have null prototypes. Give the trusted adapter a fresh
+      // private copy so normal backend iteration/projection still works.
+      const state =
+        appState !== undefined
+          ? appState
+          : this.#appStateOwned
+          ? structuredClone(this.#appState)
+          : this.#appState;
+      actual = this.#adapter!.compare(previous, source, state);
     } catch (error) {
       if (
         this.#disposed ||
@@ -284,8 +313,13 @@ export class OwnedSnapshotShadow<
     this.#sourceIdentity = {};
     this.#snapshotIdentity = {};
     this.#snapshot = undefined;
+    this.#appState = undefined;
+    this.#appStateOwned = false;
     this.#adapter = undefined;
     this.#proofs = new WeakMap();
+  }
+  retainedAppState() {
+    return this.#appState !== undefined;
   }
   retainedRecords() {
     return this.#source.size + (this.#snapshot?.elements.size ?? 0);
