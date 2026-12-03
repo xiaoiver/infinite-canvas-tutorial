@@ -43,9 +43,12 @@ source identity/revision, previous snapshot/commit identity. Revision stamps are
 so correctness does not depend on a numeric counter avoiding overflow. The
 registered values retain only opaque stamps, not old document graphs. A token
 from another owner, a forged token, a token predating a write/commit or a consumed
-token uses full comparison. Both sides must remain protected, and snapshot/source
-membership must be complete: an omitted tombstone can intentionally cause a new
-Map and change signal even on repeated input.
+token uses full comparison. Both sides must remain protected. The original exact-reuse candidate requires
+complete snapshot/source membership: an omitted tombstone can intentionally cause
+a new Map and change signal even on repeated input. The optional
+[full transition extension](full-snapshot-transition-shadow.md) independently
+constructs that fresh transition for stable omissions; adapters without its
+trusted factory retain the original incomplete-membership fallback.
 
 Exposing a mutable source or previous snapshot permanently taints that owner.
 Later unrelated or no-op commits cannot restore trust. New writes also detach
