@@ -83,6 +83,7 @@ jobs:
           __tests__/unit/text.spec.ts
           __tests__/unit/serialize.spec.ts
           __tests__/unit/core-history-snapshot.spec.ts
+          __tests__/unit/core-owned-snapshot.spec.ts
           __tests__/unit/camera-replay.spec.ts
           __tests__/unit/input-replay.spec.ts
           __tests__/unit/completed-drag.spec.ts
