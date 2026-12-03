@@ -93,6 +93,9 @@ reported for this test-only experiment.
 
 The next gate is a complete candidate transition preserving Map/Snapshot reuse,
 change flags, order, app state, generated records and the original commit signal.
+The [full transition shadow](full-snapshot-transition-shadow.md) now covers the
+unchanged-input subset, including stable omissions, with an independent candidate
+and mandatory full-oracle validation. Dirty transitions remain on the baseline.
 Runtime source and previous-snapshot ownership still require qualification before
 any comparison can be skipped; value agreement in this mirror is insufficient.
 

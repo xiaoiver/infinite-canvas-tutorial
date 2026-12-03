@@ -1,4 +1,14 @@
 import { types } from 'node:util';
+import { isPlainMap, isPlainData, protect } from './owned-shadow-data';
+export { isPlainMap, isPlainData } from './owned-shadow-data';
+import {
+  unchangedSnapshotCandidate,
+  compareSnapshotTransition,
+  snapshotTransitionSignature,
+  type SnapshotFactory,
+  type SnapshotCandidate,
+  type SnapshotTransitionSignature,
+} from './snapshot-transition';
 
 /** Node-only experiment. Never imported by a runtime package or browser fixture. */
 export interface ShadowSnapshot<K, N, A> {
@@ -14,81 +24,7 @@ export interface ShadowAdapter<K, N, A, S extends ShadowSnapshot<K, N, A>> {
   empty(): S;
   compare(previous: S, source: Map<K, N>, appState: A | undefined): S;
   admits(key: K, node: N): boolean;
-}
-
-function nativePrototype(
-  proto: object | null,
-  ctor: ObjectConstructor | ArrayConstructor | MapConstructor,
-) {
-  if (!proto || types.isProxy(proto)) return false;
-  const value = Object.getOwnPropertyDescriptor(proto, 'constructor')?.value;
-  return (
-    typeof value === 'function' &&
-    !types.isProxy(value) &&
-    value.prototype === proto &&
-    Function.prototype.toString.call(value) ===
-      Function.prototype.toString.call(ctor)
-  );
-}
-function objectPrototype(proto: object | null) {
-  return (
-    !!proto &&
-    !types.isProxy(proto) &&
-    Object.getPrototypeOf(proto) === null &&
-    nativePrototype(proto, Object)
-  );
-}
-
-export function isPlainMap(value: unknown): boolean {
-  return (
-    !types.isProxy(value) &&
-    types.isMap(value) &&
-    nativePrototype(Object.getPrototypeOf(value), Map) &&
-    Reflect.ownKeys(value).length === 0
-  );
-}
-
-// Admission never invokes a property getter. Proxies are rejected before traps.
-// This deliberately narrow domain excludes non-reflexive/non-data values.
-export function isPlainData(
-  value: unknown,
-  active = new Set<object>(),
-): boolean {
-  if (value === null || value === undefined) return true;
-  if (typeof value === 'number') return Number.isFinite(value);
-  if (typeof value === 'string' || typeof value === 'boolean') return true;
-  if (typeof value !== 'object' || types.isProxy(value)) return false;
-  if (active.has(value)) return false;
-  const array = Array.isArray(value),
-    proto = Object.getPrototypeOf(value);
-  if (
-    array
-      ? !nativePrototype(proto, Array) ||
-        !objectPrototype(Object.getPrototypeOf(proto))
-      : proto !== null && !objectPrototype(proto)
-  )
-    return false;
-  active.add(value);
-  try {
-    return Reflect.ownKeys(value).every((key) => {
-      const d = Object.getOwnPropertyDescriptor(value, key)!;
-      return (
-        typeof key === 'string' &&
-        ((array && key === 'length') ||
-          (d.enumerable && 'value' in d && isPlainData(d.value, active)))
-      );
-    });
-  } finally {
-    active.delete(value);
-  }
-}
-function protect(value: unknown, seen = new Set<object>()) {
-  if (!value || typeof value !== 'object' || seen.has(value)) return;
-  seen.add(value);
-  for (const key of Object.keys(value)) protect(value[key], seen);
-  // Protect inherited lookups as well as own properties, without freezing globals.
-  Object.setPrototypeOf(value, null);
-  Object.freeze(value);
+  createSnapshot?: SnapshotFactory<K, N, A, S>;
 }
 
 // Tokens retain opaque stamps only, never a document or previous snapshot.
@@ -98,15 +34,17 @@ type Proof = {
   previous: object;
 };
 export type ShadowReport<K> = {
-  mode: 'reuse-candidate' | 'full-scan' | 'discarded';
+  mode: 'reuse-candidate' | 'transition-candidate' | 'full-scan' | 'discarded';
   reason?: string;
   baselineReused?: boolean;
   changedIds?: K[];
   keys?: K[];
+  transition?: SnapshotTransitionSignature<K>;
 };
 
 /**
- * Only proposes reuse on a certified unchanged commit. Dirty commits use the
+ * Proposes reuse or a stable-omission transition on certified unchanged input.
+ * Dirty commits use the
  * existing algorithm. EVERY commit still executes that algorithm as an oracle.
  */
 export class OwnedSnapshotShadow<
@@ -236,7 +174,7 @@ export class OwnedSnapshotShadow<
     const previous = this.#snapshot!,
       source = this.#source,
       revision = this.#revision;
-    const reason =
+    let reason =
       this.#taint ??
       (!proof
         ? 'untrusted-token'
@@ -246,11 +184,12 @@ export class OwnedSnapshotShadow<
         ? 'stale-token'
         : this.#committedRevision !== revision
         ? 'uncommitted-writes'
-        : source.size !== previous.elements.size ||
-          [...source.keys()].some((key) => !previous.elements.has(key))
-        ? 'incomplete-membership'
         : undefined);
     this.#comparing = true;
+    const adapter = this.#adapter!;
+    let candidate: SnapshotCandidate<S> | undefined;
+    let candidateError: unknown;
+    let candidateFailed = false;
     let actual: S;
     try {
       // Stored arrays have null prototypes. Give the trusted adapter a fresh
@@ -261,7 +200,21 @@ export class OwnedSnapshotShadow<
           : this.#appStateOwned
           ? structuredClone(this.#appState)
           : this.#appState;
-      actual = this.#adapter!.compare(previous, source, state);
+      if (reason === undefined) {
+        try {
+          candidate = unchangedSnapshotCandidate(
+            previous,
+            source,
+            adapter.createSnapshot,
+          );
+          if (!candidate) reason = 'incomplete-membership';
+        } catch (error) {
+          candidateError = error;
+          candidateFailed = true;
+        }
+      }
+      // Even a failed/retired candidate still runs the captured original oracle.
+      actual = adapter.compare(previous, source, state);
     } catch (error) {
       if (
         this.#disposed ||
@@ -289,21 +242,38 @@ export class OwnedSnapshotShadow<
     this.#snapshot = actual;
     this.#snapshotIdentity = {};
     this.#committedRevision = revision;
-    if (reason === undefined && actual !== previous) {
-      // Adopt the full baseline, never publish the divergent reuse candidate.
+    if (candidateFailed) {
+      this.#taint ??= 'candidate-error';
+      throw candidateError;
+    }
+    if (
+      candidate &&
+      !compareSnapshotTransition(previous, candidate.snapshot, actual).equal
+    ) {
+      // Adopt only the oracle result, including when the candidate was wrong.
       this.#taint = 'shadow-divergence';
       throw new Error(
-        'Unchanged reuse diverged from the full snapshot baseline',
+        candidate.kind === 'reuse'
+          ? 'Unchanged reuse diverged from the full snapshot baseline'
+          : 'Snapshot transition diverged from the full snapshot baseline',
       );
     }
     return {
-      mode: reason !== undefined ? 'full-scan' : 'reuse-candidate',
+      mode:
+        reason !== undefined
+          ? 'full-scan'
+          : candidate?.kind === 'stable-omission'
+          ? 'transition-candidate'
+          : 'reuse-candidate',
       reason,
       baselineReused: actual === previous,
       changedIds: [...actual.elements]
         .filter(([key, node]) => previous.elements.get(key) !== node)
         .map(([key]) => key),
       keys: [...actual.elements.keys()],
+      ...(adapter.createSnapshot
+        ? { transition: snapshotTransitionSignature(previous, actual) }
+        : {}),
     };
   }
   inspect() {
