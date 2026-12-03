@@ -28,6 +28,7 @@ export default defineConfig({
     'gpu-readiness.spec.ts',
     'workflow-interaction.spec.ts',
     'workflow-completed-drag.spec.ts',
+    'workflow-snapshot-values.spec.ts',
     'edit-phase-profile.spec.ts',
     'core-text-lifetime.spec.ts',
     'glyph-atlas.spec.ts',

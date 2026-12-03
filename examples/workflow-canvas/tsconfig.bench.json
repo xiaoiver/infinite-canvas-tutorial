@@ -14,6 +14,8 @@
     "../../scripts/workflow-input.bench.spec.ts",
     "../../playwright.workflow-input-bench.config.ts",
     "../../scripts/workflow-continuous.bench.spec.ts",
-    "../../playwright.workflow-continuous-bench.config.ts"
+    "../../playwright.workflow-continuous-bench.config.ts",
+    "../../scripts/workflow-snapshot-values.bench.spec.ts",
+    "../../playwright.snapshot-values.config.ts"
   ]
 }

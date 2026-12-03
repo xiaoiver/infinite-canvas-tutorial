@@ -1,3 +1,7 @@
+import {
+  observeSnapshotValues,
+  decodeSnapshotValues,
+} from '../browser/fixtures/snapshot-value-capture';
 import { Snapshot } from '../../packages/core/src/history/store';
 import type { OrderedSerializedNode } from '../../packages/core/src/history/elements-change';
 
@@ -124,4 +128,69 @@ it('uses the incoming Map key while retaining clone ownership when a record uid 
   expect(previous.elements.get(99).attributes.x).toBe(10);
   live.attributes!.x = 90;
   expect(next.elements.get(99).attributes.x).toBe(55);
+});
+
+it('acquires Core pre-comparison values and keeps numeric Map keys and ownership', () => {
+  const live = node(7);
+  const previous = Snapshot.empty().maybeClone(
+    new Map([[99, live]]),
+    undefined,
+  );
+  live.versionNonce = 2;
+  live.attributes!.x = 55;
+  const observer = observeSnapshotValues(Snapshot.prototype);
+  try {
+    previous.maybeClone(new Map([[99, live]]), undefined);
+  } finally {
+    expect(observer.dispose()).toBe(true);
+  }
+  expect(observer.captures).toHaveLength(1);
+  const capture = observer.captures[0];
+  const [old, incoming] = decodeSnapshotValues(capture.graph) as [
+    Array<[number, OrderedSerializedNode]>,
+    Array<[number, OrderedSerializedNode]>,
+  ];
+  live.attributes!.x = 90;
+  expect(old[0][0]).toBe(99);
+  expect(incoming[0][0]).toBe(99);
+  expect(old[0][1].attributes.x).toBe(10);
+  expect(incoming[0][1].attributes.x).toBe(55);
+  expect(capture.changedIds).toEqual([99]);
+});
+it('acquisition retains shared Core snapshot identities', () => {
+  const previous = Snapshot.empty().maybeClone(map(node(1)), undefined);
+  const observer = observeSnapshotValues(Snapshot.prototype);
+  try {
+    expect(previous.maybeClone(previous.elements, undefined)).toBe(previous);
+  } finally {
+    expect(observer.dispose()).toBe(true);
+  }
+  const capture = observer.captures[0];
+  const [old, incoming] = decodeSnapshotValues(capture.graph) as [
+    Array<[number, OrderedSerializedNode]>,
+    Array<[number, OrderedSerializedNode]>,
+  ];
+  expect(old[0][1]).toBe(incoming[0][1]);
+  expect(capture.changedIds).toEqual([]);
+  expect(capture.reusedElements).toBe(true);
+});
+
+it('acquisition records Core unversioned data without changing Core eligibility', () => {
+  const live = node(1);
+  const previous = Snapshot.empty().maybeClone(map(live), undefined);
+  live.attributes!.x = 80;
+  const observer = observeSnapshotValues(Snapshot.prototype);
+  try {
+    expect(previous.maybeClone(map(live), undefined)).toBe(previous);
+  } finally {
+    expect(observer.dispose()).toBe(true);
+  }
+  const capture = observer.captures[0];
+  const [old, incoming] = decodeSnapshotValues(capture.graph) as [
+    Array<[number, OrderedSerializedNode]>,
+    Array<[number, OrderedSerializedNode]>,
+  ];
+  expect(old[0][1].attributes.x).toBe(10);
+  expect(incoming[0][1].attributes.x).toBe(80);
+  expect(capture.changedIds).toEqual([]);
 });
