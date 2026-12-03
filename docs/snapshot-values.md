@@ -31,6 +31,10 @@ and full-scan fallback for current mutable inputs. Neither is added here. Work
 counts do not establish CPU percentages or allocation counts. Future changes
 still need browser measurements and the existing edit/history/collaboration contracts.
 
+The next step is the [ownership and change-tracking plan](./snapshot-change-tracking-plan.md),
+with executable mutable-input controls for Core and ECS. It keeps complete
+comparison until an internal producer can prove both sides are protected.
+
 ## Data provenance and publication scope
 
 The inputs are generated entirely by this repository's public `makeGraph(2400)`

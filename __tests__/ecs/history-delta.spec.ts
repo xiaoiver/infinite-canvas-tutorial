@@ -425,3 +425,38 @@ it('acquires unchanged ECS snapshot aliases without inventing a clone', () => {
   expect(old[0][1]).toBe(incoming[0][1]);
   expect(observer.captures[0].changedIds).toEqual([]);
 });
+
+it('compares against mutable previous ECS snapshots even when the live source has not changed', () => {
+  const live = rect({ fills: [{ type: 'solid', value: 'red' }] });
+  const previous = Snapshot.empty().maybeClone(map(live), undefined);
+  const old = previous.elements.get('a') as RectSerializedNode;
+  (old.fills[0] as { value: string }).value = 'blue';
+  const next = previous.maybeClone(map(live), undefined);
+  expect(next).not.toBe(previous);
+  expect(next.meta.didElementsChange).toBe(true);
+  expect(next.elements.get('a')).toEqual(live);
+  expect(next.elements.get('a')).not.toBe(live);
+  expect((next.elements.get('a') as RectSerializedNode).fills).not.toBe(
+    live.fills,
+  );
+  expect(old.fills[0]).toMatchObject({ value: 'blue' });
+});
+
+it('retains ECS structured cloning and repeated change signals for a nested NaN', () => {
+  const live = rect({ fills: [{ type: 'solid', value: 'red', opacity: NaN }] });
+  const previous = Snapshot.empty().maybeClone(map(live), undefined);
+  const next = previous.maybeClone(map(live), undefined);
+  const repeated = next.maybeClone(map(live), undefined);
+  for (const [before, after] of [
+    [previous, next],
+    [next, repeated],
+  ]) {
+    expect(after).not.toBe(before);
+    expect(after.meta.didElementsChange).toBe(true);
+    expect(after.elements.get('a')).not.toBe(before.elements.get('a'));
+    expect(
+      (after.elements.get('a') as RectSerializedNode).fills[0].opacity,
+    ).toBeNaN();
+  }
+  expect(live.fills[0].opacity).toBeNaN();
+});

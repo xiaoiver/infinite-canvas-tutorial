@@ -194,3 +194,33 @@ it('acquisition records Core unversioned data without changing Core eligibility'
   expect(incoming[0][1].attributes.x).toBe(80);
   expect(capture.changedIds).toEqual([]);
 });
+
+it('compares against mutable previous Core snapshots even when the live source has not changed', () => {
+  const live = node(1);
+  const previous = Snapshot.empty().maybeClone(map(live), undefined);
+  previous.elements.get(1).versionNonce = 99;
+  const next = previous.maybeClone(map(live), undefined);
+  expect(next).not.toBe(previous);
+  expect(next.meta.didElementsChange).toBe(true);
+  expect(next.elements.get(1)).toEqual(live);
+  expect(next.elements.get(1)).not.toBe(live);
+  expect(previous.elements.get(1).versionNonce).toBe(99);
+});
+
+it('retains Core JSON cloning and repeated change signals for a NaN nonce', () => {
+  const live = node(1, NaN);
+  const previous = Snapshot.empty().maybeClone(map(live), undefined);
+  expect(previous.elements.get(1).versionNonce).toBeNull();
+  const next = previous.maybeClone(map(live), undefined);
+  const repeated = next.maybeClone(map(live), undefined);
+  for (const [before, after] of [
+    [previous, next],
+    [next, repeated],
+  ]) {
+    expect(after).not.toBe(before);
+    expect(after.meta.didElementsChange).toBe(true);
+    expect(after.elements.get(1)).not.toBe(before.elements.get(1));
+    expect(after.elements.get(1).versionNonce).toBeNull();
+  }
+  expect(live.versionNonce).toBeNaN();
+});

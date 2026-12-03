@@ -18,6 +18,7 @@ import {
   StrokeAttenuation,
   type API,
   type SerializedNode,
+  type RectSerializedNode,
 } from '../../packages/ecs/src';
 import { createDocumentWorld } from '../helpers/ecs-document';
 
@@ -533,4 +534,71 @@ it('ungroups a translated group without deleting its children, then restores it 
   await world.history(api, 'redo');
   expect(api.getNodeById('nested')).toBeUndefined();
   expect(api.getNodeById('b')).toMatchObject({ parentId: 'parent', x: 130 });
+});
+
+it('records an external nested mutation at a no-op edit boundary without a version bump', async () => {
+  const live = api.getNodeById('a') as RectSerializedNode;
+  const nonce = live.versionNonce;
+  (live.fills[0] as { value: string }).value = 'blue';
+  await world.edit(api, () => {});
+  expect(api.getNodeById('a').versionNonce).toBe(nonce);
+  expect(
+    api.exportIcDocument().elements.find((node) => node.id === 'a'),
+  ).toMatchObject({ fills: [{ value: 'blue' }] });
+  expect(api.getHistoryState().canUndo).toBe(true);
+  await world.history(api, 'undo');
+  expect(api.getNodeById('a')).toMatchObject({ fills: [{ value: 'red' }] });
+  await world.history(api, 'redo');
+  expect(api.getNodeById('a')).toMatchObject({ fills: [{ value: 'blue' }] });
+  expect(other.getNodeById('a')).toMatchObject({ fills: [{ value: 'red' }] });
+  expect(other.getHistoryState()).toEqual({ canUndo: false, canRedo: false });
+});
+
+it('includes an untracked mutation of another node in a known local edit', async () => {
+  await world.reset(api, [rect(), rect('b', { x: 90 })]);
+  const live = api.getNodeById('a') as RectSerializedNode;
+  const nonce = live.versionNonce;
+  (live.fills[0] as { value: string }).value = 'blue';
+  await world.edit(api, (editor) =>
+    editor.updateNode(editor.getNodeById('b'), { width: 70 }),
+  );
+  expect(api.getNodeById('a').versionNonce).toBe(nonce);
+  expect(api.getNodeById('a')).toMatchObject({ fills: [{ value: 'blue' }] });
+  expectWidth(70, 'b');
+  await world.history(api, 'undo');
+  expect(api.getNodeById('a')).toMatchObject({ fills: [{ value: 'red' }] });
+  expectWidth(40, 'b');
+  expect(api.getHistoryState().canUndo).toBe(false);
+  await world.history(api, 'redo');
+  expect(api.getNodeById('a')).toMatchObject({ fills: [{ value: 'blue' }] });
+  expectWidth(70, 'b');
+  expectWidth(80, 'a', other);
+  expect(other.getHistoryState()).toEqual({ canUndo: false, canRedo: false });
+});
+
+it('detects a retained nested alias after an unrelated commit and a no-op commit', async () => {
+  await world.reset(api, [rect(), rect('b', { x: 90 })]);
+  const retained = (api.getNodeById('a') as RectSerializedNode).fills[0] as {
+    value: string;
+  };
+  await world.edit(api, (editor) =>
+    editor.updateNode(editor.getNodeById('b'), { width: 70 }),
+  );
+  await world.edit(api, () => {});
+  expect((api.getNodeById('a') as RectSerializedNode).fills[0]).toBe(retained);
+  retained.value = 'blue';
+  await world.edit(api, () => {});
+  expect(api.getNodeById('a')).toMatchObject({ fills: [{ value: 'blue' }] });
+  await world.history(api, 'undo');
+  expect(api.getNodeById('a')).toMatchObject({ fills: [{ value: 'red' }] });
+  expectWidth(70, 'b');
+  await world.history(api, 'undo');
+  expectWidth(40, 'b');
+  expect(api.getHistoryState().canUndo).toBe(false);
+  await world.history(api, 'redo');
+  await world.history(api, 'redo');
+  expectWidth(70, 'b');
+  expect(api.getNodeById('a')).toMatchObject({ fills: [{ value: 'blue' }] });
+  expect(other.getNodeById('a')).toMatchObject({ fills: [{ value: 'red' }] });
+  expect(other.getHistoryState()).toEqual({ canUndo: false, canRedo: false });
 });
