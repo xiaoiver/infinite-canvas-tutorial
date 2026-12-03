@@ -1,4 +1,8 @@
 import type { API, SerializedNode } from '../../packages/ecs/src';
+import {
+  observeAppState,
+  type ObservedAppState,
+} from '../../packages/ecs/src/history/ObservedAppState';
 import { Snapshot } from '../../packages/ecs/src/history/Snapshot';
 import {
   OwnedWriteJournal,
@@ -8,15 +12,22 @@ import {
 let observing = false;
 
 /** Observe one real API's record boundaries; other canvases remain independent. */
-export function observeApiWriteJournal(apis: API[], api: API) {
+export function observeApiWriteJournal(
+  apis: API[],
+  api: API,
+  options: { appState?: boolean } = {},
+) {
   if (observing)
     throw new Error('Only one API write-journal observer may be installed');
   if (!apis.includes(api) || new Set(apis).size !== apis.length)
     throw new Error('Provide distinct canvases including the observed API');
   const adapter = {
     empty: () => Snapshot.empty(),
-    compare: (previous: Snapshot, nodes: Map<string, SerializedNode>) =>
-      previous.maybeClone(nodes, undefined),
+    compare: (
+      previous: Snapshot,
+      nodes: Map<string, SerializedNode>,
+      state: ObservedAppState | undefined,
+    ) => previous.maybeClone(nodes, state),
     admits: (key: string, node: SerializedNode) =>
       Object.hasOwn(node, 'id') && node.id === key,
   };
@@ -50,7 +61,12 @@ export function observeApiWriteJournal(apis: API[], api: API) {
       try {
         if (!primed) {
           journal.dispose();
-          journal = new OwnedWriteJournal(adapter, nodes, actual.elements);
+          journal = new OwnedWriteJournal(
+            adapter,
+            nodes,
+            actual.elements,
+            options.appState ? { previous: actual.appState } : undefined,
+          );
           primed = true;
           reports.push({
             runtimeEligible: false,
@@ -96,6 +112,12 @@ export function observeApiWriteJournal(apis: API[], api: API) {
         if (node) journal.write(new Map([[id, node]]));
         else journal.remove([id]);
       }
+    },
+    captureAppState() {
+      if (disposed) throw new Error('Retired API write-journal observer');
+      if (!primed || !options.appState)
+        throw new Error('Enable and prime the app-state model');
+      journal.setOwnedAppState(observeAppState(api.getAppState()));
     },
     dispose() {
       if (disposed) return;

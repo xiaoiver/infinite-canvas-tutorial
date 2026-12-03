@@ -455,4 +455,185 @@ export function ownedSnapshotContract<
       'meta',
     ]);
   });
+
+  describe('privately owned app state', () => {
+    it('detaches state input and checks an unchanged state proposal against the real baseline', () => {
+      const compare = jest.fn(adapter.compare);
+      const shadow = make(undefined, { ...adapter, compare });
+      const state = fixture.state();
+      const expected = structuredClone(
+        adapter.compare(adapter.empty(), new Map([[a, fixture.node(a)]]), state)
+          .appState,
+      );
+      shadow.setOwnedAppState(state);
+      Object.assign(state as object, { zoom: 99, filter: 'external' });
+      expect(shadow.commit().reason).toBe('uncommitted-writes');
+      expect(shadow.inspect().appState).toEqual(expected);
+      expect(shadow.commit()).toMatchObject({
+        mode: 'reuse-candidate',
+        baselineReused: true,
+      });
+      expect(compare).toHaveBeenCalledTimes(2);
+      const copy = shadow.inspect();
+      Object.assign(copy.appState as object, {
+        zoom: 17,
+        filter: 'inspection',
+      });
+      expect(shadow.inspect().appState).toEqual(expected);
+      shadow.dispose();
+    });
+
+    it('invalidates an earlier token when state changes and preserves both document and state edits', () => {
+      const shadow = make();
+      shadow.commit();
+      const token = shadow.prepare();
+      shadow.setOwnedAppState(fixture.state());
+      shadow.set(a, edited(a, 'blue'));
+      expect(shadow.commit(token)).toMatchObject({
+        reason: 'stale-token',
+        changedIds: [a],
+      });
+      expect(shadow.inspect().meta.didAppStateChange).toBe(true);
+      expect(value(shadow)).toBe('blue');
+      expect(shadow.commit().mode).toBe('reuse-candidate');
+      shadow.dispose();
+    });
+
+    it('does not let an owned state update conceal a retained document alias', () => {
+      const shadow = make(
+        new Map([
+          [a, fixture.node(a)],
+          [b, fixture.node(b)],
+        ]),
+      );
+      shadow.commit();
+      const alias = shadow.escapeSource().get(a)!;
+      fixture.mutate(alias, 'unknown');
+      (alias as { versionNonce: number }).versionNonce++;
+      shadow.set(b, edited(b, 'known'));
+      shadow.setOwnedAppState(fixture.state());
+      expect(shadow.commit()).toMatchObject({
+        reason: 'mutable-source',
+        changedIds: [a, b],
+      });
+      expect(value(shadow)).toBe('unknown');
+      expect(value(shadow, b)).toBe('known');
+      expect(shadow.inspect().meta.didAppStateChange).toBe(true);
+      shadow.dispose();
+    });
+
+    it('keeps the legacy app-state argument permanently on fallback without reviving older private state', () => {
+      const shadow = make();
+      shadow.setOwnedAppState(fixture.state());
+      const legacy = Object.assign(fixture.state() as object, {
+        zoom: 7,
+        filter: 'legacy',
+      }) as A;
+      expect(shadow.commit(undefined, legacy).reason).toBe('app-state');
+      const expected = shadow.inspect().appState;
+      expect(shadow.retainedAppState()).toBe(false);
+      expect(shadow.commit().reason).toBe('app-state');
+      expect(shadow.inspect().appState).toEqual(expected);
+      shadow.setOwnedAppState(fixture.state());
+      expect(shadow.commit().reason).toBe('app-state');
+      expect(shadow.commit().mode).toBe('full-scan');
+      shadow.dispose();
+    });
+
+    it('rejects non-finite state without restoring trust after a supported update', () => {
+      const shadow = make();
+      shadow.setOwnedAppState(
+        Object.assign(fixture.state() as object, {
+          unsupportedValue: NaN,
+        }) as A,
+      );
+      expect(shadow.commit().reason).toBe('unsupported-app-state');
+      shadow.setOwnedAppState(fixture.state());
+      expect(shadow.commit().reason).toBe('unsupported-app-state');
+      shadow.dispose();
+    });
+
+    it('does not invoke proxy traps in state admission and preserves the baseline error', () => {
+      const error = new Error('state proxy read');
+      const trap = jest.fn(() => {
+        throw error;
+      });
+      const state = new Proxy(fixture.state() as object, {
+        get: trap,
+        ownKeys: trap,
+      });
+      const shadow = make();
+      shadow.setOwnedAppState(state as A);
+      expect(trap).not.toHaveBeenCalled();
+      expect(() => shadow.commit()).toThrow(error);
+      shadow.setOwnedAppState(fixture.state());
+      expect(shadow.commit().reason).toBe('unsupported-app-state');
+      shadow.dispose();
+    });
+
+    it('keeps a mutable previous app state invalidated while restoring the owned value', () => {
+      const shadow = make();
+      shadow.setOwnedAppState(fixture.state());
+      shadow.commit();
+      const expected = shadow.inspect().appState;
+      const previous = shadow.escapeSnapshot();
+      Object.assign(previous.appState as object, {
+        zoom: 17,
+        filter: 'external',
+      });
+      expect(shadow.commit().reason).toBe('mutable-snapshot');
+      expect(shadow.inspect().appState).toEqual(expected);
+      expect(shadow.commit().mode).toBe('full-scan');
+      shadow.dispose();
+    });
+
+    it('discards state replaced during comparison without installing the obsolete result', () => {
+      let replace = false;
+      let shadow: ReturnType<typeof make>;
+      shadow = make(undefined, {
+        ...adapter,
+        compare(...args) {
+          const actual = adapter.compare(...args);
+          if (replace) {
+            replace = false;
+            shadow.setOwnedAppState(fixture.state());
+          }
+          return actual;
+        },
+      });
+      shadow.commit();
+      replace = true;
+      expect(shadow.commit()).toMatchObject({
+        mode: 'discarded',
+        reason: 'superseded',
+      });
+      expect(shadow.commit().reason).toBe('uncommitted-writes');
+      expect(shadow.commit().mode).toBe('reuse-candidate');
+      shadow.dispose();
+    });
+
+    it('releases state and proofs when retired during comparison and rejects later state writes', () => {
+      let retire = false;
+      let shadow: ReturnType<typeof make>;
+      shadow = make(undefined, {
+        ...adapter,
+        compare(...args) {
+          const actual = adapter.compare(...args);
+          if (retire) shadow.dispose();
+          return actual;
+        },
+      });
+      shadow.setOwnedAppState(fixture.state());
+      shadow.commit();
+      expect(shadow.retainedAppState()).toBe(true);
+      retire = true;
+      expect(shadow.commit()).toMatchObject({
+        mode: 'discarded',
+        reason: 'retired',
+      });
+      expect(shadow.retainedAppState()).toBe(false);
+      expect(shadow.retainedRecords()).toBe(0);
+      expect(() => shadow.setOwnedAppState(fixture.state())).toThrow('Retired');
+    });
+  });
 }

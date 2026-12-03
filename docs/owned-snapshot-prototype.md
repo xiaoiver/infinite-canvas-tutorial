@@ -49,8 +49,9 @@ Map and change signal even on repeated input.
 
 Exposing a mutable source or previous snapshot permanently taints that owner.
 Later unrelated or no-op commits cannot restore trust. New writes also detach
-their input aliases. App-state inputs are not modeled as owned in this prototype
-and permanently select fallback. A fresh owner can detach an old escaped source;
+their input aliases. The legacy app-state argument permanently selects fallback. The subsequent
+[private app-state shadow](owned-app-state-shadow.md) adds an explicit owned input
+path and optional real API value checks, while retaining all full comparisons. A fresh owner can detach an old escaped source;
 it never accepts the old owner's tokens.
 
 Retirement clears internal source/snapshot/adapter references and proof records.
