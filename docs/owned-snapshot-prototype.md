@@ -89,3 +89,9 @@ proxy admission and repeat history, collaboration, export and lifecycle checks.
 
 The [real Workflow boundary audit](./workflow-snapshot-boundary-audit.md) traces
 those call paths and adds real API and serialization controls for Core and ECS.
+
+The [controlled-write journal](owned-write-journal.md) now compares an independent
+owned command mirror against real ECS record results, while keeping Core/ECS
+eligibility separate and all runtime reports explicitly unqualified. It exposes
+retained Store tombstones and generated deletion metadata as further integration
+gates; it does not enable a runtime shortcut.
