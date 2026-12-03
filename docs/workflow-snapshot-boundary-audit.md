@@ -20,10 +20,13 @@ update these negative controls together with its compatibility decision.
 DefaultStateManagement and DefaultPlugins. Its local `mutate` queues edits with
 capture NEVER. Load creates cards/edges in batches of 128; move constructs one
 card, its connected edges and an optional selection record. `updateNodes` also
-calls `getNodeById` to obtain the entity for the runtime batching hint.
+uses the direct ID form of `getEntity` for the runtime batching hint.
 
-The same engine reads `getNodes` for scalar counts and `getNodeById` for sampled
-connection geometry. The normal [main entry](../examples/workflow-canvas/main.ts)
+The same engine now reads a detached `getNodeIds` array for scalar counts and
+uses `getEntity(id)` for sampled connection geometry. These primitive queries
+remove unnecessary borrowed records and array scans; they do not establish
+source ownership or qualify a Snapshot shortcut. See
+[the projection contract](workflow-document-projections.md). The normal [main entry](../examples/workflow-canvas/main.ts)
 returns numbers, copied view/position objects and connection samples through
 window.workflowDemo. These entry points do not return the document array. A
 public getter call at these sites is therefore not by itself proof that a caller

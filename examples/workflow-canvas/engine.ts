@@ -207,9 +207,7 @@ export async function createEngine(
         (node.type === 'rect' && node.id.startsWith('node-'))
       ) {
         // A runtime rendering hint; it is not written into the document/history.
-        editor
-          .getEntity(editor.getNodeById(node.id))
-          .write(Renderable).batchable = true;
+        editor.getEntity(node.id).write(Renderable).batchable = true;
       }
   };
   let current: Graph | undefined;
@@ -253,22 +251,20 @@ export async function createEngine(
       return frameCount;
     },
     counts() {
-      const nodes = api.getNodes();
-      return {
-        nodes: nodes.filter((n) => n.id.startsWith('node-')).length,
-        edges: nodes.filter((n) => n.id.startsWith('edge-')).length,
-      };
+      const counts = { nodes: 0, edges: 0 };
+      for (const id of api.getNodeIds()) {
+        if (id.startsWith('node-')) counts.nodes++;
+        else if (id.startsWith('edge-')) counts.edges++;
+      }
+      return counts;
     },
     // Read the same sampled geometry and world transforms used for rendering.
     // This keeps interaction tests independent of the input path strings.
     connections(): ConnectionSnapshot[] {
       return (current?.edges.slice(0, 6) ?? []).flatMap((connection) => {
-        const pathNode = api.getNodeById(connection.id);
-        const fromNode = api.getNodeById(connection.from);
-        const toNode = api.getNodeById(connection.to);
-        const path = pathNode && api.getEntity(pathNode);
-        const from = fromNode && api.getEntity(fromNode);
-        const to = toNode && api.getEntity(toNode);
+        const path = api.getEntity(connection.id);
+        const from = api.getEntity(connection.from);
+        const to = api.getEntity(connection.to);
         if (!path?.has(ComputedPoints) || !from || !to) return [];
         const points = path.read(ComputedPoints).points?.[0];
         if (!points?.length) return [];

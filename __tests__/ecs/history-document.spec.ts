@@ -711,3 +711,74 @@ it('detaches received replacement records without treating later mutable API vie
   expect(api.getNodeById('a')).toMatchObject({ fills: [{ value: 'red' }] });
   expectWidth(80, 'a', other);
 });
+
+it('projects document IDs in order without lending records or a live ID array', async () => {
+  await world.reset(api, [rect(), rect('b'), rect('c')]);
+  const before = structuredClone(api.exportIcDocument());
+  const ids = api.getNodeIds();
+  expect(ids).toEqual(api.getNodes().map((node) => node.id));
+  expect(ids).toEqual(['a', 'b', 'c']);
+  ids.splice(0, ids.length, 'invented');
+  expect(api.getNodeIds()).toEqual(['a', 'b', 'c']);
+  expect(api.exportIcDocument()).toEqual(before);
+  expect(other.getNodeIds()).toEqual(['a']);
+  await world.edit(api, (editor) => editor.deleteNodesById(['b']));
+  expect(api.getNodeIds()).toEqual(['a', 'c']);
+  expect(ids).toEqual(['invented']);
+  await world.history(api, 'undo');
+  expect(api.getNodeIds()).toEqual(api.getNodes().map((node) => node.id));
+  expect(api.getNodeIds().sort()).toEqual(['a', 'b', 'c']);
+  await world.history(api, 'redo');
+  expect(api.getNodeIds()).toEqual(['a', 'c']);
+  expect(other.getNodeIds()).toEqual(['a']);
+});
+
+it('resolves Entity IDs directly, retaining object lookup compatibility and canvas isolation', async () => {
+  const expected = api.getEntity(api.getNodeById('a'));
+  const otherEntity = other.getEntity('a');
+  const read = jest.spyOn(api, 'getNodes').mockImplementation(() => {
+    throw new Error('Entity ID lookup must not scan the document');
+  });
+  try {
+    expect(api.getEntity('a').isSame(expected)).toBe(true);
+    expect(api.getEntity('a').isSame(otherEntity)).toBe(false);
+    expect(api.getEntity('missing')).toBeUndefined();
+    expect(read).not.toHaveBeenCalled();
+  } finally {
+    read.mockRestore();
+  }
+  await world.edit(api, (editor) => editor.deleteNodesById(['a']));
+  expect(api.getEntity('a')).toBeUndefined();
+  expect(other.getEntity('a').read(Rect).width).toBe(80);
+  await world.history(api, 'undo');
+  expect(api.getEntity('a').read(Rect).width).toBe(40);
+  expect(api.getEntity(api.getNodeById('a')).isSame(api.getEntity('a'))).toBe(
+    true,
+  );
+  await world.history(api, 'redo');
+  expect(api.getEntity('a')).toBeUndefined();
+});
+
+it('projects replacement and empty documents through the existing getter dispatch', async () => {
+  await world.edit(
+    api,
+    (editor) => editor.replaceDocument([rect('replacement')]),
+    'NEVER',
+  );
+  expect(api.getNodeIds()).toEqual(['replacement']);
+  expect(api.getEntity('a')).toBeUndefined();
+  expect(api.getEntity('replacement').read(Rect).width).toBe(40);
+  await world.edit(api, (editor) => editor.replaceDocument([]), 'NEVER');
+  expect(api.getNodeIds()).toEqual([]);
+  expect(api.getEntity('replacement')).toBeUndefined();
+  const read = jest
+    .spyOn(api, 'getNodes')
+    .mockReturnValue([rect('custom-view')]);
+  try {
+    expect(api.getNodeIds()).toEqual(['custom-view']);
+    expect(read).toHaveBeenCalledTimes(1);
+  } finally {
+    read.mockRestore();
+  }
+  expect(other.getNodeIds()).toEqual(['a']);
+});

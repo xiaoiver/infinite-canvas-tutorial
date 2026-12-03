@@ -750,6 +750,11 @@ export class API {
     return this.stateManagement.getNodes();
   }
 
+  /** Document IDs in document order, without exposing mutable node records. */
+  getNodeIds(): string[] {
+    return this.getNodes().map((node) => node.id);
+  }
+
   getMesh3DLayers() {
     return this.#mesh3DLayers;
   }
@@ -959,8 +964,9 @@ export class API {
     return this.#idEntityMap;
   }
 
-  getEntity(node: SerializedNode) {
-    return this.#idEntityMap.get(node.id)?.id();
+  getEntity(node: SerializedNode | string) {
+    const id = typeof node === 'string' ? node : node.id;
+    return this.#idEntityMap.get(id)?.id();
   }
 
   getNodeById(id: string) {
