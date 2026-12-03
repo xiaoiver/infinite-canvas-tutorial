@@ -115,3 +115,7 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --coverage=false \
   --runTestsByPath __tests__/ecs/snapshot-transition.spec.ts \
   __tests__/ecs/history-snapshot-transition.spec.ts
 ```
+
+The [captured-element cost replay](owned-snapshot-replay.md) now measures the
+existing Node shadow's admission, unchanged, stable-omission and dirty-write costs.
+It keeps the full oracle and does not qualify a live Workflow shortcut.
