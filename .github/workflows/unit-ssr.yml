@@ -96,6 +96,13 @@ jobs:
         env:
           CI: true
 
+      - name: Smoke test owned snapshot replay
+        run: pnpm bench:owned-snapshot
+        env:
+          IC_OWNED_REPLAY_SAMPLES: '2'
+          IC_OWNED_REPLAY_WARMUPS: '0'
+          IC_OWNED_REPLAY_IMPORT_SAMPLES: '1'
+
       - name: Coveralls
         uses: coverallsapp/github-action@master
         with:

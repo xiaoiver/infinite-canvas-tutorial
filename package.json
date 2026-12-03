@@ -70,7 +70,8 @@
     "bench:idle-rendering": "playwright test -c playwright.idle-rendering-bench.config.ts",
     "bench:camera-replay": "playwright test -c playwright.camera-replay-bench.config.ts && playwright test -c playwright.workflow-replay-bench.config.ts",
     "bench:compare-camera-replay": "node scripts/compare-camera-replay.mjs",
-    "bench:workflow-continuous": "playwright test -c playwright.workflow-continuous-bench.config.ts"
+    "bench:workflow-continuous": "playwright test -c playwright.workflow-continuous-bench.config.ts",
+    "bench:owned-snapshot": "jest -c jest.ecs.config.js --runInBand --coverage=false --runTestsByPath scripts/owned-snapshot-replay.bench.spec.ts --testMatch '**/scripts/*.bench.spec.ts'"
   },
   "devDependencies": {
     "@antv/g-device-api": "^1.6.13",
