@@ -86,7 +86,9 @@ identity/shape/flags, error precedence, retirement and superseded epochs.
 cover both `NEVER` and `IMMEDIATELY` capture signals, unchanged history increments,
 live-only document export, dirty components, retained aliases, state undo/redo,
 default observation, wrong flags, original errors, nested canvases and retirement.
-These add 57 controls in total. Core Canvas does not call its Snapshot helper;
+These add 57 controls in total. The new Core suite is explicitly registered in
+the existing CI regression job; ECS continues to collect its complete suite.
+Core Canvas does not call its Snapshot helper;
 shared contract parity does not imply a Core Canvas runtime performance change.
 
 There is no new browser, GPU, resource, heap, eligibility-rate or frame-time
