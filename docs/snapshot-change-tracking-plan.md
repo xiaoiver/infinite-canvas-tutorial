@@ -163,3 +163,7 @@ ECS rendering components: that is not a guarantee established by the recorder.
 
 These controls pass against the existing complete comparison. They constrain a
 future optimization rather than demonstrating a new optimization today.
+
+The [isolated owned-producer experiment](./owned-snapshot-prototype.md) implements
+the first unchanged-document shadow control. It keeps every full comparison and
+does not integrate with a runtime producer or qualify a speedup.
