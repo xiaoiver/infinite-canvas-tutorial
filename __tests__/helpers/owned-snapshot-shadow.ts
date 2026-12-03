@@ -39,9 +39,21 @@ function objectPrototype(proto: object | null) {
   );
 }
 
+export function isPlainMap(value: unknown): boolean {
+  return (
+    !types.isProxy(value) &&
+    types.isMap(value) &&
+    nativePrototype(Object.getPrototypeOf(value), Map) &&
+    Reflect.ownKeys(value).length === 0
+  );
+}
+
 // Admission never invokes a property getter. Proxies are rejected before traps.
 // This deliberately narrow domain excludes non-reflexive/non-data values.
-function dataOnly(value: unknown, active = new Set<object>()): boolean {
+export function isPlainData(
+  value: unknown,
+  active = new Set<object>(),
+): boolean {
   if (value === null || value === undefined) return true;
   if (typeof value === 'number') return Number.isFinite(value);
   if (typeof value === 'string' || typeof value === 'boolean') return true;
@@ -63,7 +75,7 @@ function dataOnly(value: unknown, active = new Set<object>()): boolean {
       return (
         typeof key === 'string' &&
         ((array && key === 'length') ||
-          (d.enumerable && 'value' in d && dataOnly(d.value, active)))
+          (d.enumerable && 'value' in d && isPlainData(d.value, active)))
       );
     });
   } finally {
@@ -125,18 +137,13 @@ export class OwnedSnapshotShadow<
   private own(entries: Map<K, N>) {
     // Validate the container before iterating: a subclass/own iterator must not
     // validate different records from the Map slots structuredClone copies.
-    if (
-      types.isProxy(entries) ||
-      !types.isMap(entries) ||
-      !nativePrototype(Object.getPrototypeOf(entries), Map) ||
-      Reflect.ownKeys(entries).length
-    ) {
+    if (!isPlainMap(entries)) {
       this.#taint ??= 'unsupported-container';
       return entries;
     }
     if (
       ![...entries].every(
-        ([key, node]) => dataOnly(node) && this.#adapter!.admits(key, node),
+        ([key, node]) => isPlainData(node) && this.#adapter!.admits(key, node),
       )
     ) {
       this.#taint ??= 'unsupported-source';
@@ -156,7 +163,7 @@ export class OwnedSnapshotShadow<
   }
   setOwnedAppState(state: A) {
     this.alive();
-    if (dataOnly(state)) {
+    if (isPlainData(state)) {
       this.#appState = structuredClone(state);
       protect(this.#appState);
       this.#appStateOwned = true;

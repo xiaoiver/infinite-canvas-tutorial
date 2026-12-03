@@ -68,8 +68,9 @@ source/previous snapshot are certified by this experiment.
 
 ## Deletion remains an explicit gate
 
-Retained Store tombstones and independently generated deletion nonce/timestamp
-values remain on `omitted-source-records` fallback. The new replacement control
+In the default state-value observer, retained Store tombstones and independently
+generated deletion nonce/timestamp values remain on `omitted-source-records`
+fallback. The new replacement control
 can verify the resulting selection state while keeping those element records
 ineligible. No metadata is removed from equality or replaced with a deterministic
 stub. Authoritative normalized/generated writes still need a separate ownership
@@ -113,3 +114,8 @@ pnpm exec jest -c jest.config.js --runInBand --coverage=false \
   --runTestsByPath __tests__/unit/core-owned-snapshot.spec.ts \
   __tests__/unit/core-write-journal.spec.ts
 ```
+
+The subsequent [generated deletion shadow](generated-deletion-shadow.md) checks
+explicit removal payloads and exact observed metadata. It retains whole-snapshot
+fallback and exposes the difference between equal values and stable-omission
+commit/reuse behavior.

@@ -78,8 +78,8 @@ does not guarantee identical generated values. Store also retains omitted
 previous records and their ordering. A command-ID list alone does not model this
 previous side or those generated values.
 
-Any omitted source record therefore adds permanent `omitted-source-records`
-fallback. Exact metadata differences remain visible in `differingIds`; they are
+In the default mode, any omitted source record therefore adds permanent
+`omitted-source-records` fallback. Exact metadata differences remain visible in `differingIds`; they are
 not silently classified as proof of a missing application write. Replacement and
 history also retain explicit invalidation reasons. Before qualifying these paths,
 a future producer must model authoritative generated records and the previous
@@ -134,3 +134,9 @@ The [optional private app-state shadow](owned-app-state-shadow.md) adds explicit
 state declarations and independent state-value checks. Default observations stay
 element-only, and enabled observations still cannot certify runtime ownership or
 whole-snapshot flags. Generated deletion records remain on fallback.
+
+The [optional generated-deletion value model](generated-deletion-shadow.md)
+validates explicitly declared removals against the original payload and generated
+metadata. It also reports stable-omission Snapshot reuse differences separately
+from value agreement. Default observation remains unchanged and every runtime
+report stays unqualified.

@@ -15,7 +15,7 @@ let observing = false;
 export function observeApiWriteJournal(
   apis: API[],
   api: API,
-  options: { appState?: boolean } = {},
+  options: { appState?: boolean; generatedDeletions?: boolean } = {},
 ) {
   if (observing)
     throw new Error('Only one API write-journal observer may be installed');
@@ -66,6 +66,7 @@ export function observeApiWriteJournal(
             nodes,
             actual.elements,
             options.appState ? { previous: actual.appState } : undefined,
+            { generatedDeletions: options.generatedDeletions },
           );
           primed = true;
           reports.push({
@@ -73,7 +74,7 @@ export function observeApiWriteJournal(
             mode: 'full-scan',
             reasons: ['unchecked-baseline-bootstrap'],
           });
-        } else reports.push(journal.observe(actual, nodes));
+        } else reports.push(journal.observe(actual, nodes, this));
       } finally {
         checking = false;
       }

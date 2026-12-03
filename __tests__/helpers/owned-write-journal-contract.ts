@@ -1,3 +1,4 @@
+import { generatedDeletionContract } from './generated-deletion-contract';
 import { OwnedWriteJournal } from './owned-write-journal';
 import type { ShadowAdapter, ShadowSnapshot } from './owned-snapshot-shadow';
 
@@ -183,4 +184,6 @@ export function writeJournalContract<
     });
     expect(journal.retainedRecords()).toBe(0);
   });
+  describe('baseline-generated deletion model', () =>
+    generatedDeletionContract(adapter, fixture));
 }
