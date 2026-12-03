@@ -44,6 +44,25 @@ jobs:
       - name: Verify headless-gl native binding
         run: node -e "require('gl')"
 
+      - name: Report failed headless-gl Makefile generation
+        if: failure()
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          try {
+            const root = path.dirname(require.resolve('gl/package.json'));
+            const file = path.join(root, 'build/Makefile');
+            const lines = fs.readFileSync(file, 'utf8').split('\n');
+            console.log(`headless-gl Makefile context; Node ${process.version}`);
+            for (let i = 374; i < Math.min(lines.length, 420); i++) {
+              console.log(`${i + 1}: ${JSON.stringify(lines[i])}`);
+            }
+          } catch (error) {
+            console.error('Cannot read headless-gl build diagnostics:', error.message);
+          }
+          NODE
+
       - name: Run ECS unit tests with coverage
         run: |
           xvfb-run -s "-ac -screen 0 1280x1024x16" pnpm test:ecs
