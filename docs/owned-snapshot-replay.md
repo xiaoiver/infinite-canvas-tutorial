@@ -149,7 +149,7 @@ its durations are not evidence for the performance table. The replay typecheck
 resolves device-api directly to its workspace source, matching the Jest mapper;
 it does not require a prebuilt local device-api lib directory.
 
-Local validation passes Core 70/70, ECS 79/79, tooling 267/267, full ESLint,
+Initial local validation passed Core 70/70, ECS 79/79, tooling 267/267, full ESLint,
 separate ECS-replay/Core test typechecks, standard browser-test typechecking,
 format/diff checks, the smoke run and all three formal runs. No formal replay was
 failed, retried or discarded. An initial mixed-backend typecheck exposed existing
@@ -162,3 +162,35 @@ also keeps dirty drag edits on complete comparison. A future runtime change must
 preserve notifications, history, collaboration, export and lifecycle behavior,
 then repeat the qualified native Workflow interaction measurements before
 claiming a benefit.
+
+## CI smoke isolation
+
+The initial smoke on `b6fe7c1` failed before timing: earlier ECS regressions removed
+two tracked `transformer-undo-delete` actual/diff PNGs, and the runner correctly
+refused that dirty checkout. The full ECS and Core suites had passed. This did
+not invalidate a snapshot comparison or any retained formal measurement.
+
+The [CI-only smoke wrapper](../scripts/owned-snapshot-smoke.mjs) now creates a
+detached worktree at the exact tested HEAD. It links the current job's installed
+root/workspace node_modules, preserving the same dependency and native build
+prerequisites. Changed dependency manifests/lockfiles are rejected. The wrapper
+runs the canonical benchmark command there with fixed two-sample, zero-warmup,
+one-import settings, then removes its temporary worktree on success or failure.
+The report stays in the original checkout's ignored
+`.test-results/owned-snapshot-smoke.json`.
+
+The earlier test checkout and its deleted PNGs remain untouched for diagnosis.
+The formal runner and its all-files clean-worktree assertion are unchanged; no
+bypass flag, dirty-file exclusion or timing-data rewrite is introduced. This
+wrapper is a bounded correctness smoke, not an additional formal timing run.
+[Real Git-worktree tooling controls](../__tests__/tooling/owned-snapshot-smoke.test.mjs)
+cover deleted tracked artifacts, staged edits, shared installed builds, exact HEAD,
+clean child state, bounded arguments, retained reports, cleanup and child-failure
+propagation, and refusal of missing/changed dependency prerequisites.
+
+Local isolation-fix validation reproduces the exact two tracked PNG deletions:
+the direct formal runner rejects them before timing, while the isolated real
+smoke succeeds and retains both deletions in its parent. Its temporary worktree
+registration is removed. Tooling now passes 272/272 (including five isolation
+controls), alongside replay typechecking and full ESLint. The existing measured
+runner hash and all retained formal samples remain unchanged.
