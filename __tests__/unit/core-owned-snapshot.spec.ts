@@ -100,3 +100,48 @@ it('owns nested Core serialization clones without freezing or mutating live Shap
   expect(source.children[0].attributes.cx).toBe(10);
   expect(copy.children[0].attributes.cx).toBe(99);
 });
+
+it('keeps real Shape getter dispatch visible during serialization without inventing history ownership', () => {
+  const circle = new Circle({ cx: 10, cy: 20, r: 5, fill: 'red' });
+  let reads = 0;
+  Object.defineProperty(circle, 'r', {
+    configurable: true,
+    get() {
+      reads++;
+      return 12;
+    },
+  });
+  try {
+    const serialized = serializeNode(circle);
+    expect(reads).toBeGreaterThan(0);
+    expect(serialized.attributes.r).toBe(12);
+    expect(serialized).not.toHaveProperty('versionNonce');
+    expect(Object.isFrozen(circle)).toBe(false);
+  } finally {
+    Reflect.deleteProperty(circle, 'r');
+  }
+  expect(circle.r).toBe(5);
+});
+
+it('preserves a real Shape getter exception and permits serialization after restoration', () => {
+  const circle = new Circle({ r: 5, fill: 'red' });
+  const failure = new Error('shape read failed');
+  Object.defineProperty(circle, 'r', {
+    configurable: true,
+    get() {
+      throw failure;
+    },
+  });
+  try {
+    let caught: unknown;
+    try {
+      serializeNode(circle);
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBe(failure);
+  } finally {
+    Reflect.deleteProperty(circle, 'r');
+  }
+  expect(serializeNode(circle).attributes.r).toBe(5);
+});
