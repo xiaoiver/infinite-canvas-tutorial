@@ -1,4 +1,5 @@
 import { appearances, type Appearance, type CardTextures } from './appearance';
+import { createWorkflowCommands } from './commands';
 import {
   API,
   App,
@@ -165,8 +166,7 @@ export async function createEngine(
     samples.push({ elapsed: completedAt - start, completedAt });
     while (samples[0]?.completedAt < completedAt - 30000) samples.shift();
   };
-  const mutate = (callback: (editor: API) => void) =>
-    api.edit(callback, { capture: 'NEVER' });
+  const commands = createWorkflowCommands(api);
   const card = (node: WorkflowNode): SerializedNode => ({
     id: node.id,
     type: 'rect',
@@ -198,17 +198,6 @@ export async function createEngine(
     // Updates must use that same representation, including the new translation.
     inferXYWidthHeight(path);
     return path;
-  };
-  const updateNodes = (editor: API, nodes: SerializedNode[]) => {
-    editor.updateNodes(nodes);
-    for (const node of nodes)
-      if (
-        (node.type === 'path' && node.id.startsWith('edge-')) ||
-        (node.type === 'rect' && node.id.startsWith('node-'))
-      ) {
-        // A runtime rendering hint; it is not written into the document/history.
-        editor.getEntity(node.id).write(Renderable).batchable = true;
-      }
   };
   let current: Graph | undefined;
   let graphIndex: ReturnType<typeof indexGraph>;
@@ -302,38 +291,33 @@ export async function createEngine(
     async setAppearance(next: Appearance) {
       if (disposed || appearance === next) return;
       appearance = next;
-      await mutate((editor) => editor.setAppState(themeState(next)));
+      await commands.state(themeState(next));
       if (!current || disposed) return;
       // Read live positions inside each queued batch, so ongoing pointer work
       // cannot be overwritten by an earlier palette snapshot.
       const graph = current;
       for (let i = 0; i < graph.nodes.length; i += 128) {
         if (disposed) return;
-        await mutate((editor) =>
-          updateNodes(editor, graph.nodes.slice(i, i + 128).map(card)),
-        );
+        await commands.refresh(() => graph.nodes.slice(i, i + 128).map(card));
       }
       for (let i = 0; i < graph.edges.length; i += 128) {
         if (disposed) return;
-        await mutate((editor) =>
-          updateNodes(
-            editor,
-            graph.edges
-              .slice(i, i + 128)
-              .map((e) =>
-                edge(
-                  e.id,
-                  graphIndex.nodesById.get(e.from)!,
-                  graphIndex.nodesById.get(e.to)!,
-                ),
+        await commands.refresh(() =>
+          graph.edges
+            .slice(i, i + 128)
+            .map((e) =>
+              edge(
+                e.id,
+                graphIndex.nodesById.get(e.from)!,
+                graphIndex.nodesById.get(e.to)!,
               ),
-          ),
+            ),
         );
       }
       if (!disposed)
-        await mutate((editor) => {
+        await commands.refresh(() => {
           const node = selected && graphIndex.nodesById.get(selected);
-          if (node) editor.updateNodes([selectionNode(node)]);
+          return node ? [selectionNode(node)] : [];
         });
     },
     async load(graph: Graph) {
@@ -359,20 +343,16 @@ export async function createEngine(
       // Becsy's default per-frame shape log is bounded. Each logical shape adds
       // several ECS components, so large scene changes must span engine frames.
       if (hadSelection)
-        await mutate((editor) =>
-          editor.updateNodes([
-            { id: 'selection', type: 'rect', zIndex: 1, visibility: 'hidden' },
-          ]),
-        );
+        await commands.update([
+          { id: 'selection', type: 'rect', zIndex: 1, visibility: 'hidden' },
+        ]);
       for (let i = 0; i < removed.length; i += 128) {
         if (disposed) return;
-        await mutate((editor) =>
-          editor.deleteNodesById(removed.slice(i, i + 128)),
-        );
+        await commands.remove(removed.slice(i, i + 128));
       }
       for (let i = 0; i < nodes.length; i += 128) {
         if (disposed) return;
-        await mutate((editor) => updateNodes(editor, nodes.slice(i, i + 128)));
+        await commands.update(nodes.slice(i, i + 128));
       }
     },
     prepareView(view: View) {
@@ -386,18 +366,18 @@ export async function createEngine(
       return disposed ? Promise.resolve(false) : api.setCameraView(view);
     },
     resize(width: number, height: number) {
-      return mutate((editor) => editor.resizeCanvas(width, height));
+      return commands.resize(width, height);
     },
     async select(node?: WorkflowNode) {
       const hadSelection = Boolean(selected);
       selected = node?.id;
-      await mutate((editor) => {
-        if (node) editor.updateNodes([selectionNode(node)]);
-        else if (hadSelection)
-          editor.updateNodes([
-            { id: 'selection', type: 'rect', zIndex: 1, visibility: 'hidden' },
-          ]);
-      });
+      await commands.update(
+        node
+          ? [selectionNode(node)]
+          : hadSelection
+          ? [{ id: 'selection', type: 'rect', zIndex: 1, visibility: 'hidden' }]
+          : [],
+      );
     },
     move(node: WorkflowNode) {
       if (disposed) return Promise.resolve(false);
@@ -412,7 +392,7 @@ export async function createEngine(
         ...attached.map((e) => edge(e.id, endpoint(e.from), endpoint(e.to))),
         ...(selected === node.id ? [selectionNode(node)] : []),
       ];
-      return mutate((editor) => updateNodes(editor, updates));
+      return commands.update(updates);
     },
     async dispose() {
       disposed = true;

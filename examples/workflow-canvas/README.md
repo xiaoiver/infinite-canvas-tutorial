@@ -130,3 +130,10 @@ JSON 中 `time-driven-tour` 还包含驱动器点击/读取结果和视图恢复
 [前后测量结果与后续计划](../../docs/workflow-navigation-performance.md)。
 
 [图片纹理共享的 Core/ECS 对照基准与实际收益](../../docs/image-texture-sharing.md)。
+
+## 文档写入边界
+
+示例通过私有命令接口提交卡片、连线、选择、主题和尺寸变更。入队数据与调用者分离；
+主题刷新仍在执行阶段读取最新位置，避免覆盖排队期间的拖动。记录策略和完整 Snapshot
+比较保留，没有启用新的所有权快捷路径，也没有由此宣称帧率提升。
+[命令边界、生命周期与验证范围](../../docs/workflow-command-boundary.md)。
