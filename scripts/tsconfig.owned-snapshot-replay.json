@@ -1,0 +1,24 @@
+{
+  "extends": "../packages/ecs/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true,
+    "typeRoots": [
+      "../node_modules/@types",
+      "../node_modules/.pnpm/node_modules/@types",
+      "../packages/ecs/types"
+    ],
+    "types": ["jest", "node"],
+    "baseUrl": "..",
+    "paths": {
+      "@infinite-canvas-tutorial/device-api": [
+        "packages/device-api/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "./owned-snapshot-replay.bench.spec.ts",
+    "../packages/ecs/types/**/*.d.ts"
+  ],
+  "exclude": []
+}

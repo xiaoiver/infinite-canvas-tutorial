@@ -96,6 +96,12 @@ jobs:
         env:
           CI: true
 
+      - name: Check owned snapshot replay types
+        run: pnpm exec tsc -p scripts/tsconfig.owned-snapshot-replay.json
+
+      - name: Smoke test owned snapshot replay
+        run: node scripts/owned-snapshot-smoke.mjs
+
       - name: Coveralls
         uses: coverallsapp/github-action@master
         with:
