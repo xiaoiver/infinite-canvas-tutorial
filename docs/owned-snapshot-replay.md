@@ -233,3 +233,11 @@ controls, all 278 tooling controls, full ESLint, replay/browser typechecks and
 Markdown/format checks. `pnpm audit --audit-level=low` exits successfully; the
 pre-existing ignored advisory remains under the unchanged ignore list. Both
 DOMPurify alerts are cleared, and all three consumer resolutions report 3.5.0.
+
+## Runtime integration follow-up
+
+The [controlled Workflow runtime plan](workflow-owned-runtime-plan.md) separates
+producer qualification from removing comparisons. The existing unchanged-only
+candidate does not cover dirty drag commits; qualification must report that
+subset explicitly and stop if ownership costs or eligibility do not justify it.
+The plan preserves the mutable API and requires separate Core/ECS producer gates.
