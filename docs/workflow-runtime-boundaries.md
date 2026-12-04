@@ -211,3 +211,9 @@ all package manifests and pnpm-lock.yaml; it reuses the same Canvas 3.1.0 native
 build. There is no dependency or lockfile change. Native-GL/browser suites and
 live transport/interaction remain exact-head CI or separately qualified work;
 no additional benchmark was run.
+
+## Detached read interface follow-up
+
+The [explicit detached document views](detached-document-views.md) provide opt-in
+outward data copies in both backends. They preserve mutable legacy reads and do
+not certify private source ownership or enable a comparison bypass.

@@ -455,14 +455,13 @@ export function serializeNode(node: Shape): SerializedNode | undefined {
     // Convert ImageBitmap in `fill` or `fill.image` in Pattern to DataURL
     if (isPattern(fill)) {
       if (!isString(fill.image)) {
-        (serialized.attributes.fill as Pattern).width = (
-          fill.image as ImageBitmap
-        ).width;
-        (serialized.attributes.fill as Pattern).height = (
-          fill.image as ImageBitmap
-        ).height;
-        (serialized.attributes.fill as Pattern).image =
-          serializeCanvasImageSource(fill.image);
+        // Encoding is a read: retain the live image and its resource ownership.
+        serialized.attributes.fill = {
+          ...fill,
+          width: (fill.image as ImageBitmap).width,
+          height: (fill.image as ImageBitmap).height,
+          image: serializeCanvasImageSource(fill.image),
+        };
       }
     } else {
       serialized.attributes.fill = serializeCanvasImageSource(
@@ -488,6 +487,12 @@ export function serializeNode(node: Shape): SerializedNode | undefined {
     .map(serializeNode);
 
   return serialized;
+}
+
+/** Detached mutable serialization view; no history nonce or ownership proof. */
+export function serializeNodeSnapshot(node: Shape): SerializedNode | undefined {
+  const serialized = serializeNode(node);
+  return serialized === undefined ? undefined : structuredClone(serialized);
 }
 
 function serializeImage(source: ImageBitmap): string {

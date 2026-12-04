@@ -750,6 +750,11 @@ export class API {
     return this.stateManagement.getNodes();
   }
 
+  /** Detached mutable view of current nodes; does not record or certify ownership. */
+  getNodesSnapshot(): SerializedNode[] {
+    return structuredClone(this.getNodes());
+  }
+
   /** Document IDs in document order, without exposing mutable node records. */
   getNodeIds(): string[] {
     return this.getNodes().map((node) => node.id);
