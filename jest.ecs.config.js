@@ -26,6 +26,9 @@ module.exports = {
   modulePathIgnorePatterns: ['dist', '\\.next'],
   // Workspace packages: resolve to source so tests run without a prior build
   moduleNameMapper: {
+    // Use the app fixture's declared dependency, independent of root hoisting.
+    // The test and CanvasYjsManager must share one real Yjs instance.
+    '^yjs$': '<rootDir>/packages/app/node_modules/yjs',
     '^@infinite-canvas-tutorial/device-api$':
       '<rootDir>/packages/device-api/src/index.ts',
     '^@infinite-canvas-tutorial/ecs$': '<rootDir>/packages/ecs/src/index.ts',
