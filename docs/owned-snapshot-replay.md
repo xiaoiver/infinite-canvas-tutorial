@@ -9,7 +9,8 @@ existing Node-only shadow's admission and commit costs on real record layouts.
 
 The replay adds a benchmark, retained evidence and CI validation. It changes no
 Core/ECS runtime package, UI behavior, public document/history/collaboration
-contract, dependency or default. Every shadow commit still runs the full original
+contract or default. The later DOMPurify security follow-up below updates its
+shared sanitizer dependency separately. Every shadow commit still runs the full original
 comparison and validates the candidate. No production fast path is enabled.
 
 The measured shadow does not demonstrate a speedup. Its full-oracle commits stay
@@ -128,7 +129,7 @@ Node 24.22.3, pnpm 9.15.9, Jest 29.7.0 and ts-jest 29.3.1 ran on Linux x64,
 kernel 6.18.64, AMD EPYC 9V74. Modules execute in Jest's VM with ts-jest's existing
 isolated transformation. This harness and container are part of the measurement
 boundary; this is not a standalone production Node or browser benchmark.
-The frozen lockfile SHA-256 remains
+The lockfile SHA-256 used for the retained measurements is
 `133a00d18580e4acdd9599ca1f2e0117691d00c8e96d9186b479f9a852f422cd`.
 Local Jest maps Canvas to an existing Canvas 3 native binary after installation
 with scripts disabled. No GPU system is initialized by the replay.
@@ -194,3 +195,41 @@ smoke succeeds and retains both deletions in its parent. Its temporary worktree
 registration is removed. Tooling now passes 272/272 (including five isolation
 controls), alongside replay typechecking and full ESLint. The existing measured
 runner hash and all retained formal samples remain unchanged.
+
+## DOMPurify security follow-up
+
+The CI audit subsequently reported
+[GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j) and
+[GHSA-qm7q-q8h9-jg8q](https://github.com/advisories/GHSA-qm7q-q8h9-jg8q).
+The workspace sanitizer floor and resolved package are upgraded from DOMPurify
+3.4.17 to 3.5.0. The lock change is restricted to this package's version,
+integrity and Mermaid dependency reference. Existing audit exceptions are
+unchanged; neither alert is suppressed.
+
+Compatibility/security controls resolve the sanitizer through all three actual
+consumers: canvas Mermaid, Mermaid-to-Excalidraw and Streamdown Mermaid. They
+check an inert nested-form template marker after reparsing, for string and DOM
+inputs, with an unsanitized negative control. Separate SVG controls preserve
+geometry, markers, text attributes and HTML labels while rejecting scripts,
+event handlers and JavaScript URLs. No attacker expression is executed.
+
+This dependency upgrade does not rewrite the retained timing samples or their
+recorded old source/lock hashes. Those results remain historical Node/Jest
+measurements of the explicitly recorded dependency tree. No new formal timing
+comparison is claimed for the upgraded dependency tree. The standalone formal
+runner and its clean-source gate remain unchanged.
+
+The DOM-only security controls run in isolated processes with the existing
+optional-Canvas test preload, so the audit job still supports --ignore-scripts.
+The SVG options include Mermaid's existing foreignobject HTML integration point;
+no production sanitizer options are relaxed. Frozen installation validates the
+updated package and integrity. The current lockfile SHA-256 is
+`2ca6d7247e975534498cc07c1952cd2d46951389b6301e8114cc405a24d4a3b3`.
+Local Chromium installation was blocked by CDN HTTP 403; the existing
+Chromium/WebKit CI suites provide browser conversion coverage.
+
+Security-upgrade local validation passes the audit job's 33 safety/compatibility
+controls, all 278 tooling controls, full ESLint, replay/browser typechecks and
+Markdown/format checks. `pnpm audit --audit-level=low` exits successfully; the
+pre-existing ignored advisory remains under the unchanged ignore list. Both
+DOMPurify alerts are cleared, and all three consumer resolutions report 3.5.0.

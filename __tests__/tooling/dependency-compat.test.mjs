@@ -4,6 +4,7 @@ import * as fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import { once } from 'node:events';
 import { tmpdir } from 'node:os';
@@ -102,6 +103,114 @@ const siteRequire = createRequire(
 const appRequire = createRequire(
   new URL('../../packages/app/package.json', import.meta.url),
 );
+const mermaidRequire = createRequire(
+  new URL('../../packages/plugin-mermaid/package.json', import.meta.url),
+);
+const purifierConsumers = [
+  ['canvas Mermaid', mermaidRequire, ['mermaid']],
+  [
+    'Mermaid-to-Excalidraw',
+    mermaidRequire,
+    ['@excalidraw/mermaid-to-excalidraw', 'mermaid'],
+  ],
+  ['Streamdown Mermaid', appRequire, ['@streamdown/mermaid', 'mermaid']],
+];
+for (const [name, base, chain] of purifierConsumers) {
+  const consumerRequire = chain.reduce(requireFrom, base);
+  const withPurifier = (check) => {
+    // Only the isolated DOM process disables jsdom's optional native Canvas.
+    // Exercise the real sanitizer/parser while keeping --ignore-scripts viable.
+    execFileSync(
+      process.execPath,
+      [
+        '--require',
+        require.resolve('../react/no-canvas.cjs'),
+        '--eval',
+        `
+        const assert = require('node:assert/strict');
+        const { JSDOM } = require(${JSON.stringify(require.resolve('jsdom'))});
+        const { window } = new JSDOM('<!doctype html>');
+        const sanitize = require(${JSON.stringify(
+          consumerRequire.resolve('dompurify'),
+        )})(window).sanitize;
+        try { (${check.toString()})({ window, sanitize }); }
+        finally { window.close(); }
+      `,
+      ],
+      { timeout: 15000 },
+    );
+  };
+  test(`${name} prevents template markers reassembling on HTML reparse`, () =>
+    withPurifier(({ window, sanitize }) => {
+      const document = window.document;
+      const marker = '{{DOMPURIFY_AUDIT_PROBE}}';
+      const source = '<form><div>{</form><form>{DOMPURIFY_AUDIT_PROBE}</form>}';
+      const parse = (html) => {
+        const node = document.createElement('div');
+        node.innerHTML = html;
+        return node;
+      };
+      const hasMarker = (root) => {
+        const walker = document.createTreeWalker(
+          root,
+          window.NodeFilter.SHOW_TEXT,
+        );
+        for (let node = walker.nextNode(); node; node = walker.nextNode())
+          if (node.nodeValue.includes(marker)) return true;
+        return false;
+      };
+      const original = parse(source);
+      // The inert probe must really reassemble without sanitization. This checks
+      // parser behavior instead of allowing a vacuously safe fixture to pass.
+      assert.equal(hasMarker(original), false);
+      assert.equal(hasMarker(parse(original.innerHTML)), true);
+      for (const input of [source, original.cloneNode(true)]) {
+        const output = sanitize(input, { SAFE_FOR_TEMPLATES: true });
+        assert.equal(typeof output, 'string');
+        const parsed = parse(output);
+        assert.equal(hasMarker(parsed), false, output);
+        assert.equal(hasMarker(parse(parsed.innerHTML)), false, output);
+      }
+    }));
+  test(`${name} retains SVG geometry and HTML labels while removing executable markup`, () =>
+    withPurifier(({ sanitize }) => {
+      const node = sanitize(
+        '<svg xmlns="http://www.w3.org/2000/svg" onload="DOMPURIFY_AUDIT_PROBE">' +
+          '<defs><marker id="arrow"><path d="M0 0L4 2L0 4Z"/></marker></defs>' +
+          '<g class="node"><rect width="80" height="24"/><text dominant-baseline="middle">Flow</text></g>' +
+          '<foreignObject width="80" height="24"><div xmlns="http://www.w3.org/1999/xhtml">HTML label</div></foreignObject>' +
+          '<a href="javascript:DOMPURIFY_AUDIT_PROBE"><text>link</text></a>' +
+          '<script>DOMPURIFY_AUDIT_PROBE</script></svg>',
+        {
+          ADD_TAGS: ['foreignobject'],
+          ADD_ATTR: ['dominant-baseline'],
+          // Match Mermaid's explicit SVG-to-HTML integration point.
+          HTML_INTEGRATION_POINTS: { foreignobject: true },
+          RETURN_DOM: true,
+        },
+      );
+      assert.equal(
+        node.querySelector('g.node rect').getAttribute('width'),
+        '80',
+      );
+      assert.equal(node.querySelector('g.node text').textContent, 'Flow');
+      assert.equal(
+        node.querySelector('g.node text').getAttribute('dominant-baseline'),
+        'middle',
+      );
+      assert.equal(
+        node.querySelector('marker path').getAttribute('d'),
+        'M0 0L4 2L0 4Z',
+      );
+      assert.equal(
+        node.querySelector('foreignObject div').textContent,
+        'HTML label',
+      );
+      assert.equal(node.querySelector('script'), null);
+      assert.equal(node.querySelector('[onload]'), null);
+      assert.equal(node.querySelector('a').hasAttribute('href'), false);
+    }));
+}
 const consumers = [
   [
     'typescript-eslint',
