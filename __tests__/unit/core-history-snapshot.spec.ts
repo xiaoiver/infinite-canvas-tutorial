@@ -224,3 +224,63 @@ it('retains Core JSON cloning and repeated change signals for a NaN nonce', () =
   }
   expect(live.versionNonce).toBeNaN();
 });
+
+it('keeps the previous Core snapshot when app-state reading fails after element preparation', () => {
+  const source = node(1);
+  const previous = Snapshot.empty().maybeClone(map(source), undefined);
+  const owned = previous.elements.get(1);
+  source.versionNonce = 2;
+  source.attributes.x = 80;
+  const failure = new Error('state preparation failed');
+  const state = {
+    ...previous.appState,
+    get zoom(): number {
+      throw failure;
+    },
+  };
+  let caught: unknown;
+  try {
+    previous.maybeClone(map(source), state);
+  } catch (error) {
+    caught = error;
+  }
+  expect(caught).toBe(failure);
+  expect(previous.elements.get(1)).toBe(owned);
+  expect(owned.attributes.x).toBe(10);
+  const next = previous.maybeClone(map(source), undefined);
+  expect(next.elements.get(1).attributes.x).toBe(80);
+  expect(next.appState).toBe(previous.appState);
+});
+
+it('keeps the previous Core snapshot and exact clone error until a later successful preparation', () => {
+  const source = node(1);
+  const previous = Snapshot.empty().maybeClone(map(source), undefined);
+  const owned = previous.elements.get(1);
+  source.versionNonce = 2;
+  const failure = new Error('element preparation failed');
+  Object.defineProperty(source.attributes, 'x', {
+    configurable: true,
+    enumerable: true,
+    get() {
+      throw failure;
+    },
+  });
+  let caught: unknown;
+  try {
+    previous.maybeClone(map(source), undefined);
+  } catch (error) {
+    caught = error;
+  }
+  expect(caught).toBe(failure);
+  expect(previous.elements.get(1)).toBe(owned);
+  expect(owned.attributes.x).toBe(10);
+  Object.defineProperty(source.attributes, 'x', {
+    configurable: true,
+    enumerable: true,
+    writable: true,
+    value: 80,
+  });
+  expect(
+    previous.maybeClone(map(source), undefined).elements.get(1).attributes.x,
+  ).toBe(80);
+});

@@ -81,16 +81,20 @@ export class Store {
     elements: Map<string, SerializedNode> | undefined,
     appState: AppState | undefined,
   ) {
+    // Consume this commit's policy before callbacks can record another change.
+    const capture = this.#scheduledActions.has(CaptureUpdateAction.IMMEDIATELY);
+    const update = this.#scheduledActions.has(CaptureUpdateAction.NEVER);
+    this.#scheduledActions.clear();
     try {
       // Capture has precedence since it also performs update
-      if (this.#scheduledActions.has(CaptureUpdateAction.IMMEDIATELY)) {
+      if (capture) {
         this.captureIncrement(elements, appState);
-      } else if (this.#scheduledActions.has(CaptureUpdateAction.NEVER)) {
+      } else if (update) {
         this.updateSnapshot(elements, appState);
       }
     } finally {
       // Defensively reset all scheduled actions, potentially cleans up other runtime garbage
-      this.#scheduledActions = new Set();
+      this.#scheduledActions.clear();
     }
   }
 
@@ -120,6 +124,9 @@ export class Store {
         )
         : AppStateChange.empty();
 
+      // Publish against the committed snapshot. A listener may record again or
+      // throw; neither may reinstall this older result or duplicate its history.
+      this.snapshot = nextSnapshot;
       if (!elementsChange.isEmpty() || !appStateChange.isEmpty()) {
         // Notify listeners with the increment
         this.onStoreIncrementEmitter.emit(StoreIncrementEvent, {
@@ -127,9 +134,6 @@ export class Store {
           appStateChange,
         });
       }
-
-      // Update snapshot
-      this.snapshot = nextSnapshot;
     }
   }
 

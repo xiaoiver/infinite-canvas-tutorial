@@ -191,3 +191,117 @@ it('captures a subscriber write after the first comparison at the following real
   expect(api.getNodeById('a')).toMatchObject({ width: 40 });
   expect(paint(peer, 'b')[0].value).toBe('red');
 });
+
+it.each(['IMMEDIATELY', 'NEVER'] as const)(
+  'retains a reentrant %s record and its own capture policy after publication',
+  async (capture) => {
+    const { boundaries } = observe();
+    let armed = true;
+    let notifications = 0;
+    stop = api.subscribe(() => {
+      notifications++;
+      if (!armed) return;
+      armed = false;
+      api.updateNode(api.getNodeById('b'), { width: 70 });
+      api.record(capture);
+    });
+    await world.edit(api, (editor) =>
+      editor.updateNode(editor.getNodeById('a'), { width: 90 }),
+    );
+    const nested = boundaries.at(-1)!.next;
+    expect(notifications).toBe(2);
+    await world.edit(api, () => {});
+    expect(boundaries.at(-1)!.previous).toBe(nested);
+    expect(boundaries.at(-1)!.next).toBe(nested);
+    expect(notifications).toBe(2);
+    await world.history(api, 'undo');
+    if (capture === 'IMMEDIATELY') {
+      expect(api.getNodeById('a')).toMatchObject({ width: 90 });
+      expect(api.getNodeById('b')).toMatchObject({ width: 40 });
+      await world.history(api, 'undo');
+    }
+    expect(api.getNodeById('a')).toMatchObject({ width: 40 });
+    expect(api.getNodeById('b')).toMatchObject({
+      width: capture === 'NEVER' ? 70 : 40,
+    });
+    expect(api.getHistoryState()).toEqual({ canUndo: false, canRedo: true });
+    expect(peer.getNodeById('b')).toMatchObject({ width: 40 });
+    expect(peer.getHistoryState()).toEqual({ canUndo: false, canRedo: false });
+  },
+);
+
+it('keeps the committed snapshot when a change subscriber throws and avoids retry history duplication', async () => {
+  const { boundaries } = observe();
+  const failure = new Error('subscriber failed');
+  stop = api.subscribe(() => {
+    throw failure;
+  });
+  await expect(
+    world.edit(api, (editor) =>
+      editor.updateNode(editor.getNodeById('a'), { width: 90 }),
+    ),
+  ).rejects.toBe(failure);
+  const committed = boundaries.at(-1)!.next;
+  stop();
+  stop = undefined;
+  await world.edit(api, () => {});
+  expect(boundaries.at(-1)!.previous).toBe(committed);
+  expect(boundaries.at(-1)!.next).toBe(committed);
+  await world.history(api, 'undo');
+  expect(api.getNodeById('a')).toMatchObject({ width: 40 });
+  expect(api.getHistoryState()).toEqual({ canUndo: false, canRedo: true });
+  expect(peer.getNodeById('a')).toMatchObject({ width: 40 });
+});
+
+it('keeps a newer non-undoable snapshot when the outer subscriber throws after reentrant recording', async () => {
+  const { boundaries } = observe();
+  const failure = new Error('outer subscriber failed');
+  let armed = true;
+  stop = api.subscribe(() => {
+    if (!armed) return;
+    armed = false;
+    api.updateNode(api.getNodeById('b'), { width: 70 });
+    api.record('NEVER');
+    throw failure;
+  });
+  await expect(
+    world.edit(api, (editor) =>
+      editor.updateNode(editor.getNodeById('a'), { width: 90 }),
+    ),
+  ).rejects.toBe(failure);
+  const nested = boundaries.at(-1)!.next;
+  stop();
+  stop = undefined;
+  await world.edit(api, () => {});
+  expect(boundaries.at(-1)!.previous).toBe(nested);
+  expect(boundaries.at(-1)!.next).toBe(nested);
+  await world.history(api, 'undo');
+  expect(api.getNodeById('a')).toMatchObject({ width: 40 });
+  expect(api.getNodeById('b')).toMatchObject({ width: 70 });
+  expect(api.getHistoryState()).toEqual({ canUndo: false, canRedo: true });
+  expect(peer.getNodeById('b')).toMatchObject({ width: 40 });
+});
+
+it('isolates a nested NEVER record from a history-availability notification', async () => {
+  const { boundaries } = observe();
+  let armed = true;
+  stop = api.subscribeHistory((state) => {
+    if (!armed || !state.canUndo) return;
+    armed = false;
+    api.updateNode(api.getNodeById('b'), { width: 70 });
+    api.record('NEVER');
+  });
+  await world.edit(api, (editor) =>
+    editor.updateNode(editor.getNodeById('a'), { width: 90 }),
+  );
+  expect(armed).toBe(false);
+  const nested = boundaries.at(-1)!.next;
+  await world.edit(api, () => {});
+  expect(boundaries.at(-1)!.previous).toBe(nested);
+  expect(boundaries.at(-1)!.next).toBe(nested);
+  await world.history(api, 'undo');
+  expect(api.getNodeById('a')).toMatchObject({ width: 40 });
+  expect(api.getNodeById('b')).toMatchObject({ width: 70 });
+  expect(api.getHistoryState()).toEqual({ canUndo: false, canRedo: true });
+  expect(peer.getNodeById('b')).toMatchObject({ width: 40 });
+});

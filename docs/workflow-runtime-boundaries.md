@@ -152,3 +152,62 @@ pnpm exec jest -c jest.config.js --runInBand --coverage=false \
   __tests__/unit/core-snapshot-transition.spec.ts \
   __tests__/unit/core-write-journal.spec.ts
 ```
+
+## Publication and reentrant recording follow-up
+
+The next check exposed a separate Store boundary. Capture notified listeners
+before adopting its next Snapshot, while the outer scheduled capture action was
+still pending. A synchronous subscriber could record another change against the
+old previous side, inherit IMMEDIATELY despite asking for NEVER, and then have its
+newer Snapshot overwritten when the outer notification returned. A throwing
+subscriber could also leave already-recorded history paired with the old Store
+Snapshot, so a later empty edit recorded the same delta again.
+
+Store now consumes the current policy into local flags and clears pending actions
+before comparison or callbacks. It still computes the full Snapshot and original
+deltas. After successful preparation it adopts that Snapshot **before** notifying
+listeners, and never writes the older result back after notification. Nested
+records therefore get their own policy and the latest committed previous side.
+The finally cleanup still clears pending actions on failure.
+
+An exception before successful comparison/delta preparation does not adopt a new
+Snapshot. An exception from a synchronous publication callback propagates its
+original error after adoption: document writes and history already recorded are
+not rolled back. A completed nested record also remains current if the outer
+subscriber subsequently throws. This matches API.edit's existing lack of a
+rollback guarantee and prevents retry history duplication; it does not make a
+failed operation transactional. Fail-fast listener delivery is unchanged: a
+throwing callback can prevent later listeners in that emission from running;
+this change adds no automatic callback replay.
+
+Five new ECS controls use actual change/history subscribers, record, updateNode
+and undo: nested IMMEDIATELY and NEVER, ordinary subscriber failure, failure after
+a nested NEVER, and history-availability callback reentry. They check exact
+previous/next Snapshot references, notification counts, independent undo steps,
+non-undoable values and peer isolation. Before the fix, the first four new
+controls failed while the six earlier cases passed. The fifth was added as a
+separate positive control for the second notification channel.
+
+Core's standalone Snapshot has no matching Store notification/capture scheduler.
+Two new Core controls instead exercise its actual construction boundary: an
+app-state getter failure after element preparation and a JSON-clone getter
+failure must preserve the previous Snapshot's owned record and exact error,
+then permit a later successful construction. These use the existing versioned
+helper fixture, not a nonce invented for a live Shape producer.
+
+This corrects synchronous publication ownership only. Arbitrary getter reentry
+while preparing/comparing untrusted data, complete default-system write coverage
+and private source admission are not qualified by these tests. The full scan
+remains enabled; no owned runtime epoch, dirty-ID shortcut or performance result
+is added.
+
+Follow-up local verification passes 175/175 ECS tests across the same seven
+related suites and 115/115 Core tests across the same four suites, plus separate
+backend test typechecks, full repository ESLint and Markdown/format checks. An
+additional, disjoint ten-suite run passes 213/213 API publication/edit/batch,
+state, generated-deletion, property, rough/inheritance and 3D history controls;
+the two focused ECS runs total 388 tests across 17 suites. The new worktree shares the previous frozen installation only after byte-checking
+all package manifests and pnpm-lock.yaml; it reuses the same Canvas 3.1.0 native
+build. There is no dependency or lockfile change. Native-GL/browser suites and
+live transport/interaction remain exact-head CI or separately qualified work;
+no additional benchmark was run.
