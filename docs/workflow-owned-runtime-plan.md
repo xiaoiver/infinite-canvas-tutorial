@@ -203,3 +203,10 @@ This plan permits an integration to fail qualification. That outcome should keep
 the baseline and identify the unmet boundary; it must not be converted into a
 production optimization claim. Default changes and a full-scan bypass belong in
 a later PR after real correctness and performance evidence.
+
+## First boundary implementation
+
+The [runtime boundary controls](workflow-runtime-boundaries.md) now trace the
+engine/API continuations and exercise actual getter dispatch, post-comparison
+subscriber writes, history restoration detachment, and Core Shape serialization.
+They narrow the required migration but do not yet qualify an owned runtime epoch.
