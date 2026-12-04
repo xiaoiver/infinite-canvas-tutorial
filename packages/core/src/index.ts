@@ -8,6 +8,7 @@ export * from './history';
 export { CheckboardStyle, Theme } from './plugins';
 export {
   serializeNode,
+  serializeNodeSnapshot,
   deserializeNode,
   toSVGElement,
   fromSVGElement,

@@ -1,7 +1,10 @@
+import { createCanvas } from 'canvas';
 import {
   Circle,
   Group,
   serializeNode,
+  serializeNodeSnapshot,
+  DOMAdapter,
   deepClone,
 } from '../../packages/core/src';
 import { OwnedSnapshotShadow } from '../helpers/owned-snapshot-shadow';
@@ -144,4 +147,128 @@ it('preserves a real Shape getter exception and permits serialization after rest
     Reflect.deleteProperty(circle, 'r');
   }
   expect(serializeNode(circle).attributes.r).toBe(5);
+});
+
+it('returns a detached serialization graph with stable IDs, exact values and no manufactured nonce', () => {
+  const root = new Group();
+  const pattern = {
+    image: 'data:image/png;base64,AA==',
+    repetition: 'repeat' as const,
+  };
+  const circle = new Circle({ cx: 10.125, cy: 20, r: 5, fill: pattern });
+  root.appendChild(circle);
+  const ordinary = serializeNode(root);
+  const view = serializeNodeSnapshot(root);
+  expect(view).toEqual(ordinary);
+  expect(view.uid).toBe(root.uid);
+  expect(view.children[0]).not.toHaveProperty('versionNonce');
+  expect(view.children[0].attributes.fill).not.toBe(pattern);
+  (view.children[0].attributes.fill as typeof pattern).image = 'other';
+  view.children[0].attributes.transform.position.x = 99;
+  expect(pattern.image).toBe('data:image/png;base64,AA==');
+  expect(circle.position.x).toBe(0);
+  circle.cx = 30.25;
+  expect(view.children[0].attributes.cx).toBe(10.125);
+  expect(serializeNodeSnapshot(root).children[0].attributes.cx).toBe(30.25);
+});
+it('keeps non-serializable shapes absent and retains structured-clone scalar semantics', () => {
+  expect(
+    serializeNodeSnapshot(new Circle({ serializable: false })),
+  ).toBeUndefined();
+  const circle = new Circle({ cx: NaN, r: 5 });
+  expect(Number.isNaN(serializeNodeSnapshot(circle).attributes.cx)).toBe(true);
+});
+it('propagates serialization getter errors before returning any view', () => {
+  const circle = new Circle({ r: 5 });
+  const failure = new Error('view getter');
+  Object.defineProperty(circle, 'r', {
+    configurable: true,
+    get() {
+      throw failure;
+    },
+  });
+  let caught: unknown;
+  try {
+    serializeNodeSnapshot(circle);
+  } catch (error) {
+    caught = error;
+  } finally {
+    Reflect.deleteProperty(circle, 'r');
+  }
+  expect(caught).toBe(failure);
+  expect(serializeNodeSnapshot(circle).attributes.r).toBe(5);
+});
+it('serializes a real bitmap pattern without replacing its live image, including repeated reads', () => {
+  const previous = DOMAdapter.get();
+  const image = createCanvas(2, 2);
+  image.getContext('2d').fillRect(0, 0, 2, 2);
+  const pattern = {
+    image: image as unknown as HTMLCanvasElement,
+    repetition: 'repeat' as const,
+  };
+  const circle = new Circle({ r: 5, fill: pattern });
+  Object.freeze(pattern);
+  DOMAdapter.set({
+    ...previous,
+    createCanvas: (w, h) => createCanvas(w, h) as unknown as HTMLCanvasElement,
+  });
+  try {
+    const ordinary = serializeNode(circle);
+    expect(pattern.image).toBe(image);
+    expect(pattern).not.toHaveProperty('width');
+    const view = serializeNodeSnapshot(circle);
+    expect(view).toEqual(ordinary);
+    const encoded = view.attributes.fill as unknown as {
+      image: string;
+      width: number;
+      height: number;
+    };
+    expect(encoded.image).toBe(image.toDataURL());
+    expect(encoded).toMatchObject({ width: 2, height: 2 });
+    expect(pattern.image).toBe(image);
+    expect(pattern).not.toHaveProperty('width');
+    expect(
+      (serializeNode(circle).attributes.fill as unknown as { image: string })
+        .image,
+    ).toBe(encoded.image);
+    expect(pattern.image).toBe(image);
+  } finally {
+    DOMAdapter.set(previous);
+  }
+});
+it('keeps bitmap pattern data untouched when image serialization fails', () => {
+  const previous = DOMAdapter.get();
+  const image = createCanvas(2, 2);
+  const pattern = {
+    image: image as unknown as HTMLCanvasElement,
+    repetition: 'repeat' as const,
+  };
+  const circle = new Circle({ r: 5, fill: pattern });
+  const failure = new Error('encode failed');
+  DOMAdapter.set({
+    ...previous,
+    createCanvas: () => {
+      throw failure;
+    },
+  });
+  let caught: unknown;
+  try {
+    serializeNode(circle);
+  } catch (error) {
+    caught = error;
+  } finally {
+    DOMAdapter.set(previous);
+  }
+  expect(caught).toBe(failure);
+  expect(pattern.image).toBe(image);
+  expect(pattern).not.toHaveProperty('width');
+  expect(pattern).not.toHaveProperty('height');
+});
+
+it('rejects uncloneable serialized paint data without normalizing or retaining a view', () => {
+  const pattern = { image: 'data:image/png;base64,AA==', custom: () => {} };
+  const circle = new Circle({ r: 5, fill: pattern });
+  expect(() => serializeNodeSnapshot(circle)).toThrow();
+  expect((circle.fill as typeof pattern).custom).toBe(pattern.custom);
+  expect(pattern.image).toBe('data:image/png;base64,AA==');
 });
