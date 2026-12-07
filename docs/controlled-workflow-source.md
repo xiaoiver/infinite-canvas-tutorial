@@ -313,3 +313,8 @@ prerequisite. Single and batch writes now take explicit node-list access inside
 runtime-private methods while preserving legacy dispatch. Lower-level mutation
 and presentation helpers still receive the legacy API; private construction and
 closed handoffs remain necessary before source qualification.
+
+The [mutation/presentation access entries](element-mutation-access.md) extend
+that prerequisite through mutation, inherited presentation and edge binding.
+They retain compatibility wrappers and full comparison; a narrow structural type
+does not qualify the legacy producer or install a privately owned source.
