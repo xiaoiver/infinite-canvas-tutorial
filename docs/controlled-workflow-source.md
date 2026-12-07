@@ -301,7 +301,9 @@ is valuable context; it does not replace matched measurements for a new mode.
 ## Prepared-input entry implementation
 
 The [private prepared-record entry](private-prepared-record.md) now separates
-legacy public preparation/notification from the actual API Store commit.
+legacy public preparation and explicit NEVER notification from the actual API
+Store commit. Synchronous capture notifications inside Store.commit remain
+unchanged; this is not a callback-free entry.
 Private construction, authoritative storage, closed commands and ownership
 qualification remain subsequent work; the shipped constructor still uses the
 original full-comparison path.

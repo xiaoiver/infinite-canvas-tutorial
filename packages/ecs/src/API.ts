@@ -3275,7 +3275,7 @@ export class API {
     }
   }
 
-  /** Commit prepared input only; source reads and outward notifications stay with the caller. */
+  /** Submit prepared input to Store, including its synchronous capture notifications. */
   #commitPreparedRecord(
     elements: Map<string, SerializedNode>,
     appState: AppState,

@@ -6,12 +6,16 @@ record preparation from actual Store submission inside
 [API.ts](../packages/ecs/src/API.ts). Every existing API.record call now submits
 its prepared Map, app state and already-chosen capture policy through the
 runtime-private #commitPreparedRecord method. It schedules the same Store action,
-runs the same Store.commit and returns the exact current Store Snapshot.
+runs the same Store.commit and returns the exact current Store Snapshot after
+its synchronous capture callbacks, which may themselves record reentrantly.
 
 Public record still selects its previous Snapshot and capture policy before
 reading the public source getters. It reads getNodes, builds the same Map, then
-reads getAppState before scheduling anything. Notifications stay outside the
-private method and retain their original public reads and order. Getter failures
+reads getAppState before scheduling anything. The explicit
+NEVER notification block stays after the private call. Capture notifications
+still originate synchronously inside Store.commit and may run before the private
+method returns. Their public reads, dispatch and order remain unchanged. The
+entry is not callback-free and does not detach or suppress legacy notifications. Getter failures
 therefore cannot leave a scheduled action merely by entering this private path.
 A getter may also complete a nested record: the Store compares the outer input
 against its actual current commit, not a reconstructed or stale previous side.
@@ -27,7 +31,9 @@ extra Map or document copy to existing recording.
 
 The real two-canvas
 [ECS boundary suite](../__tests__/ecs/history-runtime-boundary.spec.ts) checks
-preparation reads before full comparison and notification reads afterwards.
+preparation reads before full comparison and the two notification policies:
+NEVER notifications follow Store.commit, while immediate-capture notifications
+run inside it. Both retain their public reads and exact single delivery.
 New cases record from a public getter before the outer input is ready, then
 verify exact Store receiver/result identity, independent capture policy and real
 Rect/undo behavior. A getter that throws after a successful nested NEVER record

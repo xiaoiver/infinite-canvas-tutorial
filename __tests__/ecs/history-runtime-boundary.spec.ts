@@ -4,6 +4,7 @@ import {
   type RectSerializedNode,
 } from '../../packages/ecs/src';
 import { Snapshot } from '../../packages/ecs/src/history/Snapshot';
+import { Store } from '../../packages/ecs/src/history/Store';
 import { createDocumentWorld } from '../helpers/ecs-document';
 
 const rect = (id: string): RectSerializedNode => ({
@@ -307,31 +308,72 @@ it('isolates a nested NEVER record from a history-availability notification', as
   expect(peer.getNodeById('b')).toMatchObject({ width: 40 });
 });
 
-it('keeps public preparation reads before the full comparison and outward reads after it', async () => {
-  const events: string[] = [];
-  const { boundaries, isRecording } = observe(() => events.push('compare'));
-  const readNodes = api.getNodes,
-    readState = api.getAppState;
-  jest.spyOn(api, 'getNodes').mockImplementation(function (this: API) {
-    if (isRecording()) events.push('nodes');
-    return readNodes.call(this);
-  });
-  jest.spyOn(api, 'getAppState').mockImplementation(function (this: API) {
-    if (isRecording()) events.push('state');
-    return readState.call(this);
-  });
-  await world.edit(
-    api,
-    (editor) => editor.updateNode(editor.getNodeById('a'), { width: 75 }),
-    'NEVER',
-  );
-  expect(events).toEqual(['nodes', 'state', 'compare', 'state', 'nodes']);
-  expect(boundaries).toHaveLength(1);
-  expect(boundaries[0].next.elements.get('a')).toMatchObject({ width: 75 });
-  expect(boundaries[0].next.elements.get('a')).not.toBe(api.getNodeById('a'));
-  expect(api.getEntity('a').read(Rect).width).toBe(75);
-  expect(api.getHistoryState()).toEqual({ canUndo: false, canRedo: false });
-});
+it.each(['NEVER', 'IMMEDIATELY'] as const)(
+  'preserves preparation and synchronous notification order for %s recording',
+  async (capture) => {
+    const events: string[] = [];
+    const { boundaries, isRecording } = observe(() => events.push('compare'));
+    const readNodes = api.getNodes,
+      readState = api.getAppState,
+      commit = Store.prototype.commit;
+    jest.spyOn(api, 'getNodes').mockImplementation(function (this: API) {
+      if (isRecording()) events.push('nodes');
+      return readNodes.call(this);
+    });
+    jest.spyOn(api, 'getAppState').mockImplementation(function (this: API) {
+      if (isRecording()) events.push('state');
+      return readState.call(this);
+    });
+    jest
+      .spyOn(Store.prototype, 'commit')
+      .mockImplementation(function (this: Store, ...args) {
+        const active = isRecording();
+        if (active) events.push('commit-enter');
+        try {
+          return commit.apply(this, args);
+        } finally {
+          if (active) events.push('commit-exit');
+        }
+      });
+    stop = api.subscribe(() => events.push('notice'));
+    await world.edit(
+      api,
+      (editor) => editor.updateNode(editor.getNodeById('a'), { width: 75 }),
+      capture,
+    );
+    expect(events.slice(0, 3)).toEqual(['nodes', 'state', 'commit-enter']);
+    expect(events.filter((event) => event === 'compare')).toHaveLength(1);
+    expect(events.filter((event) => event === 'notice')).toHaveLength(1);
+    expect(events.indexOf('notice')).toBeGreaterThan(events.indexOf('compare'));
+    if (capture === 'NEVER') {
+      expect(events).toEqual([
+        'nodes',
+        'state',
+        'commit-enter',
+        'compare',
+        'commit-exit',
+        'state',
+        'nodes',
+        'notice',
+      ]);
+    } else {
+      expect(events.indexOf('notice')).toBeLessThan(
+        events.indexOf('commit-exit'),
+      );
+      expect(
+        events.slice(events.indexOf('notice') - 2, events.indexOf('notice')),
+      ).toEqual(['state', 'nodes']);
+    }
+    expect(boundaries).toHaveLength(1);
+    expect(boundaries[0].next.elements.get('a')).toMatchObject({ width: 75 });
+    expect(boundaries[0].next.elements.get('a')).not.toBe(api.getNodeById('a'));
+    expect(api.getEntity('a').read(Rect).width).toBe(75);
+    expect(api.getHistoryState()).toEqual({
+      canUndo: capture === 'IMMEDIATELY',
+      canRedo: false,
+    });
+  },
+);
 
 it('compares against the real nested getter commit and keeps its NEVER policy separate from the outer capture', async () => {
   const { boundaries, isRecording } = observe();
