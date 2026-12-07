@@ -38,7 +38,7 @@ afterAll(async () => {
 });
 
 /** Retained references are diagnostic evidence only, never an ownership proof. */
-function observe() {
+function observe(beforeCompare?: () => void) {
   const boundaries: { previous: Snapshot; next: Snapshot }[] = [];
   const record = api.record,
     compare = Snapshot.prototype.maybeClone;
@@ -54,6 +54,7 @@ function observe() {
   jest
     .spyOn(Snapshot.prototype, 'maybeClone')
     .mockImplementation(function (this: Snapshot, source, state) {
+      if (active) beforeCompare?.();
       const next = compare.call(this, source, state);
       if (active) boundaries.push({ previous: this, next });
       return next;
@@ -304,4 +305,99 @@ it('isolates a nested NEVER record from a history-availability notification', as
   expect(api.getNodeById('b')).toMatchObject({ width: 70 });
   expect(api.getHistoryState()).toEqual({ canUndo: false, canRedo: true });
   expect(peer.getNodeById('b')).toMatchObject({ width: 40 });
+});
+
+it('keeps public preparation reads before the full comparison and outward reads after it', async () => {
+  const events: string[] = [];
+  const { boundaries, isRecording } = observe(() => events.push('compare'));
+  const readNodes = api.getNodes,
+    readState = api.getAppState;
+  jest.spyOn(api, 'getNodes').mockImplementation(function (this: API) {
+    if (isRecording()) events.push('nodes');
+    return readNodes.call(this);
+  });
+  jest.spyOn(api, 'getAppState').mockImplementation(function (this: API) {
+    if (isRecording()) events.push('state');
+    return readState.call(this);
+  });
+  await world.edit(
+    api,
+    (editor) => editor.updateNode(editor.getNodeById('a'), { width: 75 }),
+    'NEVER',
+  );
+  expect(events).toEqual(['nodes', 'state', 'compare', 'state', 'nodes']);
+  expect(boundaries).toHaveLength(1);
+  expect(boundaries[0].next.elements.get('a')).toMatchObject({ width: 75 });
+  expect(boundaries[0].next.elements.get('a')).not.toBe(api.getNodeById('a'));
+  expect(api.getEntity('a').read(Rect).width).toBe(75);
+  expect(api.getHistoryState()).toEqual({ canUndo: false, canRedo: false });
+});
+
+it('compares against the real nested getter commit and keeps its NEVER policy separate from the outer capture', async () => {
+  const { boundaries, isRecording } = observe();
+  const read = api.getNodes;
+  let armed = true;
+  const getter = jest
+    .spyOn(api, 'getNodes')
+    .mockImplementation(function (this: API) {
+      if (armed && isRecording()) {
+        armed = false;
+        api.updateNode(api.getNodeById('a'), { width: 77 });
+        api.record('NEVER');
+        api.updateNode(api.getNodeById('b'), { width: 90 });
+      }
+      return read.call(this);
+    });
+  await world.edit(api, () => {});
+  getter.mockRestore();
+  expect(armed).toBe(false);
+  expect(boundaries).toHaveLength(2);
+  const [inner, outer] = boundaries;
+  expect(outer.previous).toBe(inner.next);
+  expect(inner.next.elements.get('a')).toMatchObject({ width: 77 });
+  expect(inner.next.elements.get('b')).toMatchObject({ width: 40 });
+  expect(outer.next.elements.get('b')).toMatchObject({ width: 90 });
+  await world.history(api, 'undo');
+  expect(api.getEntity('a').read(Rect).width).toBe(77);
+  expect(api.getEntity('b').read(Rect).width).toBe(40);
+  expect(api.getHistoryState()).toEqual({ canUndo: false, canRedo: true });
+  await world.history(api, 'redo');
+  expect(api.getEntity('b').read(Rect).width).toBe(90);
+  expect(peer.getEntity('a').read(Rect).width).toBe(40);
+});
+
+it('retains a nested getter commit when outer preparation throws without leaking its requested capture into the next NEVER edit', async () => {
+  const { boundaries, isRecording } = observe();
+  const read = api.getNodes;
+  const failure = new Error('outer preparation failed after nested commit');
+  let armed = true;
+  const getter = jest
+    .spyOn(api, 'getNodes')
+    .mockImplementation(function (this: API) {
+      if (armed && isRecording()) {
+        armed = false;
+        api.updateNode(api.getNodeById('a'), { width: 77 });
+        api.record('NEVER');
+        throw failure;
+      }
+      return read.call(this);
+    });
+  await expect(world.edit(api, () => {})).rejects.toBe(failure);
+  getter.mockRestore();
+  expect(boundaries).toHaveLength(1);
+  const committed = boundaries[0].next;
+  await world.edit(
+    api,
+    (editor) => editor.updateNode(editor.getNodeById('b'), { width: 90 }),
+    'NEVER',
+  );
+  expect(boundaries).toHaveLength(2);
+  expect(boundaries[1].previous).toBe(committed);
+  expect(api.getEntity('a').read(Rect).width).toBe(77);
+  expect(api.getEntity('b').read(Rect).width).toBe(90);
+  expect(api.getHistoryState()).toEqual({ canUndo: false, canRedo: false });
+  await world.history(api, 'undo');
+  expect(api.getEntity('a').read(Rect).width).toBe(77);
+  expect(api.getEntity('b').read(Rect).width).toBe(90);
+  expect(peer.getHistoryState()).toEqual({ canUndo: false, canRedo: false });
 });

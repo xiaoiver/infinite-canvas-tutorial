@@ -297,3 +297,11 @@ Stop if private access cannot be bounded, transitions differ, fallback dominates
 useful operations, or ownership/copy costs erase repeatable benefit. Preserve
 failed captures and the baseline. User-observed smooth interaction at 2400 nodes
 is valuable context; it does not replace matched measurements for a new mode.
+
+## Prepared-input entry implementation
+
+The [private prepared-record entry](private-prepared-record.md) now separates
+legacy public preparation/notification from the actual API Store commit.
+Private construction, authoritative storage, closed commands and ownership
+qualification remain subsequent work; the shipped constructor still uses the
+original full-comparison path.

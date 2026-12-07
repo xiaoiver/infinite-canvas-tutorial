@@ -334,3 +334,81 @@ it('preserves real serialization getter dispatch when it writes another Shape, w
   expect(first.r).toBe(5);
   expect(serializeNodeSnapshot(root).children[1].attributes.cy).toBe(90);
 });
+
+it('preserves nested serialization from a real getter and detaches both completed views', () => {
+  const root = new Group(),
+    first = new Circle({ r: 5, fill: 'red' }),
+    other = new Circle({ cy: 20, r: 8, fill: 'blue' });
+  root.appendChild(first);
+  root.appendChild(other);
+  let captured = false,
+    readingNested = false;
+  let nested: ReturnType<typeof serializeNodeSnapshot>;
+  Object.defineProperty(first, 'r', {
+    configurable: true,
+    get() {
+      if (readingNested) return 5;
+      if (!captured) {
+        captured = true;
+        other.cy = 90;
+        readingNested = true;
+        try {
+          nested = serializeNodeSnapshot(root);
+        } finally {
+          readingNested = false;
+        }
+      }
+      return 12;
+    },
+  });
+  try {
+    const outer = serializeNodeSnapshot(root);
+    expect(nested!.children[0].attributes.r).toBe(5);
+    expect(outer.children[0].attributes.r).toBe(12);
+    expect(nested!.children[1].attributes.cy).toBe(90);
+    expect(outer.children[1].attributes.cy).toBe(90);
+    nested!.children[1].attributes.transform.position.x = 123;
+    expect(outer.children[1].attributes.transform.position.x).toBe(0);
+    expect(other.position.x).toBe(0);
+    expect(outer.children[0]).not.toHaveProperty('versionNonce');
+  } finally {
+    Reflect.deleteProperty(first, 'r');
+  }
+  expect(first.r).toBe(5);
+});
+
+it('keeps a completed nested view and partial Shape writes when an outer getter throws', () => {
+  const root = new Group(),
+    first = new Circle({ r: 5, fill: 'red' }),
+    other = new Circle({ cy: 20, r: 8, fill: 'blue' });
+  root.appendChild(first);
+  root.appendChild(other);
+  const failure = new Error('outer serialization failed');
+  let armed = true;
+  let nested: ReturnType<typeof serializeNodeSnapshot>;
+  Object.defineProperty(first, 'r', {
+    configurable: true,
+    get() {
+      if (!armed) return 5;
+      armed = false;
+      nested = serializeNodeSnapshot(root);
+      other.cy = 90;
+      throw failure;
+    },
+  });
+  try {
+    let caught: unknown;
+    try {
+      serializeNodeSnapshot(root);
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBe(failure);
+    expect(nested!.children[1].attributes.cy).toBe(20);
+    expect(other.cy).toBe(90);
+  } finally {
+    Reflect.deleteProperty(first, 'r');
+  }
+  expect(serializeNodeSnapshot(root).children[1].attributes.cy).toBe(90);
+  expect(nested!.children[1].attributes.cy).toBe(20);
+});
