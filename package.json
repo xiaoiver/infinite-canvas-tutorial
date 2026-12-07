@@ -193,14 +193,22 @@
       "proxy-addr@<2.0.8": "2.0.8",
       "source-map-js@<1.2.2": "1.2.2",
       "vue@<3.5.42": "3.5.42",
-      "katex@<0.18.2": "0.18.2"
+      "katex@<0.18.2": "0.18.2",
+      "gl@6.0.2>node-gyp": "10.3.1",
+      "babel-plugin-istanbul@6.1.1>test-exclude": "7.0.1",
+      "@jest/reporters@29.7.0>glob": "14.0.6",
+      "jest-config@29.7.0>glob": "14.0.6",
+      "jest-runtime@29.7.0>glob": "14.0.6",
+      "markdownlint-cli@0.32.2>glob": "14.0.6"
     },
     "patchedDependencies": {
       "braces@3.0.3": "patches/braces@3.0.3.patch",
       "deepmerge@4.3.1": "patches/deepmerge@4.3.1.patch",
       "http-cache-semantics@4.1.1": "patches/http-cache-semantics@4.1.1.patch",
       "sprintf-js@1.0.3": "patches/sprintf-js@1.0.3.patch",
-      "node-gyp@9.4.1": "patches/node-gyp@9.4.1.patch"
+      "node-gyp@10.3.1": "patches/node-gyp@10.3.1.patch",
+      "jest-runtime@29.7.0": "patches/jest-runtime@29.7.0.patch",
+      "@jest/reporters@29.7.0": "patches/@jest__reporters@29.7.0.patch"
     },
     "auditConfig": {
       "ignoreCves": [
