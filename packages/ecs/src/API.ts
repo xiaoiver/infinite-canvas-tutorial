@@ -346,6 +346,12 @@ export type Mesh3DLayerRegistration = Mesh3DLayer & {
   entity: Entity;
 };
 
+/** Internal node-list access only. This does not close lower-level API callbacks. */
+type NodeWriteSource = Pick<
+  API,
+  'getNodes' | 'setNodes' | 'getAppState' | 'updateNode'
+>;
+
 /**
  * Expose the API to the outside world.
  *
@@ -936,9 +942,12 @@ export class API {
   /**
    * 增量 {@link updateNode} / {@link updateNodes} 只传入「本批」节点时，边的 `fromId`/`toId` 仍需从完整场景解析。
    */
-  #mergeSceneWithBatchForEdgeLookup(batch: SerializedNode[]): SerializedNode[] {
+  #mergeSceneWithBatchForEdgeLookup(
+    batch: SerializedNode[],
+    source: NodeWriteSource = this,
+  ): SerializedNode[] {
     const merged = new Map<string, SerializedNode>();
-    for (const n of this.getNodes()) {
+    for (const n of source.getNodes()) {
       merged.set(n.id, n);
     }
     for (const n of batch) {
@@ -951,12 +960,15 @@ export class API {
    * 与 {@link serializedNodesToEntities} 中一致：将 `ref` 解析为可渲染 wire（含子树 id 重映射）。
    * 须用于 `setNodes`，否则 {@link getNodeByEntity} / Yoga 会拿到 `type: 'ref'`，子节点 id 也不存在于场景图中。
    */
-  #refExpandedWireForBatch(batch: SerializedNode[]): SerializedNode[] {
+  #refExpandedWireForBatch(
+    batch: SerializedNode[],
+    source: NodeWriteSource,
+  ): SerializedNode[] {
     return expandRefSerializedNodes(
       batch,
       mergeSerializedNodesForRefLookup(
         batch,
-        this.#mergeSceneWithBatchForEdgeLookup(batch),
+        this.#mergeSceneWithBatchForEdgeLookup(batch, source),
       ),
     );
   }
@@ -2288,8 +2300,9 @@ export class API {
   #refreshInheritedPresentation(
     batch: SerializedNode[],
     initializedIds: ReadonlySet<string> = new Set(),
+    source: NodeWriteSource = this,
   ) {
-    const scene = this.#mergeSceneWithBatchForEdgeLookup(batch);
+    const scene = this.#mergeSceneWithBatchForEdgeLookup(batch, source);
     const affected = new Set(batch.map((node) => node.id));
     const children = new Map<string, string[]>();
     for (const node of scene) {
@@ -2333,8 +2346,18 @@ export class API {
     updateAppState = true,
     skipOverrideKeys: string[] = [],
   ) {
+    this.#updateNode(node, diff, updateAppState, skipOverrideKeys, this);
+  }
+
+  #updateNode(
+    node: SerializedNode,
+    diff: Partial<SerializedNode> | undefined,
+    updateAppState: boolean,
+    skipOverrideKeys: string[],
+    source: NodeWriteSource,
+  ) {
     const entity = this.#idEntityMap.get(node.id)?.id();
-    const nodes = this.getNodes();
+    const nodes = source.getNodes();
 
     if (!entity) {
       const cameraEntityCommands = this.commands.entity(this.#camera);
@@ -2346,9 +2369,9 @@ export class API {
         this.commands,
         this.#idEntityMap,
         {
-          lookupNodes: this.#mergeSceneWithBatchForEdgeLookup([node]),
-          variables: this.getAppState().variables,
-          themeMode: this.getAppState().themeMode,
+          lookupNodes: this.#mergeSceneWithBatchForEdgeLookup([node], source),
+          variables: source.getAppState().variables,
+          themeMode: source.getAppState().themeMode,
           canvas: this.#canvas,
         },
       );
@@ -2369,7 +2392,10 @@ export class API {
       this.commands.execute();
 
       if (updateAppState) {
-        this.setNodes([...nodes, ...this.#refExpandedWireForBatch([node])]);
+        source.setNodes([
+          ...nodes,
+          ...this.#refExpandedWireForBatch([node], source),
+        ]);
       }
     } else {
       const updated = mutateElement(
@@ -2386,7 +2412,7 @@ export class API {
         const index = nodes.findIndex((n) => n.id === updated.id);
         if (index !== -1) {
           nodes[index] = updated;
-          this.setNodes(nodes);
+          source.setNodes(nodes);
         }
       }
     }
@@ -2401,7 +2427,7 @@ export class API {
         'stroke' in patch ||
         'strokeOpacity' in patch)
     ) {
-      this.#refreshInheritedPresentation([node]);
+      this.#refreshInheritedPresentation([node], undefined, source);
     }
   }
 
@@ -2412,6 +2438,14 @@ export class API {
    * @see https://docs.excalidraw.com/docs/@excalidraw/excalidraw/api/props/excalidraw-api#updatescene
    */
   updateNodes(nodes: SerializedNode[], updateAppState = true) {
+    this.#updateNodes(nodes, updateAppState, this);
+  }
+
+  #updateNodes(
+    nodes: SerializedNode[],
+    updateAppState: boolean,
+    source: NodeWriteSource,
+  ) {
     if (!nodes.length) return;
     const initializedIds = new Set(
       nodes
@@ -2421,7 +2455,7 @@ export class API {
     const wasUpdatingNodes = this.#updatingNodes;
     this.#updatingNodes = true;
     try {
-      const nextNodes = updateAppState ? this.getNodes().slice() : [];
+      const nextNodes = updateAppState ? source.getNodes().slice() : [];
       const indices = new Map(nextNodes.map((node, index) => [node.id, index]));
       const existentNodes = nodes.filter((node) =>
         this.#idEntityMap.has(node.id),
@@ -2440,9 +2474,9 @@ export class API {
           this.commands,
           this.#idEntityMap,
           {
-            lookupNodes: this.#mergeSceneWithBatchForEdgeLookup(nodes),
-            variables: this.getAppState().variables,
-            themeMode: this.getAppState().themeMode,
+            lookupNodes: this.#mergeSceneWithBatchForEdgeLookup(nodes, source),
+            variables: source.getAppState().variables,
+            themeMode: source.getAppState().themeMode,
             canvas: this.#canvas,
           },
         );
@@ -2465,24 +2499,26 @@ export class API {
         this.commands.execute();
 
         if (updateAppState) {
-          nextNodes.push(...this.#refExpandedWireForBatch(nonExistentNodes));
+          nextNodes.push(
+            ...this.#refExpandedWireForBatch(nonExistentNodes, source),
+          );
         }
       }
 
       if (existentNodes.length > 0) {
         existentNodes.forEach((node) => {
-          this.updateNode(node, undefined, false);
+          source.updateNode(node, undefined, false);
           const index = indices.get(node.id);
           if (updateAppState && index !== undefined)
             nextNodes[index] = { ...node };
         });
       }
-      if (updateAppState) this.setNodes(nextNodes);
+      if (updateAppState) source.setNodes(nextNodes);
     } finally {
       this.#updatingNodes = wasUpdatingNodes;
     }
     if (!wasUpdatingNodes)
-      this.#refreshInheritedPresentation(nodes, initializedIds);
+      this.#refreshInheritedPresentation(nodes, initializedIds, source);
   }
 
   /**

@@ -412,3 +412,97 @@ it('keeps a completed nested view and partial Shape writes when an outer getter 
   expect(serializeNodeSnapshot(root).children[1].attributes.cy).toBe(90);
   expect(nested!.children[1].attributes.cy).toBe(20);
 });
+
+it('uses current real Shape setters during successive writes and keeps previous views detached', () => {
+  const root = new Group(),
+    first = new Circle({ r: 5 }),
+    other = new Circle({ r: 8 });
+  root.appendChild(first);
+  root.appendChild(other);
+  const previous = serializeNodeSnapshot(root);
+  const radius = Object.getOwnPropertyDescriptor(
+    Object.getPrototypeOf(Circle.prototype),
+    'r',
+  )!;
+  const calls: string[] = [];
+  Object.defineProperty(first, 'r', {
+    configurable: true,
+    get() {
+      return radius.get!.call(this);
+    },
+    set(value: number) {
+      calls.push('first');
+      radius.set!.call(this, value);
+      Object.defineProperty(other, 'r', {
+        configurable: true,
+        get() {
+          return radius.get!.call(this);
+        },
+        set(next: number) {
+          calls.push('replacement');
+          radius.set!.call(this, next + 1);
+        },
+      });
+    },
+  });
+  try {
+    [first, other].forEach((shape) => {
+      shape.r = 12;
+    });
+    const next = serializeNodeSnapshot(root);
+    expect(calls).toEqual(['first', 'replacement']);
+    expect(next.children.map((node) => node.attributes.r)).toEqual([12, 13]);
+    expect(previous.children.map((node) => node.attributes.r)).toEqual([5, 8]);
+    next.children[0].attributes.transform.position.x = 123;
+    expect(first.position.x).toBe(0);
+  } finally {
+    Reflect.deleteProperty(first, 'r');
+    Reflect.deleteProperty(other, 'r');
+  }
+  expect([first.r, other.r]).toEqual([12, 13]);
+});
+
+it('retains completed real Shape writes and original setter errors without applying later writes', () => {
+  const root = new Group(),
+    first = new Circle({ r: 5 }),
+    other = new Circle({ cy: 20, r: 8 });
+  root.appendChild(first);
+  root.appendChild(other);
+  const previous = serializeNodeSnapshot(root);
+  const radius = Object.getOwnPropertyDescriptor(
+    Object.getPrototypeOf(Circle.prototype),
+    'r',
+  )!;
+  const failure = new Error('original Shape setter error');
+  Object.defineProperty(first, 'r', {
+    configurable: true,
+    get() {
+      return radius.get!.call(this);
+    },
+    set(value: number) {
+      radius.set!.call(this, value);
+      other.cy = 90;
+      throw failure;
+    },
+  });
+  try {
+    let caught: unknown;
+    try {
+      [first, other].forEach((shape) => {
+        shape.r = 12;
+      });
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBe(failure);
+    const partial = serializeNodeSnapshot(root);
+    expect(partial.children.map((node) => node.attributes.r)).toEqual([12, 8]);
+    expect(partial.children[1].attributes.cy).toBe(90);
+    expect(previous.children.map((node) => node.attributes.r)).toEqual([5, 8]);
+    expect(previous.children[1].attributes.cy).toBe(20);
+  } finally {
+    Reflect.deleteProperty(first, 'r');
+  }
+  first.r = 15;
+  expect(serializeNodeSnapshot(root).children[0].attributes.r).toBe(15);
+});
