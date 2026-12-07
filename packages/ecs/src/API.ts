@@ -3256,13 +3256,7 @@ export class API {
     // record cannot leave an IMMEDIATELY action for a later NEVER edit.
     const elements = arrayToMap(this.getNodes());
     const appState = this.getAppState();
-    if (updateSnapshot) {
-      this.#store.shouldUpdateSnapshot();
-    } else {
-      this.#store.shouldCaptureIncrement();
-    }
-    this.#store.commit(elements, appState);
-    const next = this.#store.snapshot;
+    const next = this.#commitPreparedRecord(elements, appState, updateSnapshot);
     if (
       updateSnapshot &&
       !this.#restoringHistory &&
@@ -3279,6 +3273,21 @@ export class API {
         },
       );
     }
+  }
+
+  /** Submit prepared input to Store, including its synchronous capture notifications. */
+  #commitPreparedRecord(
+    elements: Map<string, SerializedNode>,
+    appState: AppState,
+    updateSnapshot: boolean,
+  ) {
+    if (updateSnapshot) {
+      this.#store.shouldUpdateSnapshot();
+    } else {
+      this.#store.shouldCaptureIncrement();
+    }
+    this.#store.commit(elements, appState);
+    return this.#store.snapshot;
   }
 
   undo() {
