@@ -224,3 +224,10 @@ The normal engine now uses an example-private
 [command packet boundary](workflow-command-boundary.md). It detaches submitted
 data without granting ownership authority; execution-time theme reads and the
 full comparison remain in place.
+
+## Restored variable definitions
+
+The [state restoration boundary](history-restored-state.md) identifies and fixes
+a nested definition alias into retained ECS history. Committed Snapshot copies
+were already detached; repeated undo/redo controls now cover the history side as
+well. Core's actual scalar AppState replay remains a separate positive control.

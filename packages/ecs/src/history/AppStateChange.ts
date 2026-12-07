@@ -44,7 +44,14 @@ export class AppStateChange implements Change<AppState> {
     appState: AppState,
     nextElements: SceneElementsMap,
   ): [AppState, boolean] {
-    const directlyApplicablePartial = this.delta.inserted;
+    const directlyApplicablePartial = { ...this.delta.inserted };
+    if (Object.hasOwn(directlyApplicablePartial, 'variables')) {
+      // Restored definitions become mutable live state. Keep their nested
+      // values detached from the entry retained for later undo/redo.
+      directlyApplicablePartial.variables = structuredClone(
+        directlyApplicablePartial.variables,
+      );
+    }
 
     const nextAppState = {
       ...appState,

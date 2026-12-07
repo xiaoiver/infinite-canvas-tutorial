@@ -1,3 +1,5 @@
+import { getDefaultAppState } from '../../packages/core/src/Canvas';
+import { AppStateChange } from '../../packages/core/src/history/app-state-change';
 import {
   observeSnapshotValues,
   decodeSnapshotValues,
@@ -284,3 +286,25 @@ it('keeps the previous Core snapshot and exact clone error until a later success
     previous.maybeClone(map(source), undefined).elements.get(1).attributes.x,
   ).toBe(80);
 });
+
+it.each([false, true])(
+  'keeps Core scalar state replays independent of returned results (inverse: %s)',
+  (inverse) => {
+    const before = getDefaultAppState(),
+      after = { ...before, zoom: 2 };
+    const change = AppStateChange.calculate(before, after);
+    const applied = inverse ? change.inverse() : change;
+    const current = inverse ? after : before,
+      expected = inverse ? before : after;
+    const [first, visible] = applied.applyTo(current, new Map());
+    expect(visible).toBe(true);
+    expect(first).toEqual(expected);
+    expect(first).not.toBe(expected);
+    first.zoom = 99;
+    const [again, againVisible] = applied.applyTo(current, new Map());
+    expect(againVisible).toBe(true);
+    expect(again).toEqual(expected);
+    expect(before.zoom).toBe(1);
+    expect(after.zoom).toBe(2);
+  },
+);

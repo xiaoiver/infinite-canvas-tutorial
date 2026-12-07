@@ -172,6 +172,7 @@ describe('document deltas', () => {
     expect(visible).toBe(true);
     expect(result.filter).toBe(before.filter);
     expect(result.variables).toEqual(remote.variables);
+    expect(result.variables).toBe(remote.variables);
     expect(
       AppStateChange.calculate(
         before,
@@ -459,4 +460,56 @@ it('retains ECS structured cloning and repeated change signals for a nested NaN'
     ).toBeNaN();
   }
   expect(live.fills[0].opacity).toBeNaN();
+});
+
+describe('restored state delta ownership', () => {
+  it.each([false, true])(
+    'detaches changed variable definitions on application (inverse: %s)',
+    (inverse) => {
+      const before = {
+        ...getDefaultAppState(),
+        variables: {
+          color: {
+            type: 'color' as const,
+            value: [{ value: 'red', theme: { Mode: 'Light' } }],
+          },
+        },
+      };
+      const after = {
+        ...getDefaultAppState(),
+        variables: {
+          color: {
+            type: 'color' as const,
+            value: [{ value: 'blue', theme: { Mode: 'Light' } }],
+          },
+        },
+      };
+      const change = AppStateChange.calculate(before, after, undefined);
+      const applied = inverse ? change.inverse() : change;
+      const current = inverse ? after : before;
+      const expected = inverse ? before : after;
+      const [first, visible] = applied.applyTo(current, new Map());
+      expect(visible).toBe(true);
+      expect(first.variables).toEqual(expected.variables);
+      const definition = first.variables.color;
+      const entries = definition.value as {
+        value: string;
+        theme: Record<string, string>;
+      }[];
+      entries[0].value = 'green';
+      entries[0].theme.Mode = 'Dark';
+      const [again, againVisible] = applied.applyTo(current, new Map());
+      expect(againVisible).toBe(true);
+      expect(again.variables).toEqual(expected.variables);
+      expect(again.variables.color).not.toBe(definition);
+      expect(before.variables.color.value[0]).toEqual({
+        value: 'red',
+        theme: { Mode: 'Light' },
+      });
+      expect(after.variables.color.value[0]).toEqual({
+        value: 'blue',
+        theme: { Mode: 'Light' },
+      });
+    },
+  );
 });
