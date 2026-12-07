@@ -99,3 +99,8 @@ locally, and a reused same-version Canvas 3.1.0 native build. Chromium installat
 fails with HTTP 403 from the browser CDN, so native browser/packed-package suites
 are not run locally; exact-head CI remains required. The Workflow build emits its
 existing large-chunk warning. No interaction or resource benchmark was run.
+
+The next [source qualification](workflow-source-qualification.md) observes this
+actual adapter's record inputs and exact prior Store commit without introducing
+a mirror or replacing the baseline result. It records why source capabilities,
+observed state and stable omissions still prevent granting a comparison bypass.

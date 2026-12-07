@@ -231,3 +231,12 @@ The [state restoration boundary](history-restored-state.md) identifies and fixes
 a nested definition alias into retained ECS history. Committed Snapshot copies
 were already detached; repeated undo/redo controls now cover the history side as
 well. Core's actual scalar AppState replay remains a separate positive control.
+
+## Actual command source and previous-commit qualification
+
+The [source qualification](workflow-source-qualification.md) now follows the
+production Workflow commands into the actual Store receiver and returned
+Snapshot. Core controls use actual Shape serialization. The check preserves
+full comparison, generated tombstones, public getter dispatch and no-rollback
+semantics. Detached inputs and exact commit identity still do not establish a
+closed source, so no owned mode or shortcut is enabled.
