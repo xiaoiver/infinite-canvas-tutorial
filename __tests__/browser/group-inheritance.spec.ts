@@ -153,3 +153,102 @@ test('repaints inherited group color and fill rules through theme switches, over
   expect(await pixel(120)).toEqual([0, 0, 255, 255]);
   expect(errors).toEqual([]);
 });
+
+for (const action of ['undo', 'redo'] as const) {
+  test(`keeps restored variable colors intact through repeated ${action} after an inactive notification alias is mutated`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/ecs-blend.html');
+    await expect(page.locator('#status')).toHaveText('Ready');
+    const result = await page.evaluate(async (action) => {
+      const fixture = window.blendTest,
+        api = fixture.api();
+      const variables = (value: string) => ({
+        paint: {
+          type: 'color' as const,
+          value: [{ value }, { value: 'navy', theme: { Mode: 'Dark' } }],
+        },
+      });
+      await api.edit(
+        () =>
+          api.setAppState(
+            { themeMode: 'light' as ThemeMode, variables: variables('red') },
+            { replaceVariables: true },
+          ),
+        { capture: 'NEVER' },
+      );
+      await fixture.renderNodes([
+        {
+          id: 'group',
+          type: 'g',
+          x: 0,
+          y: 0,
+          zIndex: 0,
+          fills: [{ type: 'solid', value: '$paint' }],
+        },
+        {
+          id: 'child',
+          type: 'rect',
+          parentId: 'group',
+          x: 40,
+          y: 40,
+          width: 100,
+          height: 100,
+          zIndex: 1,
+        },
+      ]);
+      api.clearHistory();
+      await api.edit(() => api.setAppState({ variables: variables('blue') }));
+      if (action === 'redo') {
+        api.undo();
+        await fixture.settle();
+      }
+      let retained: ReturnType<typeof variables> | undefined;
+      const stop = api.subscribe(({ appState }) => {
+        retained = appState.variables as ReturnType<typeof variables>;
+      });
+      api[action]();
+      await fixture.settle();
+      stop();
+      const read = async () => {
+        await fixture.settle();
+        return {
+          variables: structuredClone(api.getAppState().variables),
+          nodes: api.getNodesSnapshot(),
+          history: api.getHistoryState(),
+          png: document
+            .querySelector<HTMLCanvasElement>('#actual')!
+            .toDataURL(),
+        };
+      };
+      const first = await read();
+      api[action === 'undo' ? 'redo' : 'undo']();
+      const opposite = await read();
+      if (!retained) throw new Error('Expected the real history notification');
+      retained.paint.value[0].value = 'lime';
+      retained.paint.value[1].theme!.Mode = 'Light';
+      const inactive = await read();
+      api[action]();
+      const again = await read();
+      return { first, opposite, inactive, again };
+    }, action);
+    expect(result.inactive).toEqual(result.opposite);
+    expect(result.again.variables).toEqual(result.first.variables);
+    expect(result.again.nodes).toEqual(result.first.nodes);
+    expect(result.again.history).toEqual({
+      canUndo: action === 'redo',
+      canRedo: action === 'undo',
+    });
+    const expected = action === 'undo' ? [255, 0, 0, 255] : [0, 0, 255, 255];
+    for (const capture of [result.first, result.again]) {
+      const actual = PNG.sync.read(
+        Buffer.from(capture.png.split(',')[1], 'base64'),
+      );
+      const offset = (64 * actual.width + 64) * 4;
+      expect([...actual.data.subarray(offset, offset + 4)]).toEqual(expected);
+    }
+    expect(errors).toEqual([]);
+  });
+}
