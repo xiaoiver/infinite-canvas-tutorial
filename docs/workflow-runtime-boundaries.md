@@ -217,3 +217,10 @@ no additional benchmark was run.
 The [explicit detached document views](detached-document-views.md) provide opt-in
 outward data copies in both backends. They preserve mutable legacy reads and do
 not certify private source ownership or enable a comparison bypass.
+
+## Workflow command packets
+
+The normal engine now uses an example-private
+[command packet boundary](workflow-command-boundary.md). It detaches submitted
+data without granting ownership authority; execution-time theme reads and the
+full comparison remain in place.
