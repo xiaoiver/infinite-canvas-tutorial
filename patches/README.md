@@ -31,3 +31,13 @@ number-formatting behavior.
 CI must keep the patch verification step before the audit. When upstream
 publishes fixed versions, upgrade and remove the associated patch and CVE
 exception together; keep the exploit regression tests.
+
+## Modern glob compatibility
+
+The [legacy consumer migration](../docs/dependency-glob-migration.md) replaces
+old glob dependencies with the published modern implementation through reviewed
+consumer bindings. Jest 29 runtime/reporter patches adapt their compiled default
+imports to globSync. The existing tar 8 streaming patch moves to upstream
+node-gyp 10.3.1. These are compatibility patches, with no new advisory exception.
+Upstream test-exclude 7.0.1 retains the Istanbul class interface. Ordinary
+consumer smoke tests and the existing normal CI verification remain required.

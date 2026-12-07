@@ -251,17 +251,11 @@ for (const [name, base, chain] of consumers) {
   });
 }
 
-test('older ESLint and glob consumers keep callable minimatch APIs', () => {
+test('older ESLint keeps its callable minimatch API', () => {
   const eslintRequire = requireFrom(require, 'eslint');
   const minimatch = eslintRequire('minimatch');
   assert.equal(typeof minimatch, 'function');
   assert.equal(minimatch('src/example.js', '**/*.js'), true);
-  // Jest still uses callback-era glob; the upgrade must not replace that API.
-  const jestRequire = requireFrom(requireFrom(require, 'jest'), '@jest/core');
-  const runtimeRequire = requireFrom(jestRequire, 'jest-runtime');
-  const legacyGlob = runtimeRequire('glob');
-  assert.equal(typeof legacyGlob, 'function');
-  assert.equal(typeof legacyGlob.sync, 'function');
 });
 
 test('Vite blocks denied files even with raw/import query parameters', async (t) => {
@@ -323,7 +317,8 @@ test('the SDK Hono CSRF middleware rejects cross-origin text/ping', async () => 
 // Resolve through headless-gl without loading its platform-specific binding.
 const glRequire = requireFrom(require, 'gl');
 const gypRequire = createRequire(glRequire.resolve('node-gyp/package.json'));
-const { install } = gypRequire('./lib/install.js').test;
+const install = gypRequire('./lib/install.js');
+const gypMetadata = gypRequire('./package.json');
 const { Header } = gypRequire('tar/raw');
 
 const archiveEntry = (name, content) => {
@@ -405,13 +400,12 @@ const nodeGypFixture = async (
       noproxy: '127.0.0.1,localhost',
     },
     devDir,
-    version: '9.4.1',
+    version: gypMetadata.version,
     package: { installVersion: 9 },
     commands: {
-      remove([version], callback) {
+      async remove([version]) {
         rollbacks++;
         fs.rmSync(path.join(devDir, version), { recursive: true, force: true });
-        callback(null);
       },
     },
   };
@@ -428,7 +422,7 @@ test(
   { timeout: 10000 },
   async (t) => {
     const f = await nodeGypFixture(t, normalHeaders);
-    await install(fs, f.gyp, [nodeVersion]);
+    await install(f.gyp, [nodeVersion]);
     assert.equal(
       fs.readFileSync(path.join(f.installed, 'include/node/node.h'), 'utf8'),
       'header fixture',
@@ -458,7 +452,7 @@ test(
     fs.writeFileSync(f.gyp.opts.tarball, normalHeaders);
     // Windows still needs its separate import library and checksum file.
     if (process.platform !== 'win32') f.gyp.opts.disturl = 'http://127.0.0.1:1';
-    await install(fs, f.gyp, [nodeVersion]);
+    await install(f.gyp, [nodeVersion]);
     assert.equal(
       fs.readFileSync(path.join(f.installed, 'include/node/node.h'), 'utf8'),
       'header fixture',
@@ -501,7 +495,7 @@ for (const [name, archive, options, error] of [
 ]) {
   test(`node-gyp rolls back ${name}`, { timeout: 10000 }, async (t) => {
     const f = await nodeGypFixture(t, archive, options);
-    await assert.rejects(install(fs, f.gyp, [nodeVersion]), error);
+    await assert.rejects(install(f.gyp, [nodeVersion]), error);
     assert.equal(fs.existsSync(f.installed), false);
     assert.equal(fs.existsSync(path.join(f.cwd, 'escape.h')), false);
     assert.equal(f.rollbacks(), 1);
@@ -546,3 +540,127 @@ test(
     assert.equal((await pong)[0].toString(), 'heartbeat');
   },
 );
+
+test('Jest consumers resolve modern synchronous glob interfaces and keep error hints and coverage globs', (t) => {
+  const cwd = fixture(t),
+    source = path.join(cwd, 'src');
+  fs.mkdirSync(source);
+  fs.writeFileSync(
+    path.join(source, 'add.js'),
+    'module.exports = n => n + 1;\n',
+  );
+  fs.writeFileSync(path.join(source, 'sibling.ts'), 'export {};\n');
+  fs.writeFileSync(
+    path.join(cwd, 'sample.test.js'),
+    `
+    test('adds', () => expect(require('./src/add')(1)).toBe(2));
+    test('suggests an unconfigured sibling extension', () => {
+      expect(() => require('./src/sibling')).toThrow(/sibling\\.ts/);
+    });
+  `,
+  );
+  const jestRequire = requireFrom(requireFrom(require, 'jest'), '@jest/core');
+  for (const consumer of ['jest-runtime', 'jest-config', '@jest/reporters']) {
+    const consumerRequire = requireFrom(jestRequire, consumer);
+    assert.equal(consumerRequire('glob/package.json').version, '14.0.6');
+    assert.equal(typeof consumerRequire('glob').globSync, 'function');
+    assert.deepEqual(consumerRequire('glob').globSync('src/*.js', { cwd }), [
+      'src/add.js',
+    ]);
+  }
+  const cli = path.join(
+    path.dirname(require.resolve('jest/package.json')),
+    'bin/jest.js',
+  );
+  const config = {
+    rootDir: cwd,
+    testEnvironment: 'node',
+    transform: {},
+    moduleFileExtensions: ['js', 'json', 'node'],
+    testMatch: ['**/*.test.js'],
+    collectCoverageFrom: ['src/*.js'],
+    coverageProvider: 'babel',
+    coverageReporters: ['json-summary'],
+    coverageDirectory: path.join(cwd, 'coverage'),
+    coverageThreshold: {
+      './src/*.js': {
+        statements: 100,
+        branches: 100,
+        functions: 100,
+        lines: 100,
+      },
+    },
+  };
+  execFileSync(
+    process.execPath,
+    [cli, '--runInBand', '--coverage', '--config', JSON.stringify(config)],
+    { cwd, stdio: 'pipe', timeout: 20000 },
+  );
+  const coverage = JSON.parse(
+    fs.readFileSync(path.join(cwd, 'coverage/coverage-summary.json')),
+  );
+  assert.equal(coverage.total.lines.pct, 100);
+  const project = path.join(cwd, 'project-one');
+  fs.mkdirSync(project);
+  fs.writeFileSync(
+    path.join(project, 'jest.config.cjs'),
+    'module.exports = { rootDir: __dirname, testMatch: ["**/*.test.js"] };',
+  );
+  fs.writeFileSync(
+    path.join(project, 'project.test.js'),
+    'test("project", () => {});',
+  );
+  fs.writeFileSync(
+    path.join(cwd, 'jest.config.cjs'),
+    'module.exports = { projects: ["<rootDir>/project-*"] };',
+  );
+  const listed = execFileSync(
+    process.execPath,
+    [cli, '--runInBand', '--listTests', '--json'],
+    { cwd, encoding: 'utf8', timeout: 20000 },
+  );
+  assert.deepEqual(JSON.parse(listed), [path.join(project, 'project.test.js')]);
+});
+
+test('Istanbul keeps include/exclude and synchronous/asynchronous file discovery', async (t) => {
+  const cwd = fixture(t);
+  fs.mkdirSync(path.join(cwd, 'src'));
+  fs.mkdirSync(path.join(cwd, 'skip'));
+  fs.writeFileSync(path.join(cwd, 'src/add.js'), 'module.exports = 1;');
+  fs.writeFileSync(path.join(cwd, 'skip/ignored.js'), 'module.exports = 2;');
+  const jestRequire = requireFrom(requireFrom(require, 'jest'), '@jest/core');
+  const transformRequire = requireFrom(jestRequire, '@jest/transform');
+  const pluginRequire = requireFrom(transformRequire, 'babel-plugin-istanbul');
+  assert.equal(pluginRequire('test-exclude/package.json').version, '7.0.1');
+  const TestExclude = pluginRequire('test-exclude');
+  const filter = new TestExclude({
+    cwd,
+    include: ['src/**'],
+    exclude: ['skip/**'],
+    extension: ['.js'],
+  });
+  assert.equal(filter.shouldInstrument(path.join(cwd, 'src/add.js')), true);
+  assert.equal(
+    filter.shouldInstrument(path.join(cwd, 'skip/ignored.js')),
+    false,
+  );
+  assert.deepEqual(filter.globSync(), ['src/add.js']);
+  assert.deepEqual(await filter.glob(), ['src/add.js']);
+});
+
+test('Markdownlint retains directory/pattern discovery and ordinary ignore handling', (t) => {
+  const cwd = fixture(t);
+  fs.mkdirSync(path.join(cwd, 'docs'));
+  fs.writeFileSync(
+    path.join(cwd, 'docs/good.md'),
+    '# Title\n\nA normal paragraph.\n',
+  );
+  fs.writeFileSync(path.join(cwd, 'docs/skip.md'), '#Missing heading space\n');
+  const cli = require.resolve('markdownlint-cli/markdownlint.js');
+  for (const input of ['docs', 'docs/**/*.md'])
+    execFileSync(process.execPath, [cli, input, '--ignore', 'docs/skip.md'], {
+      cwd,
+      stdio: 'pipe',
+      timeout: 10000,
+    });
+});
