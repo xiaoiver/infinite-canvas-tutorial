@@ -582,3 +582,63 @@ it.each([false, true])(
     }
   },
 );
+
+it.each([false, true])(
+  'keeps independent Shape roots isolated during a paint read that throws=%s',
+  (shouldThrow) => {
+    const root = new Group(),
+      first = new Circle({ r: 5, fill: 'red' });
+    const peerRoot = new Group(),
+      peer = new Circle({ r: 8, fill: 'blue' });
+    root.appendChild(first);
+    peerRoot.appendChild(peer);
+    const before = serializeNodeSnapshot(root),
+      beforePeer = serializeNodeSnapshot(peerRoot);
+    const failure = new Error('original outer paint read');
+    let entered = false;
+    let inner: ReturnType<typeof serializeNodeSnapshot>;
+    Object.defineProperty(first, 'fill', {
+      configurable: true,
+      get() {
+        if (!entered) {
+          entered = true;
+          peer.fill = 'green';
+          inner = serializeNodeSnapshot(peerRoot);
+          peer.fill = 'orange';
+          if (shouldThrow) throw failure;
+        }
+        return 'purple';
+      },
+    });
+    try {
+      if (shouldThrow) {
+        let caught: unknown;
+        try {
+          serializeNodeSnapshot(root);
+        } catch (error) {
+          caught = error;
+        }
+        expect(caught).toBe(failure);
+      } else {
+        const outer = serializeNodeSnapshot(root);
+        expect(outer.uid).toBe(root.uid);
+        expect(outer.children[0].attributes.fill).toBe('purple');
+      }
+      expect(inner!.uid).toBe(peerRoot.uid);
+      expect(inner!.children[0].attributes.fill).toBe('green');
+      expect(peer.fill).toBe('orange');
+      expect(before.children[0].attributes.fill).toBe('red');
+      expect(beforePeer.children[0].attributes.fill).toBe('blue');
+      inner!.children[0].attributes.transform.position.x = 100;
+      expect(first.position.x).toBe(0);
+      expect(peer.position.x).toBe(0);
+    } finally {
+      Reflect.deleteProperty(first, 'fill');
+    }
+    expect(first.fill).toBe('red');
+    expect(serializeNodeSnapshot(root).children[0].attributes.fill).toBe('red');
+    expect(serializeNodeSnapshot(peerRoot).children[0].attributes.fill).toBe(
+      'orange',
+    );
+  },
+);

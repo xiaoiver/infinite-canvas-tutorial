@@ -3,8 +3,9 @@
 Following the [private prepared-record entry](private-prepared-record.md),
 API.updateNode and API.updateNodes now enter runtime-private write methods with
 an explicit node-list access parameter. It carries getNodes, setNodes,
-getAppState and updateNode. The mutable entry passes the same API instance, so
-all existing public getter/setter overrides and their receiver remain active.
+getAppState and updateNode. The mutable entry now uses [private forwarding facets](private-mutation-facets.md),
+which invoke current public methods on the original API instance. All existing
+public getter/setter overrides and their receiver remain active.
 The writer does not capture or bind those methods before executing user code:
 a getter or earlier item can replace a method used by a later operation.
 
@@ -18,12 +19,12 @@ failures. An empty batch performs no source reads. Render-only writes keep their
 existing updateAppState=false behavior.
 
 This is an internal write-entry prerequisite, not private construction or source
-ownership. The same mutable source is used; there is no extra mirror, access
-object allocation, new copy pass, writer declaration, source revision, owner,
+ownership. The same mutable source is used; there is no extra mirror, per-write facet
+allocation, new copy pass, writer declaration, source revision, owner,
 receipt, comparison shortcut, export or runtime switch. In particular,
-mutateElement, inherited-presentation application and asset/command helpers still
-receive the legacy API. Their reads, callbacks and delayed tasks are not closed
-by this refactor. No controlled caller is admitted yet. The
+mutation and presentation helpers now receive private forwarding facets; their
+implementations still dispatch legacy APIs and asset/command routes. Those reads,
+callbacks and delayed tasks are not closed by this refactor. No controlled caller is admitted yet. The
 [controlled-source contract](controlled-workflow-source.md) still requires those
 handoffs, one privately constructed authoritative source and retirement before
 unreviewed operations. Merely passing an API as this access argument does not

@@ -1,15 +1,15 @@
 import { API, DefaultStateManagement } from '../../packages/ecs/src/API';
-import { mutateElement } from '../../packages/ecs/src/history';
+import { mutateElementWithAccess as mutateElement } from '../../packages/ecs/src/history/ElementsChange';
 import { SerializedNode } from '../../packages/ecs/src';
 
-jest.mock('../../packages/ecs/src/history', () => ({
-  ...jest.requireActual<typeof import('../../packages/ecs/src/history')>(
-    '../../packages/ecs/src/history',
-  ),
+jest.mock('../../packages/ecs/src/history/ElementsChange', () => ({
+  ...jest.requireActual<
+    typeof import('../../packages/ecs/src/history/ElementsChange')
+  >('../../packages/ecs/src/history/ElementsChange'),
   // This suite isolates publication/ordering. Component writes are exercised
   // with real entities in history-inheritance-sync.spec.ts.
-  syncInheritedPresentation: jest.fn(),
-  mutateElement: jest.fn((_entity, node, diff) =>
+  syncInheritedPresentationWithAccess: jest.fn(),
+  mutateElementWithAccess: jest.fn((_entity, node, diff) =>
     Object.assign(node, diff, { version: (node.version || 0) + 1 }),
   ),
 }));

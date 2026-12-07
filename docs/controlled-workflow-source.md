@@ -318,3 +318,8 @@ The [mutation/presentation access entries](element-mutation-access.md) extend
 that prerequisite through mutation, inherited presentation and edge binding.
 They retain compatibility wrappers and full comparison; a narrow structural type
 does not qualify the legacy producer or install a privately owned source.
+
+The [private forwarding-facet wiring](private-mutation-facets.md) now connects
+those helper entries to the actual API write chain. These are per-instance
+legacy dispatch objects, not owned document storage. The controlled constructor,
+closed data handoffs and reader migration remain required before qualification.

@@ -6,7 +6,9 @@ that accept their actual dependencies instead of requiring the entire API type.
 ElementMutationAccess contains the ten existing read, command, selection and
 scheduling operations used by mutation. PresentationAccess contains only state,
 scene and command reads; EdgeBindingAccess contains only node/entity lookup.
-There is no new access object or bound callback allocation on the normal path.
+The helper extraction adds no facade allocation itself. Subsequent
+[private facet wiring](private-mutation-facets.md) connects the shipped API and
+records its per-instance construction costs.
 
 The existing mutateElement, syncInheritedPresentation and
 syncEdgeBindingForEntity signatures remain compatibility wrappers. They pass the
@@ -48,8 +50,9 @@ No synthetic Core commit slot or queue is added.
 
 ## Remaining work
 
-The helpers can now be called with explicit facets, but the shipped API still
-uses its compatibility wrappers. The supported Workflow constructor must supply
+The [private facet wiring](private-mutation-facets.md) now connects the shipped
+API to these entries. Standalone compatibility wrappers retain their legacy
+signatures. The supported Workflow constructor must supply
 privately created facets, isolate canonical records at render/asset handoffs,
 and retire before unsupported methods or callbacks. Default-system reads and
 actual Store commit identity must be bound to that same source. These entries do
