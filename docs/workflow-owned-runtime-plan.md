@@ -210,3 +210,12 @@ The [runtime boundary controls](workflow-runtime-boundaries.md) now trace the
 engine/API continuations and exercise actual getter dispatch, post-comparison
 subscriber writes, history restoration detachment, and Core Shape serialization.
 They narrow the required migration but do not yet qualify an owned runtime epoch.
+
+## Source interface contract
+
+Following the first-entry qualification, the
+[controlled-source contract](controlled-workflow-source.md) specifies private
+construction, a closed primitive-command facade, one authoritative source and
+binding to the exact Store commit. It defines default-system/UI migration,
+legacy retirement and separate Core acceptance. Its implementation slices retain
+the full comparator and do not enable the mode on the shipped page.

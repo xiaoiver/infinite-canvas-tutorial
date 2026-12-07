@@ -120,3 +120,9 @@ Shapes without a live Canvas renderer. They cannot certify native pixels,
 resource lifetime, physical input or interaction smoothness. Existing browser
 Workflow tests continue to cover dragging, connections, theme switches, scene
 replacement, exports and disposal in CI. No new performance baseline is claimed.
+
+The next [controlled-source interface contract](controlled-workflow-source.md)
+proposes separate private construction, one authoritative source, explicit
+internal capabilities and retirement before legacy dispatch. It scopes the
+first ECS integration and keeps Core's actual Shape boundary separate. This is
+an interface design, not a qualified runtime implementation.
