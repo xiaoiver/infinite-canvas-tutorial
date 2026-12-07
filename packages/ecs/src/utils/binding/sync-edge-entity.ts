@@ -1,6 +1,7 @@
 import type { Entity } from '@lastolivegames/becsy';
 import { Binded, Binding, Line, PartialBinding, Path, Polyline, Transform } from '../../components';
 import type { API } from '../../API';
+import type { EdgeBindingAccess } from '../../history/mutation-access';
 import type { EdgeSerializedNode, SerializedNode } from '../../types/serialized-node';
 import { safeAddComponent, safeRemoveComponent } from '../../history/ElementsChange';
 import {
@@ -29,6 +30,15 @@ function isEdgeType(type: string | undefined): boolean {
  */
 export function syncEdgeBindingForEntity(
   api: API,
+  entity: Entity,
+  node: SerializedNode,
+): void {
+  return syncEdgeBindingForEntityWithAccess(api, entity, node);
+}
+
+/** @internal Resolve bindings without requiring the full mutable API. */
+export function syncEdgeBindingForEntityWithAccess(
+  api: EdgeBindingAccess,
   entity: Entity,
   node: SerializedNode,
 ): void {

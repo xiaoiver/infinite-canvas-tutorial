@@ -506,3 +506,79 @@ it('retains completed real Shape writes and original setter errors without apply
   first.r = 15;
   expect(serializeNodeSnapshot(root).children[0].attributes.r).toBe(15);
 });
+
+it.each([false, true])(
+  'preserves bitmap encoding reentry and source paint when the outer handoff throws=%s',
+  (shouldThrow) => {
+    const previousAdapter = DOMAdapter.get(),
+      image = createCanvas(2, 2);
+    image.getContext('2d').fillRect(0, 0, 2, 2);
+    const pattern = Object.freeze({
+      image: image as unknown as HTMLCanvasElement,
+      repetition: 'repeat' as const,
+    });
+    const root = new Group(),
+      first = new Circle({ r: 5, fill: pattern }),
+      other = new Circle({ r: 8, fill: 'red' });
+    root.appendChild(first);
+    root.appendChild(other);
+    DOMAdapter.set({
+      ...previousAdapter,
+      createCanvas: (w, h) =>
+        createCanvas(w, h) as unknown as HTMLCanvasElement,
+    });
+    try {
+      const previous = serializeNodeSnapshot(root),
+        failure = new Error('original outer bitmap handoff error');
+      let entered = false;
+      let inner: ReturnType<typeof serializeNodeSnapshot>;
+      DOMAdapter.set({
+        ...previousAdapter,
+        createCanvas: (w, h) => {
+          if (!entered) {
+            entered = true;
+            other.fill = 'green';
+            inner = serializeNodeSnapshot(root);
+            other.fill = 'blue';
+            if (shouldThrow) throw failure;
+          }
+          return createCanvas(w, h) as unknown as HTMLCanvasElement;
+        },
+      });
+      if (shouldThrow) {
+        let caught: unknown;
+        try {
+          serializeNodeSnapshot(root);
+        } catch (error) {
+          caught = error;
+        }
+        expect(caught).toBe(failure);
+      } else {
+        const outer = serializeNodeSnapshot(root);
+        expect(outer.children[1].attributes.fill).toBe('blue');
+        expect(
+          (outer.children[0].attributes.fill as unknown as { image: string })
+            .image,
+        ).toBe(image.toDataURL());
+      }
+      expect(previous.children[1].attributes.fill).toBe('red');
+      expect(inner!.children[1].attributes.fill).toBe('green');
+      expect(other.fill).toBe('blue');
+      expect(pattern.image).toBe(image);
+      expect(pattern).not.toHaveProperty('width');
+      expect(pattern).not.toHaveProperty('height');
+      expect(first.fill).toBe(pattern);
+      DOMAdapter.set({
+        ...previousAdapter,
+        createCanvas: (w, h) =>
+          createCanvas(w, h) as unknown as HTMLCanvasElement,
+      });
+      expect(serializeNodeSnapshot(root).children[1].attributes.fill).toBe(
+        'blue',
+      );
+      expect(inner!.children[1].attributes.fill).toBe('green');
+    } finally {
+      DOMAdapter.set(previousAdapter);
+    }
+  },
+);

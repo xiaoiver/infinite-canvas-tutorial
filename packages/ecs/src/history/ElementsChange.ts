@@ -44,6 +44,10 @@ import type {
   StrokeAttributes,
 } from '../types/serialized-node';
 import { API } from '../API';
+import type {
+  ElementMutationAccess,
+  PresentationAccess,
+} from './mutation-access';
 import { documentValueEqual } from '../document';
 import { refreshComputedRoughForEntity } from '../systems/ComputeRough';
 import {
@@ -94,7 +98,7 @@ import {
   AnimationPlayer,
 } from '../components';
 import { getDescendants } from '../systems';
-import { syncEdgeBindingForEntity } from '../utils/binding/sync-edge-entity';
+import { syncEdgeBindingForEntityWithAccess } from '../utils/binding/sync-edge-entity';
 import { getEdgeLabelPoints } from '../utils/deserialize/entity';
 import { layoutTextAnchoredInParent } from '../utils/edge-label';
 import { pointAndNormalAlongPolylineByT } from '../utils/polyline-arclength';
@@ -345,7 +349,7 @@ function syncIconFontChildGeometryToPrim(
 function syncIconFontChildrenFromUpdatedNode(
   rootEntity: Entity,
   node: IconFontSerializedNode,
-  api: API,
+  api: PresentationAccess,
 ) {
   // An unresolved icon starts as a rectangle without children. It must still
   // be able to become a vector icon when its name or family changes.
@@ -1092,6 +1096,16 @@ export function syncInheritedPresentation(
   inherited: Record<string, unknown>,
   api: API,
 ) {
+  return syncInheritedPresentationWithAccess(entity, node, inherited, api);
+}
+
+/** @internal Explicit presentation dependencies; not exported by the history barrel. */
+export function syncInheritedPresentationWithAccess(
+  entity: Entity,
+  node: SerializedNode,
+  inherited: Record<string, unknown>,
+  api: PresentationAccess,
+) {
   const attrs = { ...node, ...inherited } as SerializedNodeAttributes;
   const { variables, themeMode } = api.getAppState();
   if (node.type === 'iconfont' || (node.type as string) === 'icon_font') {
@@ -1155,6 +1169,25 @@ export const mutateElement = <TElement extends Mutable<SerializedNode>>(
   updates: ElementUpdate<TElement>,
   skipOverrideKeys: string[] = [],
   api: API,
+): TElement => {
+  return mutateElementWithAccess(
+    entity,
+    element,
+    updates,
+    skipOverrideKeys,
+    api,
+  );
+};
+
+/** @internal Explicit mutation dependencies; not exported by the history barrel. */
+export const mutateElementWithAccess = <
+  TElement extends Mutable<SerializedNode>,
+>(
+  entity: Entity,
+  element: TElement,
+  updates: ElementUpdate<TElement>,
+  skipOverrideKeys: string[] = [],
+  api: ElementMutationAccess,
 ): TElement => {
   let didChange = false;
 
@@ -2045,7 +2078,7 @@ export const mutateElement = <TElement extends Mutable<SerializedNode>>(
       'entryDy' in updates) &&
     (entity.has(Polyline) || entity.has(Line) || entity.has(Path))
   ) {
-    syncEdgeBindingForEntity(api, entity, element);
+    syncEdgeBindingForEntityWithAccess(api, entity, element);
   }
 
   {

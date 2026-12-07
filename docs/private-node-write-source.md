@@ -52,3 +52,7 @@ The new cases must also pass against the pre-refactor API. Native rendering,
 interaction, collaboration, export and resource behavior continue to be checked
 by the exact-head browser and packed-package CI. This refactor supplies no new
 2400-node performance or ownership qualification result.
+
+The subsequent [mutation/presentation access entries](element-mutation-access.md)
+now accept their bounded dependencies internally. Compatibility wrappers still
+pass the legacy API; private construction and closed handoffs remain necessary.
