@@ -307,3 +307,9 @@ unchanged; this is not a callback-free entry.
 Private construction, authoritative storage, closed commands and ownership
 qualification remain subsequent work; the shipped constructor still uses the
 original full-comparison path.
+
+The [explicit node-write source entry](private-node-write-source.md) is the next
+prerequisite. Single and batch writes now take explicit node-list access inside
+runtime-private methods while preserving legacy dispatch. Lower-level mutation
+and presentation helpers still receive the legacy API; private construction and
+closed handoffs remain necessary before source qualification.
