@@ -73,7 +73,7 @@ The test-only references to Store Snapshots are observations, never certificates
 
 ## Corresponding Core boundary
 
-[core-source-boundary.spec.ts](../__tests__/unit/core-source-boundary.spec.ts)
+[core-owned-snapshot.spec.ts](../__tests__/unit/core-owned-snapshot.spec.ts)
 uses actual Group/Circle objects and serializeNodeSnapshot. A retained transform
 can change another Shape after an unrelated Shape update. A real serialization
 getter can also mutate another Shape while a new view is produced. Earlier
