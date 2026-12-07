@@ -234,20 +234,45 @@ for (const action of ['undo', 'redo'] as const) {
       const again = await read();
       return { first, opposite, inactive, again };
     }, action);
+    // Inactive mutation must preserve the entire live state, including stamps.
     expect(result.inactive).toEqual(result.opposite);
     expect(result.again.variables).toEqual(result.first.variables);
-    expect(result.again.nodes).toEqual(result.first.nodes);
+    const content = (nodes: typeof result.first.nodes) =>
+      nodes.map(({ version, versionNonce, updated, ...node }) => node);
+    const captures = [result.first, result.opposite, result.again];
+    const groups = captures.map(
+      (capture) => capture.nodes.find((node) => node.id === 'group')!,
+    );
+    for (const [i, capture] of captures.entries()) {
+      // Rebinding keeps document content/order; each actual restore generates
+      // one new group version. The unaffected child keeps its complete record.
+      expect(content(capture.nodes)).toEqual(content(result.first.nodes));
+      expect(capture.nodes.find((node) => node.id === 'child')).toEqual(
+        result.first.nodes.find((node) => node.id === 'child'),
+      );
+      const group = groups[i];
+      expect(Number.isSafeInteger(group.version)).toBe(true);
+      expect(Number.isSafeInteger(group.versionNonce)).toBe(true);
+      expect(Number.isSafeInteger(group.updated)).toBe(true);
+      expect(group.updated).toBeGreaterThan(0);
+      if (i) expect(group.version).toBe(groups[i - 1].version! + 1);
+    }
     expect(result.again.history).toEqual({
       canUndo: action === 'redo',
       canRedo: action === 'undo',
     });
     const expected = action === 'undo' ? [255, 0, 0, 255] : [0, 0, 255, 255];
-    for (const capture of [result.first, result.again]) {
+    const opposite = action === 'undo' ? [0, 0, 255, 255] : [255, 0, 0, 255];
+    for (const [capture, color] of [
+      [result.first, expected],
+      [result.opposite, opposite],
+      [result.again, expected],
+    ] as const) {
       const actual = PNG.sync.read(
         Buffer.from(capture.png.split(',')[1], 'base64'),
       );
       const offset = (64 * actual.width + 64) * 4;
-      expect([...actual.data.subarray(offset, offset + 4)]).toEqual(expected);
+      expect([...actual.data.subarray(offset, offset + 4)]).toEqual(color);
     }
     expect(errors).toEqual([]);
   });

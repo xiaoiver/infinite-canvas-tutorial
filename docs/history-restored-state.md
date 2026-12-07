@@ -73,38 +73,43 @@ is introduced into Core.
 Two actual-browser cases extend the existing
 [group inheritance suite](../__tests__/browser/group-inheritance.spec.ts), already
 included in Chromium and WebKit. They retain a real notification definition,
-mutate it while inactive, repeat undo/redo and compare the rendered red/blue
-pixels, full nodes, variables and history state. No renderer, converter or history
+mutate it while inactive, then repeat undo/redo. Inactive mutation must preserve
+the entire current capture, including node metadata, history availability and
+pixels. Each actual restore checks document content and order separately from
+the bound group's generated metadata: its version increments exactly once per
+restore, its nonce and timestamp remain valid integers, and the unaffected
+child's complete record stays unchanged. Matching ECS runtime cases exercise
+that metadata contract without a GPU. Native browser cases also verify all three
+rendered phases (red/blue/red or blue/red/blue). No renderer, converter or history
 operation is replaced, and no timeouts or CI shards are relaxed.
 
-## Separate audit blocker
+A new history restore legitimately generates group metadata during variable
+rebinding. Comparing its complete record to an earlier restore incorrectly
+requires the version, random nonce and timestamp to repeat. The tests preserve
+the strict inactive-state check while checking this generated metadata explicitly;
+they do not require distinct random nonces or advancing wall-clock timestamps.
 
-The unchanged master lockfile now fails the dependency audit after #792's merge.
-The failure lists cross-spawn 6.0.7/7.1.0 and legacy glob 7.2.3, 8.0.3 and 8.1.0. The upstream
-[cross-spawn advisory](https://github.com/advisories/GHSA-w3gc-668g-rf8f) identifies
-fixed 6.0.8 and 7.1.1 releases; the
-[glob advisory](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g) lists 14.0.6.
-The existing override already updates newer glob branches, while callback-era
-consumers including node-gyp/rimraf, markdownlint-cli and cacache still resolve
-glob 7/8. A blanket major override
-would require compatibility validation of those consumers and native builds.
+## Dependency prerequisite
 
-This history fix changes no manifests, lockfile or audit ignores. Its dependency
-CI remains blocked until that separate prerequisite is safely resolved. The
-failure is retained explicitly, not reclassified as a passing check. It is not
-an effect of the restoration patch or the Workflow command refactor. No browser
-performance measurement is inferred from this correctness work.
+The separate dependency migration in
+[#794](https://github.com/xiaoiver/infinite-canvas-tutorial/pull/794) was merged as
+`d7255b9` and is included in this branch. It repairs the previously failing
+cross-spawn/glob audit paths with consumer-specific upgrades and compatibility
+patches. This history fix adds no dependency changes or audit ignores. The
+low-severity audit gate remains enabled. No browser performance measurement is
+inferred from either correctness or dependency maintenance.
 
 ## Actual validation
 
-Local Node 24.22.3 / pnpm 9.15.9 validation uses the unchanged frozen lockfile,
+Local Node 24.22.3 / pnpm 9.15.9 validation uses the merged frozen lockfile,
 install scripts disabled, and a reused same-version Canvas 3.1.0 native build:
 
--   ECS: 187/187 tests in nine suites, including all seven failing-before controls,
-    existing inheritance/binding, runtime reentry, ownership and Workflow cases.
+-   ECS: 189/189 tests in nine suites, including all seven failing-before controls,
+    existing inheritance/binding, runtime reentry, ownership and Workflow cases,
+    plus two generated-metadata controls.
 -   Core: 132/132 tests in five suites; its two added scalar controls pass before
     the ECS fix as well.
--   Tooling: 278/278, including actual Chromium/WebKit discovery and grouping.
+-   Tooling: 281/281, including actual Chromium/WebKit discovery and grouping.
 -   Focused Core/ECS test typechecks, the full browser typecheck, repository ESLint,
     format/Markdown, 17 local links and diff checks pass.
 
@@ -116,5 +121,5 @@ suppressing those older errors.
 
 Native Chromium installation fails with CDN HTTP 403; the browser/packed-package
 suites have not run locally. The new real pixel cases require exact-head CI.
-Dependency audit still fails for the unchanged versions documented above. No
+Dependency audit at the unchanged low-severity gate passes. No
 interaction, CPU-frame, heap or GPU-resource benchmark was run for this fix.

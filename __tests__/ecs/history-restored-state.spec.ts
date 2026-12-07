@@ -152,3 +152,56 @@ it('preserves the current borrowed variables table for a filter-only undo and re
   expect(api.getAppState().variables).toBe(live);
   expect(api.getAppState().filter).toBe('blur(2px)');
 });
+
+it.each(['undo', 'redo'] as const)(
+  'keeps variable-bound group content while %s generates exactly one version per restore',
+  async (action) => {
+    await world.reset(api, [
+      {
+        id: 'group',
+        type: 'g',
+        x: 0,
+        y: 0,
+        zIndex: 0,
+        fills: [{ type: 'solid', value: '$color' }],
+      },
+      {
+        id: 'child',
+        type: 'rect',
+        parentId: 'group',
+        x: 10,
+        y: 20,
+        width: 40,
+        height: 30,
+        zIndex: 1,
+      },
+    ]);
+    await world.edit(api, (editor) =>
+      editor.setAppState({ variables: variables('blue') }),
+    );
+    if (action === 'redo') await world.history(api, 'undo');
+    await world.history(api, action);
+    const first = api.getNodesSnapshot();
+    let previous = first.find((node) => node.id === 'group')!;
+    const documentContent = (nodes: SerializedNode[]) =>
+      nodes.map(({ version, versionNonce, updated, ...node }) => node);
+    for (const next of [action === 'undo' ? 'redo' : 'undo', action] as const) {
+      await world.history(api, next);
+      const nodes = api.getNodesSnapshot(),
+        group = nodes.find((node) => node.id === 'group')!;
+      expect(documentContent(nodes)).toEqual(documentContent(first));
+      expect(nodes.find((node) => node.id === 'child')).toEqual(
+        first.find((node) => node.id === 'child'),
+      );
+      expect(group.version).toBe(previous.version! + 1);
+      expect(Number.isSafeInteger(group.versionNonce)).toBe(true);
+      expect(Number.isSafeInteger(group.updated)).toBe(true);
+      expect(group.updated).toBeGreaterThan(0);
+      previous = group;
+    }
+    expect(api.getEntity('child').read(FillLayers).layers).toEqual([
+      { type: 'solid', value: action === 'undo' ? 'red' : 'blue' },
+    ]);
+    expect(peer.getAppState().variables).toEqual(variables('red'));
+  },
+);

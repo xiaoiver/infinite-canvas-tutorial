@@ -1,7 +1,7 @@
 diff --git a/lib/install.js b/lib/install.js
 --- a/lib/install.js
 +++ b/lib/install.js
-@@ -236,7 +236,11 @@
+@@ -231,7 +231,11 @@
                  contentShasums[filename] = checksum
                  log.verbose('content checksum', filename, checksum)
                }),
