@@ -1,6 +1,7 @@
 import { appearances, type Appearance, type CardTextures } from './appearance';
 import { createWorkflowCommands } from './commands';
 import { releaseCardTextures } from './cards';
+import { shutdownAPIForWorldExit } from '../../packages/ecs/src/api-world-exit';
 import {
   API,
   App,
@@ -132,9 +133,9 @@ export async function createEngine(
       });
     }
     finalize() {
-      // Stopping RAF alone leaves queued edits/navigation waiting forever.
-      // Retire the actual API within its owning system's write context.
-      api?.destroy();
+      // Stop API work, but let World termination reclaim the entities. Bulk
+      // deletion here would overflow the bounded component limbo log.
+      if (api) shutdownAPIForWorldExit(api);
     }
   }
   const app = new App({ maxEntities: 16384 }).addPlugins(

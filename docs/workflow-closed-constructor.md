@@ -73,9 +73,12 @@ qualify an owner or validate a renderer.
 
 `__tests__/ecs/workflow-engine-lifetime.spec.ts` additionally uses the actual
 engine, Bootstrap, App, API, edit queue and scene systems with GPU setup replaced.
-It verifies that a partially applied replacement and queued camera navigation
-settle on App exit without another frame, and the palettes are released. This
-is a lifecycle check, not native rendering evidence.
+It verifies that a partially reduced 2400-node scene and queued camera navigation
+settle on App exit without another frame or bulk-deletion overflow, and palettes
+are released. API World-exit tests additionally cover unchanged legacy destroy,
+retained document data, cancellation, per-instance isolation, cleanup errors and
+absence of new root exports. These are lifecycle checks, not native rendering
+or source ownership evidence.
 
 `__tests__/browser/workflow-closed.spec.ts` uses the actual engine,
 DefaultPlugins, API manager and document. Chromium and WebKit cover detached
@@ -86,6 +89,8 @@ to cover the original UI and its startup/encoding paths.
 
 This example is an ECS application. Core has no corresponding API command queue
 or Workflow document manager, so this entry does not fabricate one. The Core
-Shape tree and snapshot helpers remain unchanged; existing Core snapshot and
-lifecycle tests remain the compatibility control. A future runtime optimization
+Shape tree and snapshot helpers remain unchanged. Core Canvas.destroy already
+retires its plugin hooks; core-input-lifecycle.spec.ts exercises its input teardown
+and late completion handling. Those tests and the Core snapshot/serialization
+controls remain the compatibility check. A future runtime optimization
 must still satisfy both engines' applicable ownership and comparison contracts.

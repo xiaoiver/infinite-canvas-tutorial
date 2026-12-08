@@ -1,4 +1,5 @@
 import { downloadBlob } from './utils/download-blob';
+import { registerAPIWorldExit } from './api-world-exit';
 import { CanvasInitialization } from './resources/CanvasInitialization';
 import { Entity, type ComponentType } from '@lastolivegames/becsy';
 import { hitTestTextPath } from './utils/glyph/measure-text-path';
@@ -434,6 +435,11 @@ export class API {
     private readonly stateManagement: StateManagement,
     private readonly commands: Commands,
   ) {
+    registerAPIWorldExit(this, () => {
+      if (this.#destroyed) return;
+      this.#retireWork();
+      this.#scope.dispose();
+    });
     this.#store.onStoreIncrementEmitter.on(StoreIncrementEvent, (event) => {
       this.#history.record(event.elementsChange, event.appStateChange);
 
@@ -3918,11 +3924,8 @@ export class API {
     return canvas;
   }
 
-  /**
-   * Tear down this canvas instance (scene nodes, camera, and canvas entity).
-   */
-  destroy() {
-    if (this.#destroyed) return;
+  /** Retire API-owned work without deleting World-owned entities. */
+  #retireWork() {
     this.#destroyed = true;
     this.#initialization?.cancel();
     this.#pendingCameraView = undefined;
@@ -3932,6 +3935,14 @@ export class API {
     this.#afterDeleteTasks.dispose();
     this.cancelLandmarkAnimation();
     this.capabilities.dispose();
+  }
+
+  /**
+   * Tear down this canvas instance (scene nodes, camera, and canvas entity).
+   */
+  destroy() {
+    if (this.#destroyed) return;
+    this.#retireWork();
     try {
       this.#scope.dispose();
     } finally {
