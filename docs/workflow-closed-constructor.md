@@ -71,6 +71,12 @@ mutation of returned copies, intent/completion ordering, bounded concurrency,
 original errors, cancellation and independent instances. These mocks do not
 qualify an owner or validate a renderer.
 
+`__tests__/ecs/workflow-engine-lifetime.spec.ts` additionally uses the actual
+engine, Bootstrap, App, API, edit queue and scene systems with GPU setup replaced.
+It verifies that a partially applied replacement and queued camera navigation
+settle on App exit without another frame, and the palettes are released. This
+is a lifecycle check, not native rendering evidence.
+
 `__tests__/browser/workflow-closed.spec.ts` uses the actual engine,
 DefaultPlugins, API manager and document. Chromium and WebKit cover detached
 observations, selection, appearance, movement and connection geometry, camera

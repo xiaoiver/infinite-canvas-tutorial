@@ -131,6 +131,11 @@ export async function createEngine(
         ...themeState(appearance),
       });
     }
+    finalize() {
+      // Stopping RAF alone leaves queued edits/navigation waiting forever.
+      // Retire the actual API within its owning system's write context.
+      api?.destroy();
+    }
   }
   const app = new App({ maxEntities: 16384 }).addPlugins(
     ...DefaultPlugins,
@@ -400,8 +405,11 @@ export async function createEngine(
       pendingLoadView = undefined;
       graphIndex?.nodesById.clear();
       graphIndex?.edgesByNode.clear();
-      await app.exit();
-      releaseTextures();
+      try {
+        await app.exit();
+      } finally {
+        releaseTextures();
+      }
     },
   };
 }
