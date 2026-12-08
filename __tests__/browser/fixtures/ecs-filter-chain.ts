@@ -1,3 +1,4 @@
+import { registerSystemStateRead } from '../../../packages/ecs/src/api-system-state';
 import {
   API,
   App,
@@ -82,6 +83,26 @@ const snapshot = () => ({
     .map(({ width, height }) => [width, height]),
 });
 const harness = {
+  async renderWithScalarFilter(node: SerializedNode, filter: string) {
+    await api.edit(() => api.setAppState({ filter: '' }));
+    const keys: string[] = [];
+    const values = { ...api.getAppState(), filter };
+    // Diagnostic reader injection only; it neither changes nor certifies source.
+    registerSystemStateRead(api, (key) => {
+      keys.push(key);
+      return values[key];
+    });
+    try {
+      await api.edit(() => {
+        api.deleteNodesById(api.getNodeIds());
+        api.updateNodes([node]);
+      });
+      await settleECSFrames(api);
+      return { ...snapshot(), keys, storedFilter: api.getAppState().filter };
+    } finally {
+      registerSystemStateRead(api, (key) => api.getAppState()[key]);
+    }
+  },
   async view(zoom: number) {
     await api.edit(() =>
       api.setAppState({ cameraZoom: zoom, cameraX: 0, cameraY: 0 }),

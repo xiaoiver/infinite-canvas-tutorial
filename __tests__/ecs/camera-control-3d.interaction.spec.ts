@@ -1,3 +1,4 @@
+import { registerSystemStateRead } from '../../packages/ecs/src/api-system-state';
 import {
   Camera3D,
   ComputedCamera,
@@ -194,4 +195,23 @@ it('replays 3D wheel modes and pivots in receipt order before a frame', async ()
     expect(view().eye[i]).toBeCloseTo(expected.eye[i], 3);
   }
   expect(api.getCanvas().read(Input).wheelSamples).toEqual([]);
+});
+
+it('routes real 3D wheel zoom through the same instance scalar reader', async () => {
+  const publicFactor = api.getAppState().cameraZoomFactor;
+  const keys: string[] = [];
+  const values = { ...api.getAppState(), cameraZoomFactor: 0 };
+  registerSystemStateRead(api, (key) => {
+    keys.push(key);
+    return values[key];
+  });
+  try {
+    await wheel(0, -20, { ctrlKey: true });
+    expect(keys).toContain('penbarSelected');
+    expect(keys).toContain('cameraZoomFactor');
+    expect(view().orthographicHeight).toBeCloseTo(200);
+    expect(api.getAppState().cameraZoomFactor).toBe(publicFactor);
+  } finally {
+    registerSystemStateRead(api, (key) => api.getAppState()[key]);
+  }
 });

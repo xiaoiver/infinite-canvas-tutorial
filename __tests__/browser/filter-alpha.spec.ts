@@ -176,3 +176,26 @@ test('WebGL1 updates consecutive color passes and live uniforms', async ({
   );
   expect(result.resourceErrors).toEqual([]);
 });
+
+test('canvas filter scalar boundary reaches native rendering without rewriting document state', async ({
+  page,
+}) => {
+  await page.goto('/ecs-filter-chain.html');
+  await expect(page.locator('#status')).toHaveText('Ready');
+  const node = shape('rect', '#4080c080', '');
+  const result = await page.evaluate(
+    (node) =>
+      window.filterChainTest.renderWithScalarFilter(node, 'brightness(0.2)'),
+    node,
+  );
+  expect(result.keys).toContain('filter');
+  expect(result.storedFilter).toBe('');
+  expect(result.resourceErrors).toEqual([]);
+  close(pixels(result.image)(), [115, 179, 243, 128], 'scalar filter');
+  const plain = await page.evaluate(
+    (node) => window.filterChainTest.render(node),
+    node,
+  );
+  expect(plain.resourceErrors).toEqual([]);
+  close(pixels(plain.image)(), [64, 128, 192, 128], 'restored legacy reader');
+});
