@@ -1,3 +1,4 @@
+import { registerSystemStateRead } from '../../packages/ecs/src/api-system-state';
 import { ComputedCamera, Input, Pen, type API } from '../../packages/ecs/src';
 import { createSelectionWorld } from '../helpers/ecs-selection';
 
@@ -300,4 +301,25 @@ it('does not share pending wheel samples between canvases', async () => {
     x: other.getCamera().read(ComputedCamera).x,
     y: other.getCamera().read(ComputedCamera).y,
   }).toEqual(before);
+});
+
+it('routes real 2D navigation through the instance scalar reader', async () => {
+  const publicFactor = api.getAppState().cameraZoomFactor;
+  const peerZoom = world.apis[1].getCamera().read(ComputedCamera).zoom;
+  const keys: string[] = [];
+  const values = { ...api.getAppState(), cameraZoomFactor: 0 };
+  registerSystemStateRead(api, (key) => {
+    keys.push(key);
+    return values[key];
+  });
+  try {
+    await wheel(0, -10, true);
+    expect(keys).toContain('penbarSelected');
+    expect(keys).toContain('cameraZoomFactor');
+    expect(api.getCamera().read(ComputedCamera).zoom).toBeCloseTo(2);
+    expect(api.getAppState().cameraZoomFactor).toBe(publicFactor);
+    expect(world.apis[1].getCamera().read(ComputedCamera).zoom).toBe(peerZoom);
+  } finally {
+    registerSystemStateRead(api, (key) => api.getAppState()[key]);
+  }
 });

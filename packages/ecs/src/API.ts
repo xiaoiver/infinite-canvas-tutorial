@@ -1,5 +1,6 @@
 import { downloadBlob } from './utils/download-blob';
 import { registerAPIWorldExit } from './api-world-exit';
+import { registerSystemStateRead } from './api-system-state';
 import { CanvasInitialization } from './resources/CanvasInitialization';
 import { Entity, type ComponentType } from '@lastolivegames/becsy';
 import { hitTestTextPath } from './utils/glyph/measure-text-path';
@@ -435,6 +436,9 @@ export class API {
     private readonly stateManagement: StateManagement,
     private readonly commands: Commands,
   ) {
+    // Resolve legacy overrides at each read, with the original API receiver.
+    // One callback per API; no AppState copy or retained borrowed state.
+    registerSystemStateRead(this, (key) => this.getAppState()[key]);
     registerAPIWorldExit(this, () => {
       if (this.#destroyed) return;
       this.#retireWork();

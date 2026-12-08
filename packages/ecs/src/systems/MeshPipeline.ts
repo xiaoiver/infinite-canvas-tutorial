@@ -1,3 +1,4 @@
+import { readCanvasFilter } from '../api-system-state';
 import { mat3 } from 'gl-matrix';
 import { co, Entity, System } from '@lastolivegames/becsy';
 import {
@@ -540,7 +541,7 @@ export class MeshPipeline extends System {
       }
       return false;
     }
-    return hasRainFx(api.getAppState().filter);
+    return hasRainFx(readCanvasFilter(api));
   }
 
   private async runRasterScreenshotExport(
@@ -700,7 +701,7 @@ export class MeshPipeline extends System {
     let gpuResource = canvas.read(GPUResource);
 
     const { api } = canvas.read(Canvas);
-    const { filter } = api.getAppState();
+    const filter = readCanvasFilter(api);
 
     const request = canvas.has(RasterScreenshotRequest)
       ? canvas.read(RasterScreenshotRequest)
