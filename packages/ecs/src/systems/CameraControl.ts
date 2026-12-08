@@ -15,7 +15,7 @@ import {
   Camera3D,
 } from '../components';
 import { API } from '../API';
-import { readCameraPen, readCameraZoomFactor } from '../api-system-state';
+import { readActivePen, readCameraZoomFactor } from '../api-system-state';
 import { safeAddComponent } from '../history';
 import {
   isNavigableCamera3D,
@@ -73,7 +73,7 @@ export class CameraControl extends System {
       const { width, height } = canvas.read(Canvas);
       const camera3D = canvas.has(Camera3D) ? canvas.read(Camera3D) : undefined;
       const navigate3D = camera3D && isNavigableCamera3D(camera3D);
-      const pen = readCameraPen(api);
+      const pen = readActivePen(api);
       const orbit3D = pen === Pen.ORBIT_3D && navigate3D;
       const navigationPen = pen === Pen.HAND || orbit3D;
 
