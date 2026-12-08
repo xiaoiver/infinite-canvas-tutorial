@@ -1,5 +1,7 @@
 import { appearances, type Appearance, type CardTextures } from './appearance';
 import { createWorkflowCommands } from './commands';
+import { releaseCardTextures } from './cards';
+import { shutdownAPIForWorldExit } from '../../packages/ecs/src/api-world-exit';
 import {
   API,
   App,
@@ -76,10 +78,7 @@ export async function createEngine(
       colors: { light: appearances.light, dark: appearances.dark },
     },
   });
-  const releaseTextures = () =>
-    Object.values(textures)
-      .flatMap(Object.values)
-      .forEach((url) => URL.revokeObjectURL(url));
+  const releaseTextures = () => releaseCardTextures(textures);
   let api: API;
   let disposed = false;
   let pendingLoadView: View | undefined;
@@ -132,6 +131,11 @@ export async function createEngine(
         checkboardStyle: CheckboardStyle.DOTS,
         ...themeState(appearance),
       });
+    }
+    finalize() {
+      // Stop API work, but let World termination reclaim the entities. Bulk
+      // deletion here would overflow the bounded component limbo log.
+      if (api) shutdownAPIForWorldExit(api);
     }
   }
   const app = new App({ maxEntities: 16384 }).addPlugins(
@@ -238,6 +242,9 @@ export async function createEngine(
     samples,
     get frameCount() {
       return frameCount;
+    },
+    documentSnapshot() {
+      return api.getNodesSnapshot();
     },
     counts() {
       const counts = { nodes: 0, edges: 0 };
@@ -399,8 +406,11 @@ export async function createEngine(
       pendingLoadView = undefined;
       graphIndex?.nodesById.clear();
       graphIndex?.edgesByNode.clear();
-      await app.exit();
-      releaseTextures();
+      try {
+        await app.exit();
+      } finally {
+        releaseTextures();
+      }
     },
   };
 }

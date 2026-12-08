@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html>
+  <head><title>Closed Workflow caller boundary</title></head>
+  <body>
+    <canvas id="canvas" style="width: 1000px; height: 800px"></canvas>
+    <script type="module">
+      import { createClosedWorkflow } from '../../../examples/workflow-canvas/closed';
+      window.closedWorkflow = await createClosedWorkflow(document.querySelector('#canvas'));
+    </script>
+  </body>
+</html>

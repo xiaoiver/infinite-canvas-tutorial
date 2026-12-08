@@ -333,3 +333,10 @@ export async function createCardTextures(): Promise<CardTextures> {
     throw error;
   }
 }
+
+/** Release only a complete palette set after its owner has stopped using it. */
+export function releaseCardTextures(textures: CardTextures): void {
+  Object.values(textures)
+    .flatMap(Object.values)
+    .forEach((url) => URL.revokeObjectURL(url));
+}
