@@ -1,3 +1,4 @@
+import { readActivePen } from '../api-system-state';
 import { System } from '@lastolivegames/becsy';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -304,7 +305,7 @@ export class DrawRect extends System {
         api.runAtNextTick(() => {
           if (
             selection.activePen !== pen ||
-            api.getAppState().penbarSelected !== pen
+            readActivePen(api) !== pen
           ) {
             return;
           }

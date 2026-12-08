@@ -1,3 +1,4 @@
+import { readActivePen } from '../api-system-state';
 import { System, type Entity } from '@lastolivegames/becsy';
 import {
   Camera,
@@ -170,7 +171,7 @@ export class Pick3D extends System {
         (!session.valid() ||
           !input ||
           !resolved ||
-          api.getAppState().penbarSelected !== Pen.SELECT ||
+          readActivePen(api) !== Pen.SELECT ||
           input.pointerCancelled ||
           input.key === 'Escape')
       ) {
@@ -179,7 +180,7 @@ export class Pick3D extends System {
       this.syncMesh3DLayers(api, canvas);
       if (!input || !resolved) continue;
       if (
-        api.getAppState().penbarSelected !== Pen.SELECT ||
+        readActivePen(api) !== Pen.SELECT ||
         input.pointerCancelled ||
         input.key === 'Escape'
       )
