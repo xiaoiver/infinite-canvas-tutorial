@@ -27,6 +27,7 @@ export default defineConfig({
     'auxiliary-paint.spec.ts',
     'gpu-readiness.spec.ts',
     'workflow-interaction.spec.ts',
+    'workflow-closed.spec.ts',
     'workflow-completed-drag.spec.ts',
     'workflow-snapshot-values.spec.ts',
     'edit-phase-profile.spec.ts',

@@ -18,6 +18,7 @@
   },
   "include": [
     "./cards.ts",
+    "./closed.ts",
     "./engine.ts",
     "./graph.ts",
     "./main.ts"
