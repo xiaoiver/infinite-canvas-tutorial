@@ -2520,10 +2520,22 @@ export class API {
     this.#updatingNodes = true;
     try {
       const nextNodes = updateAppState ? source.getNodes().slice() : [];
-      const indices = new Map(nextNodes.map((node, index) => [node.id, index]));
       const existentNodes = nodes.filter((node) =>
         this.#idEntityMap.has(node.id),
       );
+      // A drag typically edits a card and a few connections. Avoid allocating
+      // an index entry and tuple for every unrelated node on each pointer move.
+      const indices = new Map<string, number>();
+      if (existentNodes.length < nextNodes.length / 4) {
+        const pending = new Set(existentNodes.map((node) => node.id));
+        // As with a Map built in forward order, the last duplicate ID wins.
+        for (let i = nextNodes.length - 1; i >= 0 && pending.size; i--) {
+          const id = nextNodes[i].id;
+          if (pending.delete(id)) indices.set(id, i);
+        }
+      } else {
+        nextNodes.forEach((node, i) => indices.set(node.id, i));
+      }
       const nonExistentNodes = nodes.filter(
         (node) => !this.#idEntityMap.has(node.id),
       );

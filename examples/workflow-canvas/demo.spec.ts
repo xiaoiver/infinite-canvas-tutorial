@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PNG } from 'pngjs';
 import { makeGraph, percentile, visibleNodes, zoomAt } from './graph';
 
 async function ready(page: Page) {
@@ -205,6 +206,28 @@ test('switches through all scene scales, completes a real tour, and reuses a red
         .poll(async () => (await snapshot(page)).frames, { timeout: 90000 })
         .toBeGreaterThan(frames + 2);
       await expect(page.locator('#visible-count')).toHaveText('2,400');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect
+        .poll(async () => (await snapshot(page)).view.zoom)
+        .toBeLessThan(0.018);
+      const overview = await snapshot(page);
+      await expect
+        .poll(async () => (await snapshot(page)).frames)
+        .toBeGreaterThan(overview.frames + 3);
+      // Look for the warm landscape thumbnails inside the graph, away from
+      // the DOM controls. A backing-store resize can clear a correct camera.
+      const pixels = PNG.sync.read(await page.locator('#canvas').screenshot());
+      let thumbnails = 0;
+      for (let y = 170; y < 330; y++) {
+        for (let x = 30; x < 310; x++) {
+          const i = (y * pixels.width + x) * 4;
+          if (pixels.data[i] > pixels.data[i + 2] + 30) thumbnails++;
+        }
+      }
+      expect(thumbnails).toBeGreaterThan(100);
+      await page.locator('#zoom-out').click();
+      expect((await snapshot(page)).view.zoom).toBe(overview.view.zoom);
+      await page.setViewportSize({ width: 1500, height: 980 });
     }
   }
   await page.locator('#scale').selectOption('120');
@@ -254,4 +277,56 @@ test('supports a narrow viewport and respects reduced motion', async ({
   await expect(page.locator('#help-dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#help-dialog')).not.toBeVisible();
+});
+
+test('keeps the selected step when navigating flows and preserves a manual view across inspector changes', async ({
+  page,
+}) => {
+  await ready(page);
+  await page.locator('#previous-flow').click();
+  await expect(page.locator('#scene-label')).toHaveText('04 / 04');
+  expect((await snapshot(page)).selected).toBe('node-3-3');
+  await page.locator('#next-flow').click();
+  expect((await snapshot(page)).selected).toBe('node-0-3');
+  await page.locator('#metrics-toggle').click();
+  await expect(page.locator('#metrics-detail')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#metrics-detail')).toBeHidden();
+  await page.locator('#zoom-in').click();
+  const manual = await snapshot(page);
+  await page.locator('#properties-tab').click();
+  await expect(page.locator('#inspector')).toBeHidden();
+  await expect(page.locator('#inspector-toggle')).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await expect
+    .poll(async () => (await snapshot(page)).frames)
+    .toBeGreaterThan(manual.frames + 2);
+  expect((await snapshot(page)).view).toEqual(manual.view);
+});
+
+test('phones start at a legible scale and can fit the full flow or open node settings', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  const start = await snapshot(page);
+  expect(start.view.zoom).toBeGreaterThan(0.65);
+  await page.locator('#inspector-toggle').click();
+  await expect(page.locator('#inspector')).toBeVisible();
+  await page.locator('#properties-tab').click();
+  await page.locator('#fit').click();
+  const { view } = await snapshot(page);
+  const bounds = (await page.locator('#canvas').boundingBox())!;
+  for (const node of makeGraph(6).nodes) {
+    expect((node.x - view.x) * view.zoom).toBeGreaterThan(0);
+    expect((node.x + node.width - view.x) * view.zoom).toBeLessThan(
+      bounds.width,
+    );
+    expect((node.y - view.y) * view.zoom).toBeGreaterThan(0);
+    expect((node.y + node.height - view.y) * view.zoom).toBeLessThan(
+      bounds.height,
+    );
+  }
 });

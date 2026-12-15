@@ -28,90 +28,40 @@ function rounded(
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
-/** Original procedural artwork: no third-party images or network requests. */
+// One local three-frame strip, decoded once before either palette is painted.
+let film: HTMLImageElement;
+
 export function paintLandscape(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   w: number,
   h: number,
-  variant = 0,
+  kind: NodeKind = 'motion',
 ) {
+  const frame = kind === 'reference' ? 0 : kind === 'output' ? 2 : 1;
+  const frameHeight = film.naturalHeight / 3;
+  // Inset the crop to prevent sampling adjacent frames at the seams.
+  const scale = Math.min((film.naturalWidth - 6) / w, (frameHeight - 6) / h);
+  const sw = w * scale,
+    sh = h * scale;
   ctx.save();
-  rounded(ctx, x, y, w, h, 6);
+  rounded(ctx, x, y, w, h, 8);
   ctx.clip();
-  ctx.translate(x, y);
-  ctx.scale(w / 480, h / 300);
-  const sky = ctx.createLinearGradient(0, 0, 0, 300);
-  sky.addColorStop(0, '#272338');
-  sky.addColorStop(0.48, '#bc827c');
-  sky.addColorStop(1, '#efbf92');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, 480, 300);
-  const sun = ctx.createRadialGradient(326, 121, 2, 326, 121, 82);
-  sun.addColorStop(0, '#ffe8be');
-  sun.addColorStop(0.28, '#ffe0a399');
-  sun.addColorStop(1, '#ffd99200');
-  ctx.fillStyle = sun;
-  ctx.fillRect(240, 30, 180, 180);
-  ctx.fillStyle = '#ffe9ba';
-  ctx.beginPath();
-  ctx.arc(326, 121, 19, 0, Math.PI * 2);
-  ctx.fill();
-  for (let layer = 0; layer < 4; layer++) {
-    const colors = ['#a07878', '#745d6c', '#4b4256', '#2a2a3b'];
-    ctx.fillStyle = colors[layer];
-    ctx.beginPath();
-    ctx.moveTo(0, 300);
-    for (let i = 0; i <= 48; i++) {
-      const px = i * 10;
-      const py =
-        176 +
-        layer * 31 +
-        Math.sin(px * 0.009 + layer * 1.6 + variant * 0.2) * (20 + layer * 5);
-      ctx.lineTo(px, py);
-    }
-    ctx.lineTo(480, 300);
-    ctx.closePath();
-    ctx.fill();
-  }
-  // Curving road and the small subject give every preview a film still composition.
-  ctx.beginPath();
-  ctx.moveTo(302, 174);
-  ctx.bezierCurveTo(195, 230, 368, 218, 186, 300);
-  ctx.lineTo(344, 300);
-  ctx.bezierCurveTo(450, 244, 236, 220, 305, 174);
-  const road = ctx.createLinearGradient(0, 190, 0, 300);
-  road.addColorStop(0, '#5e5552');
-  road.addColorStop(1, '#171e22');
-  ctx.fillStyle = road;
-  ctx.fill();
-  ctx.fillStyle = '#131d22';
-  rounded(ctx, 278, 229, 48, 18, 5);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(286, 230);
-  ctx.lineTo(294, 219);
-  ctx.lineTo(313, 219);
-  ctx.lineTo(321, 230);
-  ctx.fill();
-  ctx.fillStyle = '#92a5a4';
-  ctx.fillRect(294, 222, 18, 7);
-  ctx.fillStyle = '#ecaa70';
-  ctx.fillRect(280, 238, 4, 3);
-  ctx.fillRect(320, 238, 4, 3);
-  // Seeded grain is generated once, never per frame.
-  let seed = 77;
-  for (let i = 0; i < 4200; i++) {
-    seed = (seed * 16807) % 2147483647;
-    const px = seed % 480;
-    seed = (seed * 16807) % 2147483647;
-    const py = seed % 300;
-    ctx.fillStyle = i % 2 ? '#ffffff08' : '#0000000b';
-    ctx.fillRect(px, py, 1, 1);
-  }
+  ctx.drawImage(
+    film,
+    (film.naturalWidth - sw) / 2,
+    (frame + 0.5) * frameHeight - sh / 2,
+    sw,
+    sh,
+    x,
+    y,
+    w,
+    h,
+  );
   ctx.restore();
 }
+
 function label(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -136,7 +86,7 @@ function pill(
   rounded(ctx, x, y, w, 23, 5);
   ctx.fillStyle = '#80808012';
   ctx.fill();
-  label(ctx, text, x + 8, y + 15, color, 10);
+  label(ctx, text, x + 9, y + 16, color, 13);
 }
 /** Six cached 2× PNG sources. Repeated cards share Blob URLs; GPU ownership belongs to the renderer. */
 async function createPaletteTextures(
@@ -173,118 +123,92 @@ async function createPaletteTextures(
         ctx.lineJoin = 'round';
         ctx.stroke(new Path2D(nodeIcons[kind]));
         ctx.restore();
-        label(ctx, titles[kind], 49, 33, palette.text, 14, 600);
-        label(ctx, '···', width - 29, 31, palette.subtle, 16);
-        ctx.fillStyle = palette.border;
-        ctx.fillRect(14, 55, width - 28, 1);
+        label(ctx, titles[kind], 49, 34, palette.text, 16, 600);
+        label(
+          ctx,
+          String(index + 1).padStart(2, '0'),
+          width - 35,
+          33,
+          palette.muted,
+          12,
+          500,
+        );
         if (kind === 'prompt') {
-          label(ctx, 'THE IDEA', 16, 79, palette.muted, 9, 600);
+          label(ctx, '荒野来信', 16, 89, palette.text, 22, 600);
           [
-            'A quiet road. A distant horizon.',
-            'An endless possibility.',
-            '',
-            'A cinematic desert journey at',
-            'golden hour. Warm light, 35mm',
-            'film grain, slow tracking shot.',
+            '日落时分，一辆橙色老爷车',
+            '驶过峡谷公路。低机位跟拍，',
+            '让尘土在逆光里慢慢散开。',
           ].forEach((line, i) =>
-            label(
-              ctx,
-              line,
-              16,
-              103 + i * 17,
-              i < 2 ? palette.text : palette.muted,
-              12,
-            ),
+            label(ctx, line, 16, 122 + i * 24, palette.muted, 15),
           );
-          pill(ctx, 'Text prompt', 16, height - 36, 79, accent);
-          label(ctx, '126 characters', 145, height - 21, palette.subtle, 9);
+          pill(ctx, 'Prompt', 16, height - 40, 71, accent);
+          label(ctx, '35 mm', width - 67, height - 23, palette.muted, 13);
         } else if (kind === 'grade') {
-          label(ctx, 'LOOK PRESET', 16, 81, palette.muted, 9, 600);
-          ['#30313f', '#736073', '#b58c86', '#dab599', '#f7ddba'].forEach(
+          ['#233342', '#6f4843', '#ba5531', '#ee9549', '#ffdfad'].forEach(
             (color, i) => {
               ctx.fillStyle = color;
-              rounded(ctx, 16 + i * 49, 96, 43, 45, 5);
+              rounded(ctx, 16 + i * 50, 62, 47, 78, 6);
               ctx.fill();
             },
           );
-          label(ctx, 'Desert afterglow', 16, 166, palette.text, 12);
-          label(ctx, 'Warmth', 16, 197, palette.muted);
-          label(ctx, '+24', 237, 197, accent);
-          rounded(ctx, 16, 210, width - 32, 3, 2);
-          ctx.fillStyle = '#424050';
+          label(ctx, 'Desert afterglow', 16, 171, palette.text, 17, 600);
+          label(ctx, '色温', 16, 204, palette.muted, 14);
+          label(ctx, '+24', 234, 204, accent, 14);
+          rounded(ctx, 16, 221, width - 32, 5, 2);
+          ctx.fillStyle = palette.soft;
           ctx.fill();
-          rounded(ctx, 16, 210, 164, 3, 2);
-          ctx.fillStyle = '#dda9c6';
+          rounded(ctx, 16, 221, 164, 5, 2);
+          ctx.fillStyle = '#e69351';
           ctx.fill();
-          pill(ctx, 'LUT · Kodak 2383', 16, height - 35, 119, accent);
         } else {
           const previewH =
-            kind === 'reference' ? 139 : kind === 'output' ? 201 : 176;
-          paintLandscape(ctx, 12, 68, width - 24, previewH, index);
+            kind === 'reference' ? 145 : kind === 'output' ? 220 : 202;
+          paintLandscape(ctx, 12, 58, width - 24, previewH, kind);
+          const base = 58 + previewH;
           if (kind === 'motion' || kind === 'output') {
-            ctx.fillStyle = '#211a2db0';
-            ctx.beginPath();
-            ctx.arc(width / 2, 68 + previewH / 2, 20, 0, Math.PI * 2);
+            ctx.fillStyle = '#12131bc9';
+            rounded(ctx, 22, base - 36, 69, 26, 6);
             ctx.fill();
-            ctx.fillStyle = '#fff0e7';
             ctx.beginPath();
-            ctx.moveTo(width / 2 - 4, 68 + previewH / 2 - 7);
-            ctx.lineTo(width / 2 + 7, 68 + previewH / 2);
-            ctx.lineTo(width / 2 - 4, 68 + previewH / 2 + 7);
+            ctx.moveTo(32, base - 29);
+            ctx.lineTo(41, base - 23);
+            ctx.lineTo(32, base - 17);
+            ctx.fillStyle = '#fff';
             ctx.fill();
-            pill(ctx, '00:08', width - 59, 68 + previewH - 31, 39, '#eee3ec');
+            label(ctx, '00:08', 48, base - 18, '#fff', 13, 500);
           }
-          const base = 68 + previewH;
-          label(
-            ctx,
-            kind === 'reference'
-              ? 'desert-road_01.png'
-              : kind === 'output'
-              ? 'Somewhere, beyond.'
-              : 'Golden hour / take 01',
-            16,
-            base + 24,
-            palette.text,
-            12,
-          );
-          if (kind !== 'reference') {
-            pill(
+          if (kind === 'reference') {
+            label(ctx, 'canyon.webp', 16, base + 36, palette.text, 15, 500);
+            label(ctx, '参考图', width - 62, base + 36, palette.muted, 14);
+          } else {
+            label(
               ctx,
-              kind === 'image'
-                ? 'FLUX.1 pro'
-                : kind === 'motion'
-                ? 'Kling 2.1'
-                : '4K · 24 fps',
+              kind === 'output'
+                ? '荒野来信 · 终剪'
+                : kind === 'image'
+                ? '日落公路'
+                : '跟车镜头',
               16,
-              base + 38,
-              83,
-              accent,
+              base + 31,
+              palette.text,
+              17,
+              600,
             );
             label(
               ctx,
-              kind === 'image' ? '16:9' : '8 seconds',
-              width - 72,
-              base + 53,
+              kind === 'output'
+                ? '4K  ·  24 fps'
+                : kind === 'image'
+                ? 'FLUX.1 pro'
+                : 'Kling 2.1',
+              16,
+              base + 62,
               palette.muted,
-              10,
+              14,
             );
+            label(ctx, '16:9', width - 50, base + 62, palette.muted, 14);
           }
-          label(
-            ctx,
-            kind === 'reference'
-              ? '1920 × 1080  ·  Image input'
-              : kind === 'output'
-              ? '●  Ready to export'
-              : '●  Completed',
-            16,
-            height - 19,
-            kind === 'reference'
-              ? palette.muted
-              : appearance === 'dark'
-              ? '#8bc7b0'
-              : '#18794e',
-            10,
-          );
         }
         // Reusable input/output ports share the card texture.
         for (const px of [
@@ -293,7 +217,7 @@ async function createPaletteTextures(
         ]) {
           ctx.beginPath();
           ctx.arc(px, 46, 3, 0, Math.PI * 2);
-          ctx.fillStyle = '#ccbef3';
+          ctx.fillStyle = palette.brand;
           ctx.fill();
         }
         const blob = await new Promise<Blob>((resolve, reject) =>
@@ -311,6 +235,12 @@ async function createPaletteTextures(
 
 /** Both fixed palettes are cached once. Only the active six sources are assigned to scene nodes. */
 export async function createCardTextures(): Promise<CardTextures> {
+  if (!film) {
+    const { default: url } = await import('./road-trip.webp?url');
+    film = new Image();
+    film.src = url;
+  }
+  await film.decode();
   const owned = new Set<string>();
   let failed = false;
   const ownSource = (blob: Blob) => {

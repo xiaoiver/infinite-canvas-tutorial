@@ -6,11 +6,14 @@ export function documentValueEqual(a: unknown, b: unknown): boolean {
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
   if (Array.isArray(a) !== Array.isArray(b)) return false;
   const keys = Object.keys(a);
-  if (keys.length !== Object.keys(b).length) return false;
+  const otherKeys = Object.keys(b);
+  if (keys.length !== otherKeys.length) return false;
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
     if (
-      !Object.prototype.hasOwnProperty.call(b, key) ||
+      // Cloned document nodes usually have matching key order. In that case
+      // enumeration already proved ownership, including for array indices.
+      (key !== otherKeys[i] && !Object.prototype.hasOwnProperty.call(b, key)) ||
       !documentValueEqual(a[key], b[key])
     )
       return false;

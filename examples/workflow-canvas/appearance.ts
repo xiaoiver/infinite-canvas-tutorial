@@ -1,24 +1,24 @@
 import type { NodeKind } from './graph';
 
-/** VitePress default tokens used by the documentation site. No font or theme network requests. */
+/** VitePress-inspired tokens used by the documentation site. No font or theme network requests. */
 export type Appearance = 'light' | 'dark';
 export const appearances = {
   light: {
-    background: '#ffffff',
-    grid: '#f8f8f9',
+    background: '#f5f6fa',
+    grid: '#eff0f5',
     card: '#ffffff',
-    border: '#e2e2e3',
+    border: '#d4d8e2',
     text: '#3c3c43',
     muted: '#67676c',
     subtle: '#929295',
     soft: '#f6f6f7',
-    brand: '#3451b2',
-    line: '#a3a3ad',
+    brand: '#485fd0',
+    line: '#939aaf',
   },
   dark: {
-    background: '#1b1b1f',
-    grid: '#1e1e22',
-    card: '#202127',
+    background: '#18191f',
+    grid: '#1b1c22',
+    card: '#252730',
     border: '#3c3f44',
     text: '#dfdfd6',
     muted: '#98989f',

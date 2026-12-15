@@ -1170,6 +1170,20 @@ export class MeshPipeline extends System {
   }
 
   execute() {
+    // A queued resize runs in Edit, after SetupDevice. Size the drawing buffer
+    // before rendering this frame, or the next SetupDevice pass clears the
+    // newly painted canvas and an idle scene stays blank until the next edit.
+    this.canvasSettings.addedOrChanged.forEach((canvas) => {
+      if (!canvas.has(GPUResource)) return;
+      const { width, height, devicePixelRatio } = canvas.read(Canvas);
+      const { swapChain } = canvas.read(GPUResource);
+      const target = swapChain.getCanvas();
+      const w = Math.floor(width * devicePixelRatio);
+      const h = Math.floor(height * devicePixelRatio);
+      if (target.width !== w || target.height !== h)
+        swapChain.configureSwapChain(w, h);
+    });
+
     this.gpuReadyCanvases.added.forEach((canvas) => {
       for (const camera of canvas.read(Canvas).cameras) {
         // The first ready frame must paint the background even with no nodes.

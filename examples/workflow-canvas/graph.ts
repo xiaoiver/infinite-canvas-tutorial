@@ -140,8 +140,14 @@ export function edgePath(from: WorkflowNode, to: WorkflowNode) {
   return `M ${x1} ${y1} C ${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`;
 }
 /** Keep the world point beneath an anchor fixed while zooming. */
-export function zoomAt(view: View, zoom: number, x: number, y: number): View {
-  const next = Math.min(2, Math.max(0.018, zoom));
+export function zoomAt(
+  view: View,
+  zoom: number,
+  x: number,
+  y: number,
+  minZoom = 0.018,
+): View {
+  const next = Math.min(2, Math.max(minZoom, zoom));
   return {
     x: view.x + x / view.zoom - x / next,
     y: view.y + y / view.zoom - y / next,

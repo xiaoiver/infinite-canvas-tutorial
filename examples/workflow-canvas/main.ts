@@ -64,6 +64,9 @@ let engine: Engine;
 let graph: Graph = makeGraph(24);
 let view: View = { x: 0, y: 0, zoom: 0.65 };
 let selected: WorkflowNode | undefined;
+let currentFlow = 0;
+const narrow = matchMedia('(max-width: 850px)');
+let autoFrame: 'initial' | 'flow' | 'overview' | undefined;
 let tool = 'select';
 let space = false;
 let busy = true;
@@ -78,7 +81,15 @@ let previewTimer = 0;
 let metricsStart = performance.now();
 const benchmarkButton = $<HTMLButtonElement>('#benchmark');
 const result = $('#benchmark-result');
-const controls = ['#scale', '#add', '#layout', '#benchmark', '#run'];
+const controls = [
+  '#scale',
+  '#add',
+  '#layout',
+  '#benchmark',
+  '#run',
+  '#previous-flow',
+  '#next-flow',
+];
 
 function toast(message: string) {
   clearTimeout(toastTimer);
@@ -96,35 +107,60 @@ function setBusy(value: boolean) {
 }
 function applyView(next: View) {
   if (!engine) return;
+  autoFrame = undefined;
   view = next;
   if (busy) engine.prepareView(view);
   else void engine.view(view).catch(reportError);
-  $('#zoom').textContent = `${Math.round(view.zoom * 100)}%`;
+  const percent = Math.round(view.zoom * 100) + '%';
+  if ($('#zoom').textContent !== percent) $('#zoom').textContent = percent;
 }
-function focusFlow(pipeline = selected?.pipeline ?? 0) {
-  const nodes = graph.nodes.filter((n) => n.pipeline === pipeline);
+function focusFlow(pipeline = currentFlow, mode: 'initial' | 'flow' = 'flow') {
+  // At phone widths the full six-card row would shrink text below 4px.
+  // Start with one column and keep the fit button for the full workflow.
+  const column =
+    mode === 'initial' && stage.clientWidth < 526 ? selected?.x : undefined;
+  const nodes = graph.nodes.filter(
+    (n) => n.pipeline === pipeline && (column === undefined || n.x === column),
+  );
   if (!nodes.length) return;
   const minX = Math.min(...nodes.map((n) => n.x));
   const minY = Math.min(...nodes.map((n) => n.y));
   const maxX = Math.max(...nodes.map((n) => n.x + n.width));
   const maxY = Math.max(...nodes.map((n) => n.y + n.height));
+  const width = stage.clientWidth,
+    height = stage.clientHeight;
+  const bottom = narrow.matches ? 136 : 88;
   const zoom = Math.max(
-    0.2,
+    0.018,
     Math.min(
-      (stage.clientWidth - 75) / (maxX - minX),
-      (stage.clientHeight - 330) / (maxY - minY),
-      0.82,
+      (width - Math.min(75, width * 0.08)) / (maxX - minX),
+      (height - 76 - bottom) / (maxY - minY),
+      1.1,
     ),
   );
-  applyView({ x: minX - 35 / zoom, y: minY - 190 / zoom, zoom });
+  applyView({
+    x: (maxX + minX - width / zoom) / 2,
+    y: (maxY + minY - (height + 76 - bottom) / zoom) / 2,
+    zoom,
+  });
+  autoFrame = mode;
 }
-function overview() {
+function overviewView() {
+  const width = stage.clientWidth,
+    height = stage.clientHeight;
+  const inset = Math.min(50, width * 0.06);
+  const top = Math.min(180, height * 0.2);
+  const bottom = Math.min(150, height * 0.24);
   const zoom = Math.min(
-    (stage.clientWidth - 100) / graph.width,
-    (stage.clientHeight - 330) / graph.height,
+    (width - inset * 2) / graph.width,
+    (height - top - bottom) / graph.height,
     0.8,
   );
-  applyView({ x: -50 / zoom, y: -180 / zoom, zoom });
+  return { x: -inset / zoom, y: -top / zoom, zoom };
+}
+function overview() {
+  applyView(overviewView());
+  autoFrame = 'overview';
 }
 function zoom(
   factor: number,
@@ -132,7 +168,9 @@ function zoom(
   y = stage.clientHeight / 2,
 ) {
   stopTour();
-  applyView(zoomAt(view, view.zoom * factor, x, y));
+  // A phone can fit the whole stress scene below the usual zoom floor.
+  const minZoom = Math.min(0.018, overviewView().zoom);
+  applyView(zoomAt(view, view.zoom * factor, x, y, minZoom));
 }
 function setTool(next: string) {
   tool = next;
@@ -149,17 +187,21 @@ function selectNode(node?: WorkflowNode) {
   selected = node;
   void engine.select(node);
   if (!node) {
-    $('#selection-id').textContent = 'NO SELECTION';
+    $('#node-status').textContent = '';
+    $('#selection-id').textContent = '未选择节点';
+    $('#inspector').classList.add('empty');
     return;
   }
+  $('#inspector').classList.remove('empty');
   $('#selected-title').textContent = titles[node.kind];
+  paintLandscape(art.getContext('2d')!, 0, 0, art.width, art.height, node.kind);
   const descriptions = {
-    prompt: '每一段旅程，都从一个念头开始。',
-    reference: '为想象，寻找一束真实的光。',
-    image: '让文字里的世界，成为眼前的画面。',
-    motion: '从一张画面，到一个有呼吸的镜头。',
-    grade: '以色彩，留住黄昏的温度。',
-    output: '所有灵感，在这里汇成一部短片。',
+    prompt: '写下场景、主角和镜头构图。',
+    reference: '参考峡谷实景的光线和地形。',
+    image: '根据提示词和参考图生成首帧。',
+    motion: '用生成的首帧设置跟车镜头。',
+    grade: '调整天空和岩壁的冷暖对比。',
+    output: '合并调色与镜头，预览最终画面。',
   };
   const types = {
     prompt: 'CREATIVE DIRECTION',
@@ -173,19 +215,30 @@ function selectNode(node?: WorkflowNode) {
   $('#selected-type').textContent = types[node.kind];
   $('#selected-icon').style.color = nodeAccent(node.kind, appearance);
   $('#selected-icon').innerHTML = nodeIcon(node.kind);
-  $('#scene-label').textContent = `${String(node.pipeline + 1).padStart(
-    2,
-    '0',
-  )} — THE OPEN ROAD`;
+  currentFlow = node.pipeline;
+  $('#scene-label').textContent = [
+    currentFlow + 1,
+    Math.ceil(graph.nodes.length / 6),
+  ]
+    .map((n) => String(n).padStart(2, '0'))
+    .join(' / ');
   $('#selection-id').textContent = `NODE / ${String(
     graph.nodes.indexOf(node) + 1,
   ).padStart(3, '0')}`;
   $('#node-status').textContent = 'READY';
   const saved = settings.get(node.id);
   $<HTMLSelectElement>('#model').value = saved?.model ?? 'Kling 2.1';
-  $<HTMLTextAreaElement>('#prompt').value =
-    saved?.prompt ??
-    '镜头缓缓向前推进，跟随公路上的车。落日余晖，轻微的胶片颗粒，安静而辽阔。';
+  const prompts = {
+    prompt:
+      '日落时分，一辆橙色老爷车驶过峡谷公路。低机位跟拍，让尘土在逆光里慢慢散开。',
+    reference: '沿用参考图里的砂岩纹理、低角度夕阳与公路的弧线。',
+    image: '35 mm 胶片质感，橙色老爷车在画面右侧，远处是逆光下的红色峡谷。',
+    motion:
+      '镜头缓缓向前推进，跟随公路上的车。落日余晖，轻微的胶片颗粒，安静而辽阔。',
+    grade: '加暖高光，阴影保留深蓝。让夕阳照亮车身的轮廓。',
+    output: '从低机位跟拍切到公路航拍，远景停留两秒后淡出。',
+  };
+  $<HTMLTextAreaElement>('#prompt').value = saved?.prompt ?? prompts[node.kind];
   $<HTMLSelectElement>('#duration').value = saved?.duration ?? '8 秒';
   $<HTMLSelectElement>('#ratio').value = saved?.ratio ?? '16:9';
   $<HTMLInputElement>('#motion').value = saved?.motion ?? '65';
@@ -200,12 +253,17 @@ function stopTour(restore = false) {
   if (!tour) return;
   const original = tour.original;
   tour = undefined;
-  benchmarkButton.textContent = '性能巡航 ↗';
+  benchmarkButton.textContent = '性能巡航';
   benchmarkButton.setAttribute('aria-pressed', 'false');
   if (restore) applyView(original);
 }
-async function load(count: number) {
+async function load(count: number, pipeline = 0) {
   if (busy && engine) return;
+  if (running) {
+    clearTimeout(runTimer);
+    running = false;
+    $('#run-label').textContent = '演示运行';
+  }
   stopTour();
   setBusy(true);
   const revision = ++loadRevision;
@@ -233,8 +291,8 @@ async function load(count: number) {
       scale.value = String(count);
     }
     settings.clear();
-    selectNode(graph.nodes[3] ?? graph.nodes[0]);
-    focusFlow(0);
+    selectNode(graph.nodes[pipeline * 6 + 3] ?? graph.nodes[0]);
+    focusFlow(pipeline, 'initial');
     $('#node-count').textContent = count.toLocaleString();
     $('#edge-count').textContent = graph.edges.length.toLocaleString();
     $('#minimap-count').textContent = `${Math.ceil(count / 6)} FLOWS`;
@@ -343,7 +401,9 @@ function tick() {
       Math.max(0, graph.height - stage.clientHeight / targetZoom) *
       (0.5 - 0.5 * Math.cos(t * Math.PI * 2));
     applyView({ x, y, zoom: targetZoom });
-    benchmarkButton.textContent = `巡航中 ${Math.ceil((1 - t) * 10)}s · 停止`;
+    const label = `停止 ${Math.ceil((1 - t) * 10)}s`;
+    if (benchmarkButton.textContent !== label)
+      benchmarkButton.textContent = label;
     if (t === 1) {
       const measured = engine.samples.filter(
         (s) => s.completedAt >= tour!.sampleStart,
@@ -382,7 +442,7 @@ function tick() {
       stage.clientWidth,
       stage.clientHeight,
     ).length.toLocaleString();
-    drawMinimap();
+    if (minimap.offsetWidth) drawMinimap();
     lastMetrics = now;
   }
   raf = requestAnimationFrame(tick);
@@ -422,16 +482,17 @@ function pointerDown(event: PointerEvent) {
   const bounds = canvas.getBoundingClientRect();
   const x = (event.clientX - bounds.left) / view.zoom + view.x;
   const y = (event.clientY - bounds.top) / view.zoom + view.y;
-  const node =
-    !space && tool === 'select' && event.button === 0
-      ? [...graph.nodes]
-          .reverse()
-          .find(
-            (n) =>
-              x >= n.x && y >= n.y && x <= n.x + n.width && y <= n.y + n.height,
-          )
-      : undefined;
-  if (node) selectNode(node);
+  let node: WorkflowNode | undefined;
+  if (!space && tool === 'select' && event.button === 0) {
+    for (let i = graph.nodes.length - 1; i >= 0; i--) {
+      const n = graph.nodes[i];
+      if (x >= n.x && y >= n.y && x <= n.x + n.width && y <= n.y + n.height) {
+        node = n;
+        break;
+      }
+    }
+  }
+  if (node && node !== selected) selectNode(node);
   drag = {
     pointer: event.pointerId,
     lastX: event.clientX,
@@ -453,6 +514,7 @@ function pointerMove(event: PointerEvent) {
   drag.lastX = event.clientX;
   drag.lastY = event.clientY;
   if (drag.node) {
+    autoFrame = undefined;
     drag.node.x += dx;
     drag.node.y += dy;
     pendingMove = drag.node;
@@ -506,7 +568,10 @@ canvas.addEventListener(
   'dblclick',
   (event) => {
     event.stopImmediatePropagation();
-    if (!busy) focusFlow();
+    if (!busy) {
+      stopTour();
+      focusFlow();
+    }
   },
   true,
 );
@@ -580,7 +645,6 @@ window.addEventListener(
       event.preventDefault();
       zoom(1 / 1.2);
     }
-    if (key === 'escape') stopTour(true);
   },
   { signal: events.signal },
 );
@@ -640,11 +704,7 @@ $('#layout').onclick = () => {
 $('#add').onclick = () => {
   if (graph.nodes.length >= 2400)
     return toast('已达到本示例的 2,400 节点上限。');
-  void load(graph.nodes.length + 6)
-    .then(() => {
-      focusFlow(Math.ceil(graph.nodes.length / 6) - 1);
-    })
-    .catch(reportError);
+  void load(graph.nodes.length + 6, graph.nodes.length / 6).catch(reportError);
 };
 $('#motion').oninput = updateMotion;
 $('#apply').onclick = () => {
@@ -726,10 +786,10 @@ $('#run').onclick = () => {
   const button = $<HTMLButtonElement>('#run');
   button.disabled = true;
   let step = 0;
-  const pipeline = selected?.pipeline ?? 0;
+  const nodes = graph.nodes.filter((n) => n.pipeline === currentFlow);
   function next() {
     if (disposed) return;
-    const node = graph.nodes.filter((n) => n.pipeline === pipeline)[step];
+    const node = nodes[step];
     if (!node) {
       running = false;
       button.disabled = false;
@@ -739,6 +799,8 @@ $('#run').onclick = () => {
       return;
     }
     selectNode(node);
+    if (autoFrame === 'initial' && stage.clientWidth < 526)
+      focusFlow(currentFlow, 'initial');
     $('#node-status').textContent = 'DEMO RUNNING';
     $('#run-label').textContent = `演示中 ${++step}/6`;
     runTimer = window.setTimeout(next, 650);
@@ -760,18 +822,60 @@ $('#preview').onclick = () => {
 };
 const helpDialog = $<HTMLDialogElement>('#help-dialog');
 $('#help').onclick = () => helpDialog.showModal();
-$('#about').onclick = () => helpDialog.showModal();
 $('#close-help').onclick = () => helpDialog.close();
+function setInspector(open: boolean) {
+  $('#app').classList.toggle('inspector-open', open);
+  $('#inspector-toggle').setAttribute('aria-expanded', String(open));
+}
+setInspector(!narrow.matches);
+narrow.addEventListener('change', () => setInspector(!narrow.matches), {
+  signal: events.signal,
+});
+$('#inspector-toggle').onclick = () =>
+  setInspector(!$('#app').classList.contains('inspector-open'));
 $('#properties-tab').onclick = () => {
-  if (selected) toast(`当前节点：${titles[selected.kind]}`);
+  setInspector(false);
+  $('#inspector-toggle').focus({ preventScroll: true });
 };
+const toggleMetrics = (open: boolean) => {
+  $('#metrics-detail').hidden = !open;
+  $('#metrics-toggle').setAttribute('aria-expanded', String(open));
+};
+$('#metrics-toggle').onclick = () => toggleMetrics($('#metrics-detail').hidden);
+window.addEventListener(
+  'keydown',
+  (event) => {
+    if (event.key !== 'Escape' || helpDialog.open) return;
+    stopTour(true);
+    toggleMetrics(false);
+    result.hidden = true;
+    if (narrow.matches) setInspector(false);
+  },
+  { signal: events.signal },
+);
+function stepFlow(delta: number) {
+  if (busy || running) return;
+  stopTour();
+  const count = Math.ceil(graph.nodes.length / 6);
+  const pipeline = (currentFlow + delta + count) % count;
+  const kind = selected?.kind ?? 'motion';
+  selectNode(
+    graph.nodes.find((n) => n.pipeline === pipeline && n.kind === kind),
+  );
+  focusFlow(pipeline, 'initial');
+}
+$('#previous-flow').onclick = () => stepFlow(-1);
+$('#next-flow').onclick = () => stepFlow(1);
 function reportError(error: unknown) {
   console.error(error);
   toast(`操作失败：${error instanceof Error ? error.message : String(error)}`);
 }
 const resize = new ResizeObserver(() => {
-  if (engine && !disposed)
+  if (engine && !disposed && stage.clientWidth > 0 && stage.clientHeight > 0) {
     void engine.resize(stage.clientWidth, stage.clientHeight);
+    if (autoFrame === 'overview') overview();
+    else if (autoFrame) focusFlow(currentFlow, autoFrame);
+  }
 });
 resize.observe(stage);
 async function dispose() {
@@ -833,7 +937,6 @@ window.workflowDemo = {
 };
 async function start() {
   setBusy(true);
-  paintLandscape(art.getContext('2d')!, 0, 0, art.width, art.height);
   engine = await createEngine(canvas, await createCardTextures(), appearance);
   busy = false;
   await load(24);
@@ -855,8 +958,7 @@ void start().catch((error) => {
       | HTMLTextAreaElement
     >('button, select, input, textarea')
     .forEach((control) => {
-      if (!['help', 'about', 'close-help'].includes(control.id))
-        control.disabled = true;
+      if (!['help', 'close-help'].includes(control.id)) control.disabled = true;
     });
   loading.hidden = false;
   loading.classList.add('failed');

@@ -27,12 +27,15 @@ export class ViewportCulling extends System {
   visibilities = this.query(
     (q) => q.addedChangedOrRemoved.with(ComputedVisibility).trackWrites,
   );
+  renderables = this.query((q) => q.added.and.removed.with(Renderable));
 
   /**
    * Map of camera entity id to its viewport's AABB.
    */
   #cameraViewportMap: WeakMap<Entity, AABB> = new WeakMap();
-  #indexedCamera = new WeakMap<Entity, Entity>();
+  // Keep the exact box inserted into RBush. Removing with a synthetic infinite
+  // box can visit every branch for each moving node and its attached paths.
+  #indexed = new WeakMap<Entity, { camera: Entity; box: RBushNodeAABB }>();
 
   constructor() {
     super();
@@ -44,28 +47,12 @@ export class ViewportCulling extends System {
     );
   }
 
-  /**
-   * Since the entity is deleted, we need to remove it from the RBush.
-   */
   remove(entity: Entity) {
-    const camera = this.#indexedCamera.get(entity) ?? getSceneRoot(entity);
-    this.#indexedCamera.delete(entity);
-
-    if (camera === entity || !isEntityAlive(camera) || !camera.has(RBush)) {
-      return;
-    }
-
-    const rBush = camera.read(RBush).value;
-    rBush.remove(
-      {
-        minX: Infinity,
-        minY: Infinity,
-        maxX: -Infinity,
-        maxY: -Infinity,
-        entity,
-      },
-      (a, b) => a.entity === b.entity,
-    );
+    const entry = this.#indexed.get(entity);
+    if (!entry) return;
+    this.#indexed.delete(entity);
+    if (isEntityAlive(entry.camera) && entry.camera.has(RBush))
+      entry.camera.read(RBush).value.remove(entry.box);
   }
 
   execute() {
@@ -81,125 +68,54 @@ export class ViewportCulling extends System {
     this.cameras.addedOrChanged.forEach((camera) => {
       const { api } = camera.read(Camera).canvas.read(Canvas);
       const { minX, minY, maxX, maxY } = api.getViewportBounds();
-      const viewport = this.getOrCreateViewport(camera);
-      viewport.minX = minX;
-      viewport.minY = minY;
-      viewport.maxX = maxX;
-      viewport.maxY = maxY;
+      const previous = this.#cameraViewportMap.get(camera);
+      const viewport = new AABB(minX, minY, maxX, maxY);
+      this.#cameraViewportMap.set(camera, viewport);
 
-      // Recalcaulate all renderables' culled status under this camera.
-      getDescendants(camera).forEach((child) => {
-        entitiesToCull.get(camera)?.add(child);
-      });
-    });
-
-    this.visibilities.addedChangedOrRemoved.forEach((entity) => {
-      const camera = getSceneRoot(entity);
-      if (entitiesToCull.has(camera)) {
-        entitiesToCull.get(camera).add(entity);
-      }
-    });
-
-    const modified: Map<Entity, Set<Entity>> = new Map();
-    const removed: Map<Entity, Set<Entity>> = new Map();
-
-    this.bounds.addedOrChanged.forEach((entity) => {
-      const camera = getSceneRoot(entity);
-      // Bounds updates can arrive after reparenting: remove the old spatial
-      // index entry before inserting into the new camera's tree.
-      const previous = this.#indexedCamera.get(entity);
+      // In a stable scene only boxes that crossed a viewport boundary can
+      // change membership. Visibility writes are handled separately below.
       if (
         previous &&
-        previous !== camera &&
-        isEntityAlive(previous) &&
-        previous.has(RBush)
+        !this.bounds.addedOrChanged.length &&
+        !this.bounds.removed.length &&
+        !this.renderables.added.length &&
+        !this.renderables.removed.length
       ) {
-        previous
-          .read(RBush)
-          .value.remove(
-            {
-              minX: Infinity,
-              minY: Infinity,
-              maxX: -Infinity,
-              maxY: -Infinity,
-              entity,
-            },
-            (a, b) => a.entity === b.entity,
-          );
+        const tree = camera.read(RBush).value;
+        const changed = entitiesToCull.get(camera);
+        for (const box of tree.search(previous))
+          if (!intersects(box, viewport)) changed.add(box.entity);
+        for (const box of tree.search(viewport))
+          if (!intersects(box, previous)) changed.add(box.entity);
+      } else {
+        getDescendants(camera).forEach((child) => {
+          entitiesToCull.get(camera).add(child);
+        });
       }
-      this.#indexedCamera.delete(entity);
-      if (!isEntityAlive(camera)) return;
-      if (camera === entity || !camera.has(Camera)) {
-        // delete rbush node
-        if (camera.has(RBush)) {
-          const rBush = camera.read(RBush).value;
-          rBush.remove(
-            {
-              minX: Infinity,
-              minY: Infinity,
-              maxX: -Infinity,
-              maxY: -Infinity,
-              entity,
-            },
-            (a, b) => a.entity === b.entity,
-          );
-        }
+    });
+
+    const markForCulling = (entity: Entity) =>
+      entitiesToCull.get(getSceneRoot(entity))?.add(entity);
+    this.visibilities.addedChangedOrRemoved.forEach(markForCulling);
+    this.renderables.added.forEach(markForCulling);
+
+    const modified: Map<Entity, Set<Entity>> = new Map();
+
+    this.bounds.addedOrChanged.forEach((entity) => {
+      // A reparent may move the box between two independent camera trees.
+      this.remove(entity);
+      const camera = getSceneRoot(entity);
+      if (!isEntityAlive(camera) || camera === entity || !camera.has(Camera))
         return;
-      }
-      if (!modified.has(camera)) {
-        modified.set(camera, new Set());
-      }
-      modified.get(camera)?.add(entity);
-      this.#indexedCamera.set(entity, camera);
+      if (!modified.has(camera)) modified.set(camera, new Set());
+      modified.get(camera).add(entity);
+      entitiesToCull.get(camera)?.add(entity);
     });
 
     this.bounds.removed.forEach((entity) => {
-      const camera = this.#indexedCamera.get(entity) ?? getSceneRoot(entity);
-      this.#indexedCamera.delete(entity);
-      if (!isEntityAlive(camera)) return;
-      if (camera === entity || !camera.has(Camera)) {
-        if (camera.has(RBush)) {
-          const rBush = camera.read(RBush).value;
-          rBush.remove(
-            {
-              minX: Infinity,
-              minY: Infinity,
-              maxX: -Infinity,
-              maxY: -Infinity,
-              entity,
-            },
-            (a, b) => a.entity === b.entity,
-          );
-        }
-        return;
-      }
-
-      if (!removed.has(camera)) {
-        removed.set(camera, new Set());
-      }
-
-      removed.get(camera).add(entity);
-    });
-
-    [removed, modified].forEach((map) => {
-      map.forEach((entities, camera) => {
-        const rBush = camera.read(RBush).value;
-
-        entities.forEach((entity) => {
-          entitiesToCull.get(camera)?.add(entity);
-          // @see https://github.com/mourner/rbush/issues/95
-          rBush.remove(
-            {
-              minX: Infinity,
-              minY: Infinity,
-              maxX: -Infinity,
-              maxY: -Infinity,
-              entity,
-            },
-            (a, b) => a.entity === b.entity,
-          );
-        });
-      });
+      const camera = this.#indexed.get(entity)?.camera ?? getSceneRoot(entity);
+      this.remove(entity);
+      if (camera !== entity) entitiesToCull.get(camera)?.add(entity);
     });
 
     modified.forEach((entities, camera) => {
@@ -215,6 +131,7 @@ export class ViewportCulling extends System {
           maxY: renderWorldBounds.maxY,
           entity,
         };
+        this.#indexed.set(entity, { camera, box: rBushNodeAABB });
         bulk.push(rBushNodeAABB);
       });
       rBush.load(bulk);
@@ -226,12 +143,7 @@ export class ViewportCulling extends System {
         return;
       }
 
-      const rBush = camera.read(RBush).value;
       const viewport = this.getOrCreateViewport(camera);
-
-      const entitiesInViewport = new Set(
-        rBush.search(viewport).map((bush) => bush.entity),
-      );
 
       entitiesToCull.get(camera)?.forEach((entity) => {
         if (!entity.has(ComputedVisibility)) {
@@ -245,11 +157,16 @@ export class ViewportCulling extends System {
         }
 
         // Inherit visibility from parent
-        if (visible && entitiesInViewport.has(entity)) {
+        const entry = this.#indexed.get(entity);
+        if (
+          visible &&
+          entry?.camera === camera &&
+          intersects(entry.box, viewport)
+        ) {
           if (entity.has(Culled)) {
             entity.remove(Culled);
           }
-        } else if (!visible || !entitiesInViewport.has(entity)) {
+        } else {
           if (!entity.has(Culled)) {
             entity.add(Culled);
           }
@@ -266,4 +183,11 @@ export class ViewportCulling extends System {
     }
     return viewport;
   }
+}
+
+// Match RBush's inclusive intersection, including zero-width boxes on an edge.
+function intersects(a: RBushNodeAABB, b: AABB) {
+  return (
+    a.minX <= b.maxX && a.minY <= b.maxY && a.maxX >= b.minX && a.maxY >= b.minY
+  );
 }
