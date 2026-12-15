@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import base from './playwright.browser.config';
+import base from './browser.config';
 export default defineConfig({
   ...base,
   testMatch: ['text-lod.spec.ts', 'text-proxy-instancing.spec.ts'],

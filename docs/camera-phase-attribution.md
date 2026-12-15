@@ -9,10 +9,10 @@ packages and the normal Workflow entry remain unchanged.
 ```sh
 CAMERA_PHASES=1 WORKFLOW_INPUT_COUNT=2400 \
 WORKFLOW_INPUT_OUTPUT_DIR=.test-results/phases/workflow \
-pnpm exec playwright test -c playwright.workflow-input-bench.config.ts
+node playwright/bench.mjs workflow-input
 
 CAMERA_PHASES=1 CAMERA_REPLAY_OUTPUT_DIR=.test-results/phases/strokes \
-pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+node playwright/bench.mjs camera-replay
 ```
 
 Capture ordinary controls in fresh pages with `CAMERA_PHASES` unset and separate

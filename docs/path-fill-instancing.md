@@ -42,7 +42,7 @@ Path data writes now trigger renderer reassignment even when the renderer family
 Reproduce from the repository root:
 
 ```sh
-PATH_INSTANCE_COUNTS=600,1000 pnpm exec playwright test -c playwright.path-instancing-bench.config.ts
+PATH_INSTANCE_COUNTS=600,1000 node playwright/bench.mjs path-instancing
 ```
 
 The same build is measured with the runtime switch off/on and `batchable` enabled on every Path. Each case uses a fresh page, 800×600 canvas, DPR 1, zoom 0.75, varying solid paints/opacity, 15 warmup frames and 30 completed measured frames. The shared fixture now awaits the final `world.execute()` before calculating timings and takes native counters from a completed-frame snapshot. Runs are sequential, with no concurrent local checks. Environment: Linux, Node 24.22.3, Chromium 140.0.7339.186 with SwiftShader. CPU times include probe overhead and exclude initial scene loading.

@@ -1,21 +1,16 @@
 {
   "extends": "./tsconfig.json",
   "include": [
+    "../../playwright/bench.config.ts",
     "../../scripts/graphics-profile.preflight.spec.ts",
-    "../../playwright.graphics-preflight.config.ts",
+    "../../playwright/graphics-preflight.config.ts",
     "./benchmark-entry.ts",
     "./vite.bench.config.ts",
     "../../scripts/workflow-navigation.bench.spec.ts",
-    "../../playwright.workflow-bench.config.ts",
     "../../scripts/document-versions.bench.spec.ts",
-    "../../playwright.document-versions-bench.config.ts",
     "../../scripts/workflow-replay.bench.spec.ts",
-    "../../playwright.workflow-replay-bench.config.ts",
     "../../scripts/workflow-input.bench.spec.ts",
-    "../../playwright.workflow-input-bench.config.ts",
     "../../scripts/workflow-continuous.bench.spec.ts",
-    "../../playwright.workflow-continuous-bench.config.ts",
-    "../../scripts/workflow-snapshot-values.bench.spec.ts",
-    "../../playwright.snapshot-values.config.ts"
+    "../../scripts/workflow-snapshot-values.bench.spec.ts"
   ]
 }

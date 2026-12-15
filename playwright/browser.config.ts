@@ -1,10 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './__tests__/browser',
+  testDir: '../__tests__/browser',
   testMatch: '*.spec.ts',
   testIgnore: ['touch-webkit.spec.ts', 'isometric-touch-webkit.spec.ts'],
-  outputDir: '.test-results/browser',
+  outputDir: '../.test-results/browser',
   timeout: 30000,
   fullyParallel: false,
   workers: 1,
@@ -25,6 +25,7 @@ export default defineConfig({
     },
   },
   webServer: {
+    cwd: '..',
     command: 'npm run dev:browser-tests',
     url: 'http://127.0.0.1:4175',
     reuseExistingServer: !process.env.CI,

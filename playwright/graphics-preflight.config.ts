@@ -2,13 +2,13 @@ import { defineConfig } from '@playwright/test';
 import {
   graphicsProfileUse,
   graphicsProfileMode,
-} from './scripts/graphics-profile-tools.mjs';
+} from '../scripts/graphics-profile-tools.mjs';
 if (!graphicsProfileMode())
   throw new Error('Set BENCH_GRAPHICS_PROFILE=hardware');
 export default defineConfig({
-  testDir: './scripts',
+  testDir: '../scripts',
   testMatch: 'graphics-profile.preflight.spec.ts',
-  outputDir: '.test-results/graphics-preflight',
+  outputDir: '../.test-results/graphics-preflight',
   workers: 1,
   retries: 0,
   timeout: 60000,

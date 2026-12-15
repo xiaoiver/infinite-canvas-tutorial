@@ -35,13 +35,13 @@ export BENCH_GRAPHICS_PROFILE=hardware
 export BENCH_GRAPHICS_HEADED=1
 export BENCH_GRAPHICS_OUTPUT_DIR=.test-results/hardware-preflight
 
-node node_modules/@playwright/test/cli.js test -c playwright.graphics-preflight.config.ts &&
+node node_modules/@playwright/test/cli.js test -c playwright/graphics-preflight.config.ts &&
   CAMERA_REPLAY_OUTPUT_DIR=.test-results/hardware-camera \
-  node node_modules/@playwright/test/cli.js test -c playwright.camera-replay-bench.config.ts &&
+  node playwright/bench.mjs camera-replay &&
   WORKFLOW_INPUT_COUNT=2400 WORKFLOW_INPUT_OUTPUT_DIR=.test-results/hardware-input \
-  node node_modules/@playwright/test/cli.js test -c playwright.workflow-input-bench.config.ts &&
+  node playwright/bench.mjs workflow-input &&
   WORKFLOW_INPUT_COUNT=2400 WORKFLOW_CONTINUOUS_OUTPUT_DIR=.test-results/hardware-continuous \
-  node node_modules/@playwright/test/cli.js test -c playwright.workflow-continuous-bench.config.ts
+  node playwright/bench.mjs workflow-continuous
 ```
 
 Unset `BENCH_GRAPHICS_HEADED` for a headless hardware attempt. A nonzero preflight means no qualified hardware run; inspect `graphics-preflight.json` and do not substitute a successful software run. Preflight validates a small native context; each subsequent benchmark independently validates its actual main context before timing, and revalidates it after timing.

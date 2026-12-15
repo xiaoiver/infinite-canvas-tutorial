@@ -15,7 +15,7 @@ Membership/line-count changes rebuild row ranges. Buffers grow geometrically and
 ## Validation and reproduction
 
 ```sh
-pnpm exec playwright test -c playwright.text-lod.config.ts
+pnpm exec playwright test -c playwright/text-lod.config.ts
 pnpm exec jest -c jest.ecs.config.js --runInBand --coverage=false \
   __tests__/ecs/text-proxy.instances.spec.ts __tests__/ecs/batch.transitions.spec.ts \
   __tests__/ecs/batch.lifecycle.spec.ts __tests__/ecs/sdf.instances.spec.ts \
@@ -47,5 +47,5 @@ The documentation build CI now serves the **full VitePress output** and checks t
 ```sh
 # First build workspace packages and the documentation site as in docs-build.yml.
 pnpm exec playwright install --with-deps chromium
-pnpm exec playwright test -c playwright.site-production.config.ts
+pnpm exec playwright test -c playwright/site-production.config.ts
 ```

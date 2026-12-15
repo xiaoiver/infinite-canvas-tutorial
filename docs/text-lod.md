@@ -42,7 +42,7 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --coverage=false \
   __tests__/ecs/text-lod.spec.ts __tests__/ecs/batch.transitions.spec.ts \
   __tests__/ecs/render-cache.spec.ts
 pnpm exec playwright install chromium
-pnpm exec playwright test -c playwright.text-lod.config.ts
+pnpm exec playwright test -c playwright/text-lod.config.ts
 pnpm bench:text-lod
 # Optional smaller run:
 TEXT_LOD_COUNTS=1000 pnpm bench:text-lod

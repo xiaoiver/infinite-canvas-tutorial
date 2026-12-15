@@ -148,7 +148,7 @@ checks; their status must be read on the current PR head.
 ## Reproduce and inspect
 
 ```sh
-pnpm exec playwright test -c playwright.workflow-completed-drag-bench.config.ts
+node playwright/bench.mjs workflow-completed-drag
 # Optionally: WORKFLOW_DRAG_COUNT=24, WORKFLOW_DRAG_OUTPUT_DIR=<fresh directory>
 node scripts/summarize-workflow-completed-drag.mjs \
   .test-results/workflow-completed-drag-ordinary.json

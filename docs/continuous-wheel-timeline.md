@@ -68,7 +68,7 @@ WORKFLOW_INPUT_COUNT=2400 WORKFLOW_CONTINUOUS_OUTPUT_DIR=/tmp/continuous-ordinar
 WORKFLOW_INPUT_COUNT=2400 WORKFLOW_CONTINUOUS_OUTPUT_DIR=/tmp/continuous-trace CAMERA_TIMELINE_DIR=/tmp/continuous-trace CAMERA_TIMELINE_MODE=trace pnpm bench:workflow-continuous
 
 # Shared Core/ECS collector retains its default scope.
-CAMERA_REPLAY_OUTPUT_DIR=/tmp/paired-trace CAMERA_TIMELINE_DIR=/tmp/paired-trace CAMERA_TIMELINE_MODE=trace pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+CAMERA_REPLAY_OUTPUT_DIR=/tmp/paired-trace CAMERA_TIMELINE_DIR=/tmp/paired-trace CAMERA_TIMELINE_MODE=trace node playwright/bench.mjs camera-replay
 pnpm test:tooling
 ```
 

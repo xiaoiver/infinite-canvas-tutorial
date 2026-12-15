@@ -146,7 +146,7 @@ Check out either public measured source with matching dependencies/browser and r
 
 ```sh
 WORKFLOW_DRAG_OUTPUT_DIR=.test-results/fresh-run \
-  pnpm exec playwright test -c playwright.workflow-completed-drag-bench.config.ts
+  node playwright/bench.mjs workflow-completed-drag
 node scripts/summarize-workflow-completed-drag.mjs \
   .test-results/fresh-run/workflow-completed-drag-ordinary.json
 ```

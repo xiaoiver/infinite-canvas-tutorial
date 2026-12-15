@@ -88,8 +88,8 @@ WebGPU-performance or retained-heap result is asserted.
 
 ```sh
 TEXT_BATCHING_BENCH_OUTPUT=.test-results/sdf-row-frames.json pnpm bench:text-batching
-pnpm exec playwright test -c playwright.browser.config.ts sdf-packing.spec.ts --grep "packs only changed"
-pnpm exec playwright test -c playwright.webkit.config.ts sdf-packing.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts sdf-packing.spec.ts --grep "packs only changed"
+pnpm exec playwright test -c playwright/webkit.config.ts sdf-packing.spec.ts
 ```
 
 The updated benchmark adds a separate count-only pass **after** its ordinary

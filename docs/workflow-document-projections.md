@@ -102,7 +102,7 @@ Reproduce on each clean source revision after frozen installation:
 
 ```sh
 WORKFLOW_DRAG_COUNT=2400 WORKFLOW_DRAG_OUTPUT_DIR=.test-results/projections \
-  pnpm exec playwright test -c playwright.workflow-completed-drag-bench.config.ts
+  node playwright/bench.mjs workflow-completed-drag
 ```
 
 Recompute all summaries directly from the committed full captures:

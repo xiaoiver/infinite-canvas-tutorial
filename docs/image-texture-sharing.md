@@ -88,7 +88,7 @@ The paired fixture preloads immutable PNG snapshots through the normal ECS platf
 The original executor disconnected. A temporary Vercel Sandbox running Docker reproduced the failure with the exact CI browser image, `mcr.microsoft.com/playwright:v1.55.1-noble` (digest `sha256:2f29369043d81d6d69a815ceb80760f55e85f5020371ad06a4d996f18503ad1c`). Install the frozen lockfile and run:
 
 ```sh
-pnpm exec playwright test -c playwright.webkit.config.ts __tests__/browser/image-sharing.spec.ts --grep "ecs shares"
+pnpm exec playwright test -c playwright/webkit.config.ts __tests__/browser/image-sharing.spec.ts --grep "ecs shares"
 ```
 
 The private-upload control fails its first nonblank screen assertion with seven colored opaque pixels, before shared mode starts. Native draws are submitted, the WebGL error is zero, and the backing size and viewport are 1,000 × 720. Traces also show the small visible region; this is not established to be a PNG encoder fault. Per-draw inspection found the empty scene intact and the first background draw after inserting an image still covering the sampled points; the next background draw lost the outer pixels.

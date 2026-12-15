@@ -202,7 +202,7 @@ git apply --unidiff-zero --index /path/to/solid-stroke-A.patch
 git write-tree
 # Commit this source before recording its provenance.
 WORKFLOW_INPUT_COUNT=2400 WORKFLOW_INPUT_OUTPUT_DIR=/path/to/output pnpm bench:workflow-input
-CAMERA_REPLAY_OUTPUT_DIR=/path/to/other-output pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+CAMERA_REPLAY_OUTPUT_DIR=/path/to/other-output node playwright/bench.mjs camera-replay
 ```
 
 Pin `WORKFLOW_CHROMIUM` to the same browser in both checkouts. Repeat each

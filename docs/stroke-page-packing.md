@@ -30,7 +30,7 @@ pnpm bench:camera-replay
 
 For comparisons, use the same browser executable and run each existing benchmark
 sequentially in control / candidate / candidate / control checkouts. The stroke
-capture is `playwright.camera-replay-bench.config.ts`; the broader
+capture is `node playwright/bench.mjs camera-replay`; the broader
 `bench:camera-replay` command also runs the separate legacy Workflow replay.
 Set `WORKFLOW_INPUT_OUTPUT_DIR` or `CAMERA_REPLAY_OUTPUT_DIR` per capture, and
 `WORKFLOW_CHROMIUM` when pinning the browser.

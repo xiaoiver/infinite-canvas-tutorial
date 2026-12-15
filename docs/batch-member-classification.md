@@ -156,8 +156,8 @@ does not reduce GPU work or prove the 2,400-node smooth-interaction goal.
 The private archive includes all raw captures, source identities, rejected
 candidate patch and thin Git bundle, cloned count-only producers, probe,
 sequential runner, strict audit and logs. The bundle requires the public control
-commit. Reproduce ordinary captures with `playwright.workflow-input-bench.config.ts`
-and `playwright.camera-replay-bench.config.ts`, `WORKFLOW_INPUT_COUNT=2400`, the
+commit. Reproduce ordinary captures with `node playwright/bench.mjs workflow-input`
+and `node playwright/bench.mjs camera-replay`, `WORKFLOW_INPUT_COUNT=2400`, the
 pinned `WORKFLOW_CHROMIUM`, and `WORKFLOW_INPUT_OUTPUT_DIR` /
 `CAMERA_REPLAY_OUTPUT_DIR`; leave CAMERA_PHASES and CAMERA_TIMELINE variables
 unset. The archive's `run-ab.py` gives the exact sequential order, and

@@ -25,7 +25,7 @@ never overwritten; old writable buffers are not reused for later submissions.
 
 ```sh
 pnpm bench:workflow-input
-pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+node playwright/bench.mjs camera-replay
 pnpm test:browser stroke-batching.spec.ts camera-replay.spec.ts path-instances.spec.ts core-path-instances.spec.ts
 pnpm test:browser:webkit stroke-batching.spec.ts camera-replay.spec.ts path-instances.spec.ts core-path-instances.spec.ts
 ```

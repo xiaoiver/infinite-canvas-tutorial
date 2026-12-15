@@ -216,7 +216,7 @@ selected assertions. Exact-head native-GL/package/full CI remains a separate che
 
 ```sh
 SNAPSHOT_VALUES_OUTPUT_DIR=.test-results/inputs \
-  pnpm exec playwright test -c playwright.snapshot-values.config.ts
+  node playwright/bench.mjs snapshot-values
 node scripts/snapshot-values.bench.mjs \
   --input .test-results/inputs/snapshot-values-unchanged.json \
   --output .test-results/replay.json --ref 9acfee0f247be39488d898ae93bf7ada858961df

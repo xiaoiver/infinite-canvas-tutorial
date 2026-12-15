@@ -194,8 +194,8 @@ assertion or dependency warning was disabled.
 ```sh
 # Two clean worktrees, same pinned browser; run each capture serially, then
 # repeat in reverse order. Do not enable other diagnostic modes.
-WORKFLOW_CHROMIUM=/path/to/chromium CAMERA_REPLAY_OUTPUT_DIR=/tmp/base-paired pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
-WORKFLOW_CHROMIUM=/path/to/chromium CAMERA_REPLAY_OUTPUT_DIR=/tmp/candidate-paired pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+WORKFLOW_CHROMIUM=/path/to/chromium CAMERA_REPLAY_OUTPUT_DIR=/tmp/base-paired node playwright/bench.mjs camera-replay
+WORKFLOW_CHROMIUM=/path/to/chromium CAMERA_REPLAY_OUTPUT_DIR=/tmp/candidate-paired node playwright/bench.mjs camera-replay
 node scripts/compare-camera-replay.mjs /tmp/base-paired/camera-replay-strokes.json /tmp/candidate-paired/camera-replay-strokes.json
 WORKFLOW_CHROMIUM=/path/to/chromium WORKFLOW_INPUT_COUNT=2400 WORKFLOW_INPUT_OUTPUT_DIR=/tmp/workflow pnpm bench:workflow-input
 pnpm test:browser stroke-batching.spec.ts

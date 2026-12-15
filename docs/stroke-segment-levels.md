@@ -41,9 +41,9 @@ the prior implementation fails its dropped-sample control.
 Run serial clean before/after worktrees with the same pinned browser and DPR:
 
 ```bash
-pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
-pnpm exec playwright test -c playwright.workflow-replay-bench.config.ts
-pnpm exec playwright test -c playwright.stroke-reuse-bench.config.ts
+node playwright/bench.mjs camera-replay
+node playwright/bench.mjs workflow-replay
+node playwright/bench.mjs stroke-reuse
 WORKFLOW_BENCH_IMAGES=1 WORKFLOW_BENCH_PROFILE=0 pnpm bench:workflow
 node --test __tests__/tooling/stroke-segment-cache.test.mjs
 ```

@@ -26,7 +26,7 @@ STROKE_TEXTURE_BENCH=0 WORKFLOW_INPUT_COUNT=2400 WORKFLOW_INPUT_OUTPUT_DIR=/tmp/
 STROKE_TEXTURE_BENCH=1 WORKFLOW_INPUT_COUNT=2400 WORKFLOW_INPUT_OUTPUT_DIR=/tmp/captures/workflow/texture-1 pnpm bench:workflow-input
 # Repeat texture-2 then packed-2, each in a fresh browser page.
 # Run the same 0 / 1 / 1 / 0 order with CAMERA_REPLAY_OUTPUT_DIR for paired strokes:
-STROKE_TEXTURE_BENCH=0 CAMERA_REPLAY_OUTPUT_DIR=/tmp/captures/strokes/packed-1 pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+STROKE_TEXTURE_BENCH=0 CAMERA_REPLAY_OUTPUT_DIR=/tmp/captures/strokes/packed-1 node playwright/bench.mjs camera-replay
 # From the report checkout, qualify and audit all eight captures:
 node scripts/compare-stroke-textures.mjs /tmp/captures > comparison.json
 ```

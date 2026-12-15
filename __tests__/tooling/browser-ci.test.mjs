@@ -134,7 +134,7 @@ test('Chromium keeps four single-worker shards without extending the job timeout
     '3/4',
     '4/4',
   ]);
-  const config = readFileSync('playwright.browser.config.ts', 'utf8');
+  const config = readFileSync(chromium[0].config, 'utf8');
   assert.match(config, /fullyParallel: false/);
   assert.match(config, /workers: 1/);
   assert.match(config, /retries: 0/);

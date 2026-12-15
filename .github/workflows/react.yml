@@ -63,19 +63,19 @@ jobs:
         react: ['18.2.0', '19.2.3']
         group:
           - browser: chromium
-            config: playwright.react.config.ts
+            config: playwright/react.config.ts
             shard: 1/2
           - browser: chromium
-            config: playwright.react.config.ts
+            config: playwright/react.config.ts
             shard: 2/2
           - browser: webkit
-            config: playwright.react-webkit.config.ts
+            config: playwright/react-webkit.config.ts
             shard: 1/3
           - browser: webkit
-            config: playwright.react-webkit.config.ts
+            config: playwright/react-webkit.config.ts
             shard: 2/3
           - browser: webkit
-            config: playwright.react-webkit.config.ts
+            config: playwright/react-webkit.config.ts
             shard: 3/3
     steps:
       - uses: actions/checkout@v4

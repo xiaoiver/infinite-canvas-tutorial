@@ -94,7 +94,7 @@ WORKFLOW_BENCH_IMAGES=1 WORKFLOW_BENCH_PROFILE=0 WORKFLOW_BENCH_OUTPUT=.test-res
 
 For a paired baseline, keep this branch’s scripts/fixtures, restore only `packages/ecs/src/API.ts` and `packages/ecs/src/utils/inherit-group-wire.ts` from `928adb2`, and commit that reference before measuring. Keep the same sampling order or report it. The additional ordinary repeat runs final then baseline and is not substituted for the first pair.
 
-`WORKFLOW_CHROMIUM` selects the Workflow executable. Edit-phases does not consume that variable: these local captures use an ignored config extending `playwright.edit-phases-bench.config.ts`, selecting cached Chromium 140 through `use.launchOptions.executablePath`, with root `webServer.cwd` and correct `testDir`. Using installed pinned browsers changes the environment from these measurements. No workload or assertions were skipped.
+`WORKFLOW_CHROMIUM` selects the Workflow executable. Edit-phases does not consume that variable: these local captures use an ignored config extending `benchmarkConfig('edit-phases')` from `playwright/benchmarks.ts`, selecting cached Chromium 140 through `use.launchOptions.executablePath`, with root `webServer.cwd` and correct `testDir`. Using installed pinned browsers changes the environment from these measurements. No workload or assertions were skipped.
 
 ## Validation
 

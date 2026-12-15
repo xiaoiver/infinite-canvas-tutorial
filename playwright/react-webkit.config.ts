@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import reactConfig from './playwright.react.config';
+import reactConfig from './react.config';
 
 export default defineConfig({
   ...reactConfig,
@@ -15,7 +15,7 @@ export default defineConfig({
     'image-tool.spec.ts',
     'crop-edits.spec.ts',
   ],
-  outputDir: '.test-results/react-webkit',
+  outputDir: '../.test-results/react-webkit',
   use: {
     ...reactConfig.use,
     ...devices['iPhone 13'],

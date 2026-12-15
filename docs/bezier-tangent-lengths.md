@@ -28,8 +28,8 @@ Run the existing fixed-pose controls serially in clean before/after worktrees,
 using the same browser, viewport and DPR:
 
 ```bash
-CAMERA_REPLAY_OUTPUT_DIR=.test-results/strokes pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
-CAMERA_REPLAY_OUTPUT_DIR=.test-results/workflow pnpm exec playwright test -c playwright.workflow-replay-bench.config.ts
+CAMERA_REPLAY_OUTPUT_DIR=.test-results/strokes node playwright/bench.mjs camera-replay
+CAMERA_REPLAY_OUTPUT_DIR=.test-results/workflow node playwright/bench.mjs workflow-replay
 pnpm exec node scripts/compare-camera-replay.mjs before.json after.json --require-native-parity
 ```
 

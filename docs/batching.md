@@ -17,7 +17,7 @@ The raster regression also exposed a transient ECS component view retained acros
 ## Reproduce
 
 ```sh
-pnpm exec playwright test -c playwright.batching.config.ts
+pnpm exec playwright test -c playwright/batching.config.ts
 pnpm bench:batching
 pnpm exec jest -c jest.ecs.config.js --runInBand --coverage=false \
   __tests__/ecs/batch.transitions.spec.ts __tests__/ecs/batch.lifecycle.spec.ts \

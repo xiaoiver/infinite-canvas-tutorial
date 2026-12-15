@@ -193,11 +193,11 @@ Use the public producers in separate fresh pages/directories:
 CAMERA_PHASES=1 WORKFLOW_INPUT_COUNT=2400 \
 WORKFLOW_INPUT_OUTPUT_DIR=/absolute/output/workflow \
 WORKFLOW_CHROMIUM=/absolute/path/to/chromium \
-pnpm exec playwright test -c playwright.workflow-input-bench.config.ts
+node playwright/bench.mjs workflow-input
 
 CAMERA_PHASES=1 CAMERA_REPLAY_OUTPUT_DIR=/absolute/output/strokes \
 WORKFLOW_CHROMIUM=/absolute/path/to/chromium \
-pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+node playwright/bench.mjs camera-replay
 ```
 
 Unset `CAMERA_PHASES` for ordinary captures. Keep `CAMERA_TIMELINE_DIR` and

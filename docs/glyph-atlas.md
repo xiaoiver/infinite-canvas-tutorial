@@ -18,8 +18,8 @@ The original bitmap-font, layout, interaction and export paths remain in use.
 ```sh
 pnpm bench:glyph-atlas
 GLYPH_BENCH_MODES=default GLYPH_BENCH_OUTPUT=.test-results/glyph-default.json pnpm bench:glyph-atlas
-pnpm exec playwright test -c playwright.browser.config.ts glyph-atlas.spec.ts core-text-lifetime.spec.ts text-lod.spec.ts
-pnpm exec playwright test -c playwright.webkit.config.ts glyph-atlas.spec.ts core-text-lifetime.spec.ts text-lod.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts glyph-atlas.spec.ts core-text-lifetime.spec.ts text-lod.spec.ts
+pnpm exec playwright test -c playwright/webkit.config.ts glyph-atlas.spec.ts core-text-lifetime.spec.ts text-lod.spec.ts
 pnpm exec jest -c jest.config.js --runInBand --coverage=false --runTestsByPath __tests__/unit/core-glyph-manager.lifecycle.spec.ts
 pnpm exec jest -c jest.ecs.config.js --runInBand --coverage=false --runTestsByPath __tests__/ecs/glyph-manager.lifecycle.spec.ts
 ```

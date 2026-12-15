@@ -55,7 +55,7 @@ pnpm test:browser:webkit gpu-readiness.spec.ts
 pnpm test:workflow
 pnpm build:workflow
 # Fresh directories, the same clean committed sources and pinned browser on both sides:
-CAMERA_REPLAY_OUTPUT_DIR=/tmp/ready-paired pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+CAMERA_REPLAY_OUTPUT_DIR=/tmp/ready-paired node playwright/bench.mjs camera-replay
 WORKFLOW_INPUT_COUNT=2400 WORKFLOW_INPUT_OUTPUT_DIR=/tmp/ready-workflow pnpm bench:workflow-input
 node scripts/compare-camera-replay.mjs /tmp/base-paired/camera-replay-strokes.json /tmp/ready-paired/camera-replay-strokes.json --require-native-parity
 node scripts/compare-workflow-input.mjs /tmp/base-workflow/workflow-input.json /tmp/ready-workflow/workflow-input.json

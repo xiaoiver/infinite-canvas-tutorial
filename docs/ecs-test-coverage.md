@@ -661,7 +661,7 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/filter-raster.spec.ts \
   __tests__/ecs/render-cache.spec.ts \
   __tests__/ecs/cube-lut-cache.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts filter-raster.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts filter-raster.spec.ts
 ```
 
 只验证第五批 atlas、图片缓存和批次生命周期：
@@ -676,7 +676,7 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
 对应的现有 Chromium 回归（12 项，未新增浏览器用例）：
 
 ```sh
-pnpm exec playwright test -c playwright.browser.config.ts \
+pnpm exec playwright test -c playwright/browser.config.ts \
   ecs-text.spec.ts image-fill.spec.ts ecs-blend-mode.spec.ts \
   --grep 'Gaegu|reuses glyphs|refresh the atlas|renders migrated|blending matches|text participates|parent clipping|WebGL1 fallback|three translucent'
 ```
@@ -687,7 +687,7 @@ pnpm exec playwright test -c playwright.browser.config.ts \
 pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/history-property-sync.spec.ts \
   __tests__/ecs/history-document.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts \
+pnpm exec playwright test -c playwright/browser.config.ts \
   icon-resize.spec.ts ecs-text.spec.ts filter-raster.spec.ts \
   --grep 'resizes from corner|Gaegu|reuses glyphs|refresh the atlas|filter rasters'
 ```
@@ -700,8 +700,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/fill-image-svg-reraster.spec.ts \
   __tests__/ecs/rain-drop-texture-cache.spec.ts \
   __tests__/ecs/fill-layer-image-cache.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts image-fill.spec.ts
-pnpm exec playwright test -c playwright.webkit.config.ts image-fill.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts image-fill.spec.ts
+pnpm exec playwright test -c playwright/webkit.config.ts image-fill.spec.ts
 ```
 
 只验证第九批设计变量与组继承，以及浏览器像素回归：
@@ -711,8 +711,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/history-inheritance-sync.spec.ts \
   __tests__/ecs/design-variable-editing.spec.ts \
   __tests__/ecs/inherit-group-wire.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts group-inheritance.spec.ts
-pnpm exec playwright test -c playwright.webkit.config.ts group-inheritance.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts group-inheritance.spec.ts
+pnpm exec playwright test -c playwright/webkit.config.ts group-inheritance.spec.ts
 ```
 
 只验证第十批粗糙图形与三维属性，以及相关浏览器像素回归：
@@ -721,8 +721,8 @@ pnpm exec playwright test -c playwright.webkit.config.ts group-inheritance.spec.
 pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/history-rough-sync.spec.ts \
   __tests__/ecs/history-3d-sync.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts rough-properties.spec.ts group-inheritance.spec.ts
-pnpm exec playwright test -c playwright.webkit.config.ts rough-properties.spec.ts group-inheritance.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts rough-properties.spec.ts group-inheritance.spec.ts
+pnpm exec playwright test -c playwright/webkit.config.ts rough-properties.spec.ts group-inheritance.spec.ts
 ```
 
 只验证第十一批吸附交互与坐标精度：
@@ -730,8 +730,8 @@ pnpm exec playwright test -c playwright.webkit.config.ts rough-properties.spec.t
 ```sh
 pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/select.snapping-interaction.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts interaction-precision.spec.ts
-pnpm exec playwright test -c playwright.webkit.config.ts interaction-precision.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts interaction-precision.spec.ts
+pnpm exec playwright test -c playwright/webkit.config.ts interaction-precision.spec.ts
 ```
 
 只验证第十二批 glTF 加载与已有三维属性回归：
@@ -880,8 +880,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/companion3d-sync.spec.ts \
   __tests__/ecs/history-3d-sync.spec.ts \
   __tests__/ecs/renderer3d-schedule.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts gizmo.spec.ts
-pnpm exec playwright test -c playwright.webkit.config.ts gizmo.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts gizmo.spec.ts
+pnpm exec playwright test -c playwright/webkit.config.ts gizmo.spec.ts
 ```
 
 ## 第十五批：gizmo 投影、命中与拖拽一致性
@@ -939,8 +939,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/gizmo-gesture.spec.ts \
   __tests__/ecs/gizmo-lifecycle.spec.ts \
   __tests__/ecs/renderer3d-schedule.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts gizmo.spec.ts
-pnpm exec playwright test -c playwright.webkit.config.ts gizmo.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts gizmo.spec.ts
+pnpm exec playwright test -c playwright/webkit.config.ts gizmo.spec.ts
 ```
 
 ## 第十六批：gizmo GPU 资源与画布生命周期
@@ -1001,8 +1001,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/mesh3d-bridge.spec.ts \
   __tests__/ecs/renderer.lifecycle.spec.ts \
   __tests__/ecs/renderer3d-schedule.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts gizmo
-pnpm exec playwright test -c playwright.webkit.config.ts gizmo
+pnpm exec playwright test -c playwright/browser.config.ts gizmo
+pnpm exec playwright test -c playwright/webkit.config.ts gizmo
 ```
 
 ## 第十七批：挤出矩形的 gizmo 编辑映射
@@ -1068,8 +1068,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/gizmo-lifecycle.spec.ts \
   __tests__/ecs/companion3d-sync.spec.ts \
   __tests__/ecs/history-3d-sync.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts gizmo
-pnpm exec playwright test -c playwright.webkit.config.ts gizmo
+pnpm exec playwright test -c playwright/browser.config.ts gizmo
+pnpm exec playwright test -c playwright/webkit.config.ts gizmo
 ```
 
 ## 第十八批：三维同步去重与活动手势中断
@@ -1134,8 +1134,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/companion3d-sync.spec.ts \
   __tests__/ecs/gizmo-lifecycle.spec.ts \
   __tests__/ecs/extrude-gizmo.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts gizmo
-pnpm exec playwright test -c playwright.webkit.config.ts gizmo
+pnpm exec playwright test -c playwright/browser.config.ts gizmo
+pnpm exec playwright test -c playwright/webkit.config.ts gizmo
 pnpm test:tooling
 ```
 
@@ -1189,8 +1189,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/mesh3d-gpu-sync.spec.ts \
   __tests__/ecs/mesh3d-renderer-lifecycle.spec.ts \
   __tests__/ecs/renderer3d-schedule.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts 'gizmo|mesh-gpu-cache'
-pnpm exec playwright test -c playwright.webkit.config.ts 'gizmo|mesh-gpu-cache'
+pnpm exec playwright test -c playwright/browser.config.ts 'gizmo|mesh-gpu-cache'
+pnpm exec playwright test -c playwright/webkit.config.ts 'gizmo|mesh-gpu-cache'
 pnpm test:tooling
 ```
 
@@ -1245,8 +1245,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/mesh-model-uniforms.spec.ts \
   __tests__/ecs/mesh3d-layers.spec.ts \
   __tests__/ecs/mesh3d-gpu-sync.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts 'gizmo|mesh-gpu-cache'
-pnpm exec playwright test -c playwright.webkit.config.ts 'gizmo|mesh-gpu-cache'
+pnpm exec playwright test -c playwright/browser.config.ts 'gizmo|mesh-gpu-cache'
+pnpm exec playwright test -c playwright/webkit.config.ts 'gizmo|mesh-gpu-cache'
 pnpm test:tooling
 ```
 
@@ -1305,8 +1305,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/gizmo-lifecycle.spec.ts \
   __tests__/ecs/extrude-gizmo.spec.ts \
   __tests__/ecs/companion3d-sync.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts 'gizmo|mesh-gpu-cache'
-pnpm exec playwright test -c playwright.webkit.config.ts 'gizmo|mesh-gpu-cache'
+pnpm exec playwright test -c playwright/browser.config.ts 'gizmo|mesh-gpu-cache'
+pnpm exec playwright test -c playwright/webkit.config.ts 'gizmo|mesh-gpu-cache'
 pnpm test:tooling
 ```
 
@@ -1365,8 +1365,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/mesh-draw-bindings.spec.ts \
   __tests__/ecs/mesh3d-renderer-lifecycle.spec.ts \
   __tests__/ecs/mesh3d-gpu-sync.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts 'gizmo|mesh-gpu-cache'
-pnpm exec playwright test -c playwright.webkit.config.ts 'gizmo|mesh-gpu-cache'
+pnpm exec playwright test -c playwright/browser.config.ts 'gizmo|mesh-gpu-cache'
+pnpm exec playwright test -c playwright/webkit.config.ts 'gizmo|mesh-gpu-cache'
 pnpm test:tooling
 ```
 
@@ -1421,8 +1421,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/rain-drop-texture-cache.spec.ts \
   __tests__/ecs/fill-layer-image-cache.spec.ts \
   __tests__/ecs/mesh3d-renderer-lifecycle.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts 'image-decoding|image-fill'
-pnpm exec playwright test -c playwright.webkit.config.ts 'image-decoding|image-fill'
+pnpm exec playwright test -c playwright/browser.config.ts 'image-decoding|image-fill'
+pnpm exec playwright test -c playwright/webkit.config.ts 'image-decoding|image-fill'
 pnpm test:tooling
 ```
 
@@ -1476,8 +1476,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/rain-drop-texture-cache.spec.ts \
   __tests__/ecs/fill-layer-image-cache.spec.ts \
   __tests__/ecs/mesh3d-renderer-lifecycle.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts 'image-decoding|image-fill'
-pnpm exec playwright test -c playwright.webkit.config.ts 'image-decoding|image-fill'
+pnpm exec playwright test -c playwright/browser.config.ts 'image-decoding|image-fill'
+pnpm exec playwright test -c playwright/webkit.config.ts 'image-decoding|image-fill'
 pnpm test:tooling
 pnpm audit --audit-level=low
 ```
@@ -1536,8 +1536,8 @@ GIF 延迟受文件格式 10 毫秒精度及浏览器最短显示时间限制。
 ```sh
 pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/animation-export-codec.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts animation-export
-pnpm exec playwright test -c playwright.webkit.config.ts animation-export
+pnpm exec playwright test -c playwright/browser.config.ts animation-export
+pnpm exec playwright test -c playwright/webkit.config.ts animation-export
 pnpm test:ecs
 pnpm test:tooling
 ```
@@ -1598,8 +1598,8 @@ ECS CommonJS/ESM 构建、仓库及修改文件 ESLint、浏览器与修改 ECS 
 pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/path-fill-mesh.spec.ts \
   __tests__/ecs/history-inheritance-sync.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts ecs-path-fill
-pnpm exec playwright test -c playwright.webkit.config.ts 'ecs-path-fill|ecs-blend-mode'
+pnpm exec playwright test -c playwright/browser.config.ts ecs-path-fill
+pnpm exec playwright test -c playwright/webkit.config.ts 'ecs-path-fill|ecs-blend-mode'
 pnpm test:ecs
 pnpm test:tooling
 ```
@@ -1658,8 +1658,8 @@ ECS 及滤镜插件 CommonJS/ESM 构建、仓库及修改文件 ESLint、浏览�
 pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/composed-fill-texture.spec.ts \
   __tests__/ecs/filter-entity.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts 'ecs-filter-chain|ecs-blend-mode|image-fill'
-pnpm exec playwright test -c playwright.webkit.config.ts 'ecs-filter-chain|ecs-blend-mode|image-fill'
+pnpm exec playwright test -c playwright/browser.config.ts 'ecs-filter-chain|ecs-blend-mode|image-fill'
+pnpm exec playwright test -c playwright/webkit.config.ts 'ecs-filter-chain|ecs-blend-mode|image-fill'
 pnpm test:ecs
 pnpm test:tooling
 ```
@@ -1724,8 +1724,8 @@ WebGL1 uniform 修复限定于本轮覆盖的颜色滤镜，其他效果仍需�
 ```sh
 pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/filter-alpha.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts 'filter-alpha|ecs-filter-chain'
-pnpm exec playwright test -c playwright.webkit.config.ts 'filter-alpha|ecs-filter-chain'
+pnpm exec playwright test -c playwright/browser.config.ts 'filter-alpha|ecs-filter-chain'
+pnpm exec playwright test -c playwright/webkit.config.ts 'filter-alpha|ecs-filter-chain'
 pnpm test:ecs
 pnpm test:tooling
 ```
@@ -1786,8 +1786,8 @@ TypeScript、Markdown/新增文件格式检查，以及 22 项 tooling 检查均
 ```sh
 pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/filter-blur.spec.ts __tests__/ecs/filter-kawase-blur.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts 'filter-blur|filter-alpha|ecs-filter-chain'
-pnpm exec playwright test -c playwright.webkit.config.ts 'filter-blur|filter-alpha|ecs-filter-chain'
+pnpm exec playwright test -c playwright/browser.config.ts 'filter-blur|filter-alpha|ecs-filter-chain'
+pnpm exec playwright test -c playwright/webkit.config.ts 'filter-blur|filter-alpha|ecs-filter-chain'
 pnpm test:ecs
 pnpm test:tooling
 ```
@@ -1825,9 +1825,9 @@ pnpm test:tooling
 
 ```sh
 pnpm test:tooling
-pnpm exec playwright test -c playwright.browser.config.ts --shard=3/4 \
+pnpm exec playwright test -c playwright/browser.config.ts --shard=3/4 \
   --global-timeout=1320000 --reporter=list,json,./scripts/browser-timing-reporter.mjs
-pnpm exec playwright test -c playwright.browser.config.ts --shard=4/4 \
+pnpm exec playwright test -c playwright/browser.config.ts --shard=4/4 \
   --global-timeout=1320000 --reporter=list,json,./scripts/browser-timing-reporter.mjs
 ```
 
@@ -1902,7 +1902,7 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/path-edit.spec.ts __tests__/ecs/draw.vector-network.spec.ts \
   __tests__/ecs/select.path-interaction.spec.ts
 pnpm test:ecs
-pnpm exec playwright test -c playwright.react.config.ts selection-edits.spec.ts \
+pnpm exec playwright test -c playwright/react.config.ts selection-edits.spec.ts \
   -g 'accepted selections stay' --repeat-each=10
 ```
 
@@ -1976,8 +1976,8 @@ pnpm exec playwright test -c playwright.react.config.ts selection-edits.spec.ts 
 pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/animation-controller.spec.ts __tests__/ecs/animation-system.spec.ts \
   __tests__/ecs/api.animation.spec.ts __tests__/ecs/animation.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts animation-state.spec.ts
-pnpm exec playwright test -c playwright.webkit.config.ts animation-state.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts animation-state.spec.ts
+pnpm exec playwright test -c playwright/webkit.config.ts animation-state.spec.ts
 pnpm test:ecs
 pnpm test:tooling
 pnpm --filter @infinite-canvas-tutorial/ecs build
@@ -2059,8 +2059,8 @@ pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/gradient-parser.spec.ts __tests__/ecs/gradient-geometry.spec.ts \
   __tests__/ecs/mesh-gradient.spec.ts __tests__/ecs/texture-pool.spec.ts \
   __tests__/ecs/gradient-premult.spec.ts
-pnpm exec playwright test -c playwright.browser.config.ts gradient-geometry.spec.ts
-pnpm exec playwright test -c playwright.webkit.config.ts gradient-geometry.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts gradient-geometry.spec.ts
+pnpm exec playwright test -c playwright/webkit.config.ts gradient-geometry.spec.ts
 pnpm test:ecs
 pnpm test:tooling
 pnpm --filter @infinite-canvas-tutorial/ecs build
@@ -2132,8 +2132,8 @@ pnpm --filter @infinite-canvas-tutorial/ecs build
 pnpm exec jest -c jest.ecs.config.js --runInBand --runTestsByPath \
   __tests__/ecs/api.selection-layout.spec.ts __tests__/ecs/api.integration.spec.ts \
   __tests__/ecs/api.edit.spec.ts __tests__/ecs/select.crop-hierarchy.spec.ts
-pnpm exec playwright test -c playwright.react.config.ts selection-layout.spec.ts
-pnpm exec playwright test -c playwright.react-webkit.config.ts selection-layout.spec.ts
+pnpm exec playwright test -c playwright/react.config.ts selection-layout.spec.ts
+pnpm exec playwright test -c playwright/react-webkit.config.ts selection-layout.spec.ts
 pnpm test:ecs
 pnpm test:tooling
 ```

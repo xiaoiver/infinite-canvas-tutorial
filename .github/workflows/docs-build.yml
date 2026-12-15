@@ -10,7 +10,8 @@ on:
       - 'packages/webcomponents/**'
       - 'pnpm-lock.yaml'
       - '__tests__/site-production/**'
-      - 'playwright.site-production.config.ts'
+      - 'playwright/site-production.config.ts'
+      - 'playwright/browser.config.ts'
       - '.github/workflows/docs-build.yml'
 
 permissions:
@@ -54,7 +55,7 @@ jobs:
       - name: Install production smoke browser
         run: pnpm exec playwright install --with-deps chromium
       - name: Check built documentation interactions
-        run: pnpm exec playwright test -c playwright.site-production.config.ts
+        run: pnpm exec playwright test -c playwright/site-production.config.ts
       - uses: actions/upload-artifact@v4
         if: ${{ failure() }}
         with:

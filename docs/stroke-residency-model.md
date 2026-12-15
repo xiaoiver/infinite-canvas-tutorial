@@ -180,11 +180,11 @@ peak sums and rejects budget overflow. All ten canonical browser captures pass.
 ```sh
 # Existing ordinary protocols; keep diagnostics/phases/timelines unset.
 WORKFLOW_INPUT_COUNT=2400 pnpm bench:workflow-input
-pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+node playwright/bench.mjs camera-replay
 
 # Count-only models. Use fresh separate output directories.
 STROKE_UPLOAD_DIAGNOSTIC=1 WORKFLOW_INPUT_COUNT=2400 pnpm bench:workflow-input
-STROKE_UPLOAD_DIAGNOSTIC=1 pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+STROKE_UPLOAD_DIAGNOSTIC=1 node playwright/bench.mjs camera-replay
 
 pnpm exec jest -c jest.config.js --runInBand --coverage=false --runTestsByPath __tests__/unit/stroke-residency-model.spec.ts __tests__/unit/stroke-upload-probe.spec.ts
 pnpm test:tooling

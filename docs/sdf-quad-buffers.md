@@ -17,7 +17,7 @@ BENCH_SNAPSHOT_PHASES=1 EDIT_PHASES_BENCH_OUTPUT=.test-results/mixed.json pnpm b
 BENCH_SNAPSHOT_PHASES=1 WORKFLOW_BENCH_IMAGES=1 WORKFLOW_BENCH_OUTPUT=.test-results/workflow.json pnpm bench:workflow
 node scripts/commit-phase-report.mjs .test-results/mixed.json .test-results/mixed-report.json
 node scripts/commit-phase-report.mjs .test-results/workflow.json .test-results/workflow-report.json
-SDF_QUAD_EXPECT_REUSE=1 pnpm exec playwright test -c playwright.sdf-quad-probe.config.ts
+SDF_QUAD_EXPECT_REUSE=1 node playwright/bench.mjs sdf-quad-probe
 ```
 
 The count-only probe records native allocation stacks, so all CPU fields in its returned fixture state must be ignored. It warms with `measure('edit', 2, 15)`, captures three additional edit frames (one warmup/two samples), disables solid batching, then performs 20 distinct first-rectangle size updates. Run the same probe against the baseline with `SDF_QUAD_EXPECT_REUSE=0`. For an old checkout, copy the script into its ignored `.test-results/` directory and use an ignored config extending `../playwright.edit-phases-bench.config`, with `testDir:'.'`, the script's testMatch, and `webServer.cwd:'..'`. This preserves baseline source and dependency resolution. Candidate count probes ran after timed capture with only harness/typecheck additions dirty; renderer files were unchanged.

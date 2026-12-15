@@ -205,11 +205,11 @@ following complete cohort is separate from the revised policy above.
 ```sh
 # Ordinary cohorts, use a fresh output directory per checkout/run.
 WORKFLOW_INPUT_COUNT=2400 pnpm bench:workflow-input
-pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+node playwright/bench.mjs camera-replay
 
 # Separate count-only captures; never use their timings as ordinary results.
 STROKE_UPLOAD_DIAGNOSTIC=1 WORKFLOW_INPUT_COUNT=2400 pnpm bench:workflow-input
-STROKE_UPLOAD_DIAGNOSTIC=1 pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+STROKE_UPLOAD_DIAGNOSTIC=1 node playwright/bench.mjs camera-replay
 
 pnpm test:browser 'stroke-batching|camera-replay|path-instances|image-batching'
 pnpm test:browser:webkit 'stroke-batching|camera-replay|path-instances|image-batching'

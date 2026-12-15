@@ -72,8 +72,8 @@ The PR records actual local Chromium/WebKit outcomes and exact-head CI results. 
 For the new case, using the repository configurations:
 
 ```sh
-pnpm exec playwright test -c playwright.browser.config.ts workflow-interaction.spec.ts
-pnpm exec playwright test -c playwright.webkit.config.ts workflow-interaction.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts workflow-interaction.spec.ts
+pnpm exec playwright test -c playwright/webkit.config.ts workflow-interaction.spec.ts
 ```
 
 Follow [browser test setup](../__tests__/browser/README.md) for browser installation and host dependencies. Existing demo tests and functional browser checks remain separate from the optional quantitative navigation benchmarks.

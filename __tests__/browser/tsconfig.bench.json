@@ -1,26 +1,18 @@
 {
   "extends": "./tsconfig.json",
   "include": [
+    "../../playwright/bench.config.ts",
     "./fixtures/image-sharing.ts",
     "./fixtures/core-path-instances.ts",
     "./stroke-batching.vite.config.ts",
     "../../scripts/stroke-batching.bench.spec.ts",
-    "../../playwright.stroke-batching-bench.config.ts",
     "../../scripts/image-texture-sharing.bench.spec.ts",
-    "../../playwright.image-texture-sharing-bench.config.ts",
     "../../scripts/image-batching.bench.spec.ts",
-    "../../playwright.image-batching-bench.config.ts",
     "../../scripts/stroke-reuse.bench.spec.ts",
-    "../../playwright.stroke-reuse-bench.config.ts",
     "../../scripts/idle-rendering.bench.spec.ts",
-    "../../playwright.idle-rendering-bench.config.ts",
     "../../scripts/camera-replay.bench.spec.ts",
-    "../../playwright.camera-replay-bench.config.ts",
     "../../scripts/sdf-quad-probe.bench.spec.ts",
-    "../../playwright.sdf-quad-probe.config.ts",
     "../../scripts/workflow-completed-drag.bench.spec.ts",
-    "../../playwright.workflow-completed-drag-bench.config.ts",
-    "../../scripts/workflow-snapshot-values.bench.spec.ts",
-    "../../playwright.snapshot-values.config.ts"
+    "../../scripts/workflow-snapshot-values.bench.spec.ts"
   ]
 }

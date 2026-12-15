@@ -74,7 +74,7 @@ WORKFLOW_BENCH_IMAGES=1 WORKFLOW_BENCH_PROFILE=1 WORKFLOW_BENCH_OUTPUT=.test-res
 WORKFLOW_BENCH_IMAGES=1 WORKFLOW_BENCH_PROFILE=0 WORKFLOW_BENCH_OUTPUT=.test-results/snapshot-ordinary.json pnpm bench:workflow
 ```
 
-To create a paired baseline from this change, keep all fixtures/instrumentation identical, restore only `packages/ecs/src/history/Snapshot.ts` from `e5b73da`, and commit that reference before measuring. `WORKFLOW_CHROMIUM` selects an alternative executable for Workflow. The edit-phases config does not consume that variable: these local captures use an ignored config extending `playwright.edit-phases-bench.config.ts`, setting `use.launchOptions.executablePath` to cached Chromium 140, preserving root `webServer.cwd` and `testDir` after relocating the config. Leaving the override out uses the installed pinned browser and changes the measurement environment. No assertions or benchmark workloads are removed.
+To create a paired baseline from this change, keep all fixtures/instrumentation identical, restore only `packages/ecs/src/history/Snapshot.ts` from `e5b73da`, and commit that reference before measuring. `WORKFLOW_CHROMIUM` selects an alternative executable for Workflow. The edit-phases config does not consume that variable: these local captures use an ignored config extending `benchmarkConfig('edit-phases')` from `playwright/benchmarks.ts`, setting `use.launchOptions.executablePath` to cached Chromium 140, preserving root `webServer.cwd` and `testDir` after relocating the config. Leaving the override out uses the installed pinned browser and changes the measurement environment. No assertions or benchmark workloads are removed.
 
 ## Validation
 

@@ -30,8 +30,8 @@ DRAWING_BUFFER_PRESERVE=1 WORKFLOW_INPUT_COUNT=2400 WORKFLOW_INPUT_OUTPUT_DIR=/t
 DRAWING_BUFFER_PRESERVE=0 WORKFLOW_INPUT_COUNT=2400 WORKFLOW_INPUT_OUTPUT_DIR=/tmp/preserve-0 pnpm bench:workflow-input
 node scripts/compare-workflow-input.mjs /tmp/preserve-1/workflow-input.json /tmp/preserve-0/workflow-input.json
 
-DRAWING_BUFFER_PRESERVE=1 CAMERA_REPLAY_OUTPUT_DIR=/tmp/paired-1 pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
-DRAWING_BUFFER_PRESERVE=0 CAMERA_REPLAY_OUTPUT_DIR=/tmp/paired-0 pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+DRAWING_BUFFER_PRESERVE=1 CAMERA_REPLAY_OUTPUT_DIR=/tmp/paired-1 node playwright/bench.mjs camera-replay
+DRAWING_BUFFER_PRESERVE=0 CAMERA_REPLAY_OUTPUT_DIR=/tmp/paired-0 node playwright/bench.mjs camera-replay
 node scripts/compare-camera-replay.mjs /tmp/paired-1/camera-replay-strokes.json /tmp/paired-0/camera-replay-strokes.json
 
 DRAWING_BUFFER_PRESERVE=0 WORKFLOW_INPUT_COUNT=2400 WORKFLOW_CONTINUOUS_OUTPUT_DIR=/tmp/continuous-0 pnpm bench:workflow-continuous

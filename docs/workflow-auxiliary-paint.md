@@ -94,10 +94,10 @@ Use a clean checkout and the repository's pinned dependencies. For comparable ti
 ```sh
 WORKFLOW_AUXILIARY_PAINT=normal WORKFLOW_INPUT_COUNT=2400 \
   WORKFLOW_CONTINUOUS_OUTPUT_DIR=.test-results/aux-normal \
-  node node_modules/@playwright/test/cli.js test -c playwright.workflow-continuous-bench.config.ts
+  node playwright/bench.mjs workflow-continuous
 WORKFLOW_AUXILIARY_PAINT=freeze WORKFLOW_INPUT_COUNT=2400 \
   WORKFLOW_CONTINUOUS_OUTPUT_DIR=.test-results/aux-freeze \
-  node node_modules/@playwright/test/cli.js test -c playwright.workflow-continuous-bench.config.ts
+  node playwright/bench.mjs workflow-continuous
 node scripts/summarize-workflow-auxiliary.mjs \
   .test-results/aux-normal/workflow-auxiliary-paint.json \
   .test-results/aux-freeze/workflow-auxiliary-paint.json

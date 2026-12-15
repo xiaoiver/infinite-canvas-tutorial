@@ -106,8 +106,8 @@ All control/profiled/restored runs pass their resource and method-restoration ch
 
 ```sh
 EDIT_PHASES_BENCH_OUTPUT=.test-results/paint-order.json pnpm bench:edit-phases
-pnpm exec playwright test -c playwright.browser.config.ts text-batching.spec.ts
-pnpm exec playwright test -c playwright.webkit.config.ts text-batching.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts text-batching.spec.ts
+pnpm exec playwright test -c playwright/webkit.config.ts text-batching.spec.ts
 ```
 
 Run the same benchmark on the before commit and published equivalent runtime. The

@@ -29,8 +29,8 @@ pnpm exec jest -c jest.ecs.config.js --runTestsByPath \
     __tests__/ecs/polyline-lod.spec.ts \
     __tests__/ecs/path-adaptive.spec.ts \
     __tests__/ecs/smooth-polyline-dash.spec.ts --runInBand --coverage=false
-pnpm exec playwright test -c playwright.polyline-lod.config.ts
-pnpm exec playwright test -c playwright.polyline-lod-webkit.config.ts
+pnpm exec playwright test -c playwright/polyline-lod.config.ts
+pnpm exec playwright test -c playwright/polyline-lod-webkit.config.ts
 pnpm bench:polyline-lod
 ```
 

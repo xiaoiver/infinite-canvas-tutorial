@@ -15,11 +15,11 @@ an existing Chromium executable; these captures used Chrome 140 / SwiftShader.
 ```sh
 WORKFLOW_INPUT_OUTPUT_DIR=.test-results/timeline/workflow \
 CAMERA_TIMELINE_DIR=.test-results/timeline/workflow \
-pnpm exec playwright test -c playwright.workflow-input-bench.config.ts
+node playwright/bench.mjs workflow-input
 
 CAMERA_REPLAY_OUTPUT_DIR=.test-results/timeline/strokes \
 CAMERA_TIMELINE_DIR=.test-results/timeline/strokes \
-pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+node playwright/bench.mjs camera-replay
 ```
 
 Without `CAMERA_TIMELINE_DIR`, both producers keep their ordinary behavior.
@@ -76,10 +76,10 @@ capture and start a **new** capture with `CAMERA_TIMELINE_MODE=trace`:
 CAMERA_TIMELINE_MODE=trace \
 CAMERA_TIMELINE_DIR=.test-results/trace/workflow \
 WORKFLOW_INPUT_OUTPUT_DIR=.test-results/trace/workflow \
-pnpm exec playwright test -c playwright.workflow-input-bench.config.ts
+node playwright/bench.mjs workflow-input
 ```
 
-Use the same variable with `playwright.camera-replay-bench.config.ts` and its
+Use the same variable with `node playwright/bench.mjs camera-replay` and its
 separate `CAMERA_REPLAY_OUTPUT_DIR` for paired Core/ECS captures. Without a
 diagnostic directory, ordinary behavior stays unchanged. With a directory, the
 default remains `profile`; invalid mode names fail before opening a CDP session.

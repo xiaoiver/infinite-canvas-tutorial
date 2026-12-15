@@ -45,8 +45,8 @@ pnpm bench:camera-replay
 ```
 
 Use separate `WORKFLOW_INPUT_OUTPUT_DIR` and `CAMERA_REPLAY_OUTPUT_DIR` captures and
-pin `WORKFLOW_CHROMIUM`. The stroke configuration is
-`playwright.camera-replay-bench.config.ts`; the broader `bench:camera-replay` command
+pin `WORKFLOW_CHROMIUM`. Run the stroke capture with
+`node playwright/bench.mjs camera-replay`. The broader `bench:camera-replay` command
 also runs the separate legacy Workflow replay. Existing real-input/paired scripts,
 observers, assertions, timeouts and measurement boundaries are unchanged.
 

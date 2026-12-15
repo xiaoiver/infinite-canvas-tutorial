@@ -83,12 +83,11 @@ must all be released. No dependency version or audit policy changed.
 ## Reproduction and validation
 
 ```sh
-pnpm exec playwright test -c playwright.core-path-instancing.config.ts
+pnpm exec playwright test -c playwright/core-path-instancing.config.ts
 pnpm exec jest -c jest.config.js --runTestsByPath \
   __tests__/unit/core-path-instances.spec.ts \
   __tests__/unit/path.spec.ts __tests__/unit/group.spec.ts --runInBand --coverage=false
-PATH_INSTANCE_COUNTS=600,1000 pnpm exec playwright test \
-  -c playwright.core-path-instancing-bench.config.ts
+PATH_INSTANCE_COUNTS=600,1000 node playwright/bench.mjs core-path-instancing
 ```
 
 The benchmark compares the same build with the switch off/on, with 600 or 1,000

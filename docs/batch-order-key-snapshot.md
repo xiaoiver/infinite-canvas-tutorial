@@ -103,7 +103,7 @@ This change targets CPU planning and does not reduce the reported drawcall count
 EDIT_PHASES_BENCH_OUTPUT=.test-results/batch-order.json pnpm bench:edit-phases
 pnpm exec jest -c jest.ecs.config.js --runInBand --coverage=false batch.transitions render-order batch.lifecycle renderer.lifecycle
 pnpm exec jest -c jest.config.js --runInBand --coverage=false core-order-invalidation core-text-batching core-batch-lifecycle
-pnpm exec playwright test -c playwright.browser.config.ts text-batching.spec.ts batching.spec.ts path-instances.spec.ts core-path-instances.spec.ts text-lod.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts text-batching.spec.ts batching.spec.ts path-instances.spec.ts core-path-instances.spec.ts text-lod.spec.ts
 ```
 
 -   ECS: 86 tests across four targeted suites pass. Core: 27 tests across three

@@ -41,10 +41,10 @@ candidate / candidate / control sequentially.
 
 ```sh
 WORKFLOW_INPUT_OUTPUT_DIR=/absolute/output/workflow/control-1 \
-pnpm exec playwright test -c playwright.workflow-input-bench.config.ts
+node playwright/bench.mjs workflow-input
 
 CAMERA_REPLAY_OUTPUT_DIR=/absolute/output/strokes/control-1 \
-pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+node playwright/bench.mjs camera-replay
 
 node scripts/compare-workflow-input.mjs before-workflow.json after-workflow.json
 node scripts/compare-camera-replay.mjs before-strokes.json after-strokes.json --require-native-parity

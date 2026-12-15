@@ -43,8 +43,8 @@ control within this implementation, not a measured historical parent.
 ```sh
 pnpm bench:glyph-sharing
 GLYPH_SHARING_BENCH_MODES=shared GLYPH_SHARING_BENCH_OUTPUT=.test-results/shared-only.json pnpm bench:glyph-sharing
-pnpm exec playwright test -c playwright.browser.config.ts glyph-sharing.spec.ts glyph-atlas.spec.ts core-text-lifetime.spec.ts text-lod.spec.ts
-pnpm exec playwright test -c playwright.webkit.config.ts glyph-sharing.spec.ts glyph-atlas.spec.ts core-text-lifetime.spec.ts text-lod.spec.ts
+pnpm exec playwright test -c playwright/browser.config.ts glyph-sharing.spec.ts glyph-atlas.spec.ts core-text-lifetime.spec.ts text-lod.spec.ts
+pnpm exec playwright test -c playwright/webkit.config.ts glyph-sharing.spec.ts glyph-atlas.spec.ts core-text-lifetime.spec.ts text-lod.spec.ts
 pnpm exec jest -c jest.config.js --runInBand --coverage=false --runTestsByPath __tests__/unit/core-glyph-atlas-pool.spec.ts __tests__/unit/core-glyph-manager.lifecycle.spec.ts
 pnpm exec jest -c jest.ecs.config.js --runInBand --coverage=false --runTestsByPath __tests__/ecs/ecs-glyph-atlas-pool.spec.ts __tests__/ecs/glyph-manager.lifecycle.spec.ts __tests__/ecs/render-cache.spec.ts __tests__/ecs/batch.lifecycle.spec.ts __tests__/ecs/renderer.lifecycle.spec.ts
 ```

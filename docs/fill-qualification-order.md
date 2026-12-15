@@ -42,7 +42,7 @@ pnpm bench:camera-replay
 Run each unchanged benchmark sequentially in control / candidate / candidate /
 control checkouts with the same `WORKFLOW_CHROMIUM`. Set separate
 `WORKFLOW_INPUT_OUTPUT_DIR` and `CAMERA_REPLAY_OUTPUT_DIR` per capture. The stroke
-benchmark is `playwright.camera-replay-bench.config.ts`; the broader
+benchmark is `node playwright/bench.mjs camera-replay`; the broader
 `bench:camera-replay` command also runs the separate legacy Workflow replay.
 No trace, observer, assertion, timeout or measurement boundary is changed here.
 

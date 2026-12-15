@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import browserConfig from './playwright.browser.config';
+import browserConfig from './browser.config';
 
 // Locally run every suite. CI balances Lottie against the remaining WebKit
 // tests on independent single-worker runners, preserving browser isolation.
@@ -98,7 +98,7 @@ export default defineConfig({
       (file === 'lottie.spec.ts' ? group === 'lottie' : group === 'other'),
   ),
   testIgnore: [],
-  outputDir: '.test-results/webkit',
+  outputDir: '../.test-results/webkit',
   timeout: 60000,
   use: {
     ...browserConfig.use,

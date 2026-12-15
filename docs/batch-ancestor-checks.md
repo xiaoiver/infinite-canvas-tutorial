@@ -162,11 +162,11 @@ worktrees, with the same browser executable and no concurrent tests:
 ```sh
 WORKFLOW_CHROMIUM=/absolute/path/to/chromium WORKFLOW_INPUT_COUNT=2400 \
 WORKFLOW_INPUT_OUTPUT_DIR=/absolute/output/workflow \
-pnpm exec playwright test -c playwright.workflow-input-bench.config.ts
+node playwright/bench.mjs workflow-input
 
 WORKFLOW_CHROMIUM=/absolute/path/to/chromium \
 CAMERA_REPLAY_OUTPUT_DIR=/absolute/output/strokes \
-pnpm exec playwright test -c playwright.camera-replay-bench.config.ts
+node playwright/bench.mjs camera-replay
 ```
 
 Unset `CAMERA_PHASES`, `CAMERA_TIMELINE_DIR` and `CAMERA_TIMELINE_MODE` for

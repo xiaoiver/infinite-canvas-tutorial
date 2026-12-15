@@ -1,4 +1,4 @@
 {
   "extends": "../browser/tsconfig.json",
-  "include": ["./*.ts", "../../playwright.site-production.config.ts"]
+  "include": ["./*.ts", "../../playwright/site-production.config.ts"]
 }

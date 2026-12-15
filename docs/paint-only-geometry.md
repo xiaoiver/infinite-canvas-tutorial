@@ -192,13 +192,13 @@ Use pnpm 9.15.9 with the frozen lockfile. Run captures serially from clean commi
 MIXED_BENCH_COUNTS=1000 MIXED_BENCH_LAYOUTS=grouped MIXED_BENCH_OUTPUT=.test-results/paint-run.json pnpm bench:mixed-renderers
 ```
 
-For the independent diagnostic, copy the exact retained runner/config into the
-ignored result directory, then run it. Its output is explicitly marked diagnostic:
+For the independent diagnostic, copy the retained runner and update the config
+import in the temporary copy. The archived files keep their original checksums.
 
 ```sh
 mkdir -p .test-results
 cp docs/paint-only-geometry-captures/diagnostic-runner.spec.ts.txt .test-results/paint-phase-probe.spec.ts
-cp docs/paint-only-geometry-captures/diagnostic-config.ts.txt .test-results/playwright.paint-phase-probe.config.ts
+sed 's|playwright[.]polyline-lod[.]config|playwright/polyline-lod.config|' docs/paint-only-geometry-captures/diagnostic-config.ts.txt > .test-results/playwright.paint-phase-probe.config.ts
 PAINT_PHASE_OUTPUT=.test-results/paint-profile.json pnpm exec playwright test -c .test-results/playwright.paint-phase-probe.config.ts
 ```
 

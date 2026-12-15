@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './__tests__/react/browser',
+  testDir: '../__tests__/react/browser',
   testMatch: '*.spec.ts',
-  outputDir: '.test-results/react',
+  outputDir: '../.test-results/react',
   timeout: 60000,
   // Shard individual cases instead of whole files. Each runner still executes
   // sequentially; these tests own their page and have no shared beforeAll state.
@@ -32,6 +32,7 @@ export default defineConfig({
     },
   },
   webServer: {
+    cwd: '..',
     command: 'npm run dev:react-tests',
     url: 'http://127.0.0.1:4177',
     reuseExistingServer: !process.env.CI,

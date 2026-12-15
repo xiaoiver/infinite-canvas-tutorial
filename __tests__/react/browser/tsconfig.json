@@ -22,7 +22,7 @@
   "include": [
     "./*.ts",
     "./*.tsx",
-    "../../../playwright.react.config.ts",
-    "../../../playwright.react-webkit.config.ts"
+    "../../../playwright/react.config.ts",
+    "../../../playwright/react-webkit.config.ts"
   ]
 }
