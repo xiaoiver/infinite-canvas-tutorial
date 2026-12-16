@@ -1,3 +1,4 @@
+import { readActivePen } from '../api-system-state';
 import { Entity, System } from '@lastolivegames/becsy';
 import { mat3, vec2 } from 'gl-matrix';
 import {
@@ -1838,7 +1839,7 @@ export class Select extends System {
       }
 
       const { inputPoints, api } = canvas.read(Canvas);
-      const pen = api.getAppState().penbarSelected;
+      const pen = readActivePen(api);
 
       const input = canvas.read(Input);
 

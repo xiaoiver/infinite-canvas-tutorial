@@ -1,3 +1,4 @@
+import { readActivePen } from '../api-system-state';
 // @see https://gist.github.com/mattdesl/47412d930dcd8cd765c871a65532ffac
 import distanceBetweenPointAndLineSegment from 'point-to-segment-2d';
 import { Entity, System } from '@lastolivegames/becsy';
@@ -189,7 +190,7 @@ export class RenderTransformer extends System {
     const { api } = canvas.read(Canvas);
 
     safeAddComponent(camera, Transformable);
-    const pen = api.getAppState().penbarSelected;
+    const pen = readActivePen(api);
 
     const transformable = camera.write(Transformable);
 
@@ -838,7 +839,7 @@ export class RenderTransformer extends System {
       }
 
       const { api } = canvas.read(Canvas);
-      const pen = api.getAppState().penbarSelected;
+      const pen = readActivePen(api);
       const editMode = api.getAppState().vectorNetworkEditMode;
       // Tool changes do not necessarily write geometry or Editable. Track them
       // per canvas so entering/leaving Fill reliably hides/restores anchors.
@@ -953,7 +954,7 @@ export class RenderTransformer extends System {
         return;
       }
       const { api } = canvas.read(Canvas);
-      if (api.getAppState().penbarSelected === Pen.VECTOR_NETWORK) {
+      if (readActivePen(api) === Pen.VECTOR_NETWORK) {
         camerasToUpdate.add(camera);
       }
     });

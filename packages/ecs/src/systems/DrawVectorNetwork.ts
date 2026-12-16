@@ -1,3 +1,4 @@
+import { readActivePen } from '../api-system-state';
 import { System } from '@lastolivegames/becsy';
 import { v4 as uuidv4 } from 'uuid';
 import { mat3, vec2 } from 'gl-matrix';
@@ -140,7 +141,7 @@ export class DrawVectorNetwork extends System {
       const canvas = camera.read(Camera).canvas;
       if (!canvas?.has(Canvas)) continue;
       const { api } = canvas.read(Canvas);
-      if (api.getAppState().penbarSelected !== Pen.VECTOR_NETWORK) {
+      if (readActivePen(api) !== Pen.VECTOR_NETWORK) {
         this.sessions.get(api)?.dispose();
         continue;
       }

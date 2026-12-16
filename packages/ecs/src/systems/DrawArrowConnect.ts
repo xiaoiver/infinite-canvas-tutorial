@@ -1,3 +1,4 @@
+import { readActivePen } from '../api-system-state';
 import { System } from '@lastolivegames/becsy';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -154,7 +155,7 @@ export class DrawArrowConnect extends System {
       }
 
       const { inputPoints, api } = canvas.read(Canvas);
-      const pen = api.getAppState().penbarSelected;
+      const pen = readActivePen(api);
       if (pen !== Pen.DRAW_ARROW) {
         const prevState = this.states.get(camera.__id);
         if (prevState) {

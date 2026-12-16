@@ -1,3 +1,4 @@
+import { readActivePen } from '../api-system-state';
 import { System } from '@lastolivegames/becsy';
 import {
   Camera,
@@ -83,7 +84,7 @@ export class DrawPoint extends System {
       }
 
       const { api } = canvas.read(Canvas);
-      const pen = api.getAppState().penbarSelected;
+      const pen = readActivePen(api);
 
       if (pen !== Pen.DRAW_POINT) {
         return;

@@ -206,3 +206,27 @@ test('stamp strokes retain speed variation and Escape cancels the live preview',
   expect(await page.evaluate(() => window.brushTest.previews())).toEqual([]);
   expect(await page.evaluate(() => window.brushTest.nodes())).toHaveLength(1);
 });
+
+test('scalar tool gate suppresses native brush commits without changing the stored tool and restores drawing', async ({
+  page,
+}) => {
+  const stored = await page.evaluate(
+    () => window.brushTest.api().getAppState().penbarSelected,
+  );
+  await page.evaluate(() => window.brushTest.scalarToolOverride(true));
+  try {
+    await events(page, line(12, 80), 'mouse', true);
+    expect(await page.evaluate(() => window.brushTest.nodes())).toEqual([]);
+    expect(await page.evaluate(() => window.brushTest.previews())).toEqual([]);
+    expect(
+      await page.evaluate(
+        () => window.brushTest.api().getAppState().penbarSelected,
+      ),
+    ).toBe(stored);
+  } finally {
+    await page.evaluate(() => window.brushTest.scalarToolOverride(false));
+  }
+  await page.evaluate(() => window.brushTest.activate());
+  await events(page, line(12, 120), 'mouse', true);
+  expect(await page.evaluate(() => window.brushTest.nodes())).toHaveLength(1);
+});

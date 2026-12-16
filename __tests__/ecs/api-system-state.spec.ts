@@ -3,7 +3,7 @@ import { API, DefaultStateManagement } from '../../packages/ecs/src/API';
 import { Canvas, GPUResource, Pen } from '../../packages/ecs/src/components';
 import { MeshPipeline } from '../../packages/ecs/src/systems/MeshPipeline';
 import {
-  readCameraPen,
+  readActivePen,
   readCameraZoomFactor,
   readCanvasFilter,
   registerSystemStateRead,
@@ -30,7 +30,7 @@ it('registers lazily and resolves legacy overrides with the original API receive
     };
   });
   api.getAppState = replacement;
-  expect(readCameraPen(api)).toBe(Pen.HAND);
+  expect(readActivePen(api)).toBe(Pen.HAND);
   expect(readCameraZoomFactor(api)).toBe(0.123);
   expect(readCanvasFilter(api)).toBe('blur(1px)');
   expect(replacement).toHaveBeenCalledTimes(3);
@@ -56,7 +56,7 @@ it('reads only the requested property and preserves accessor receivers without e
     ownKeys: enumerate,
   });
   api.getAppState = () => proxy;
-  expect(readCameraPen(api)).toBe(state.penbarSelected);
+  expect(readActivePen(api)).toBe(state.penbarSelected);
   expect(readCameraZoomFactor(api)).toBe(state.cameraZoomFactor);
   expect(readCanvasFilter(api)).toBe(state.filter);
   expect(fields).toEqual(['penbarSelected', 'cameraZoomFactor', 'filter']);
@@ -70,7 +70,7 @@ it('preserves legacy unsupported field values without coercion, copying or admis
   const value = { valueOf: coerce, toString: coerce };
   api.getAppState = () =>
     ({ penbarSelected: value, cameraZoomFactor: value, filter: value } as any);
-  expect(readCameraPen(api)).toBe(value);
+  expect(readActivePen(api)).toBe(value);
   expect(readCameraZoomFactor(api)).toBe(value);
   expect(readCanvasFilter(api)).toBe(value);
   expect(coerce).not.toHaveBeenCalled();
@@ -89,7 +89,7 @@ it('preserves original getter/property failures', () => {
   api.getAppState = () => {
     throw failure;
   };
-  expect(caught(() => readCameraPen(api))).toBe(failure);
+  expect(caught(() => readActivePen(api))).toBe(failure);
   expect(caught(() => readCameraZoomFactor(api))).toBe(failure);
   expect(caught(() => readCanvasFilter(api))).toBe(failure);
   api.getAppState = () =>
@@ -128,6 +128,7 @@ it('keeps reader binding local to each instance and absent from root exports', (
   expect(readCameraZoomFactor(peer)).toBe(peer.getAppState().cameraZoomFactor);
   expect(readCanvasFilter(peer)).toBe(peer.getAppState().filter);
   for (const name of [
+    'readActivePen',
     'readCameraPen',
     'readCameraZoomFactor',
     'readCanvasFilter',

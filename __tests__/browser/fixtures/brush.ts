@@ -1,3 +1,4 @@
+import { registerSystemStateRead } from '../../../packages/ecs/src/api-system-state';
 import {
   API,
   Pen,
@@ -112,6 +113,15 @@ const app = new App().addPlugins(...DefaultPlugins, () => {
 const settle = () => settleECSFrames(api, 4);
 const probe = {
   api: () => api,
+  scalarToolOverride(disableBrush: boolean) {
+    // Diagnostic injection only; no document source or ownership is certified.
+    if (disableBrush) {
+      const values = { ...api.getAppState(), penbarSelected: Pen.HAND };
+      registerSystemStateRead(api, (key) => values[key]);
+    } else {
+      registerSystemStateRead(api, (key) => api.getAppState()[key]);
+    }
+  },
   settle,
   nodes: () =>
     api

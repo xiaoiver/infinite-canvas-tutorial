@@ -1,3 +1,4 @@
+import { readActivePen } from '../api-system-state';
 import { System } from '@lastolivegames/becsy';
 import { v4 as uuidv4 } from 'uuid';
 import { Camera, Canvas, Cursor, Input, Pen, UI, UIType } from '../components';
@@ -43,7 +44,7 @@ export class DrawBrush extends System {
       if (!canvas) return;
       const { api } = canvas.read(Canvas);
       const input = canvas.read(Input);
-      const drawing = api.getAppState().penbarSelected === Pen.BRUSH;
+      const drawing = readActivePen(api) === Pen.BRUSH;
       if (drawing) canvas.write(Cursor).value = BRUSH_CURSOR;
 
       if (!drawing || input.pointerCancelled || input.key === 'Escape') {
@@ -59,7 +60,7 @@ export class DrawBrush extends System {
       if (!samples.length) return;
       api.runAtNextTick(() => {
         if (
-          api.getAppState().penbarSelected !== Pen.BRUSH ||
+          readActivePen(api) !== Pen.BRUSH ||
           canvas.read(Input).pointerCancelled ||
           canvas.read(Input).key === 'Escape'
         ) {

@@ -10,7 +10,7 @@ export function registerSystemStateRead(api: API, read: SystemStateRead): void {
 }
 type Source<K extends Key> = { getAppState(): Pick<AppState, K> };
 
-export function readCameraPen(api: Source<'penbarSelected'>) {
+export function readActivePen(api: Source<'penbarSelected'>) {
   const read = readers.get(api);
   return read ? read('penbarSelected') : api.getAppState().penbarSelected;
 }
